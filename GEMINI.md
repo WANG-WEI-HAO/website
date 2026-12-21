@@ -35,3 +35,7 @@
 ## 版本號與 PWA 自動更新規範
 - 版本號統一採用 `v0.0.0` 格式（目前為 `v1.0.0`），需同步維護於 `public/js/config/version.js`（`APP_VERSION`）與 `public/sw.js`（`APP_VERSION`）。
 - Service Worker 啟用 `skipWaiting()` + `clients.claim()`，搭配 `public/js/services/pwa-service.js` 監聽 `controllerchange` 自動重新整理頁面，確保有新版本時訪客端直接更新。
+
+## 商業模式與後續演進備忘
+- **目前階段（接案交付版）**：將本專案作為可複製的模組化 CMS + PWA 標準底座，接案時直接複製專案、替換 `default-content.js`、`firebase-config.js`、`index.html` / `manifest.json` 與 `public/assets/`，部署至客戶專屬的 Firebase 專案與網址。
+- **未來預留方向（平台版／暫不實作）**：若未來要升級為自助註冊開站 SaaS 平台，再將 Firestore 由單一 `siteContent/main` 改為多租戶 `sites/{siteSlug}`（綁定 `ownerUid`）、搭配 Hosting `rewrites`（`/u/{slug}` 或子網域）及 Firebase Storage 圖片上傳。
