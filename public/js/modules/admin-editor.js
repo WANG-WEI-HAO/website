@@ -61,7 +61,7 @@ const PROP_SECTIONS = [
   { id: "about", label: "關於我（故事）" },
   { id: "expertise", label: "教學專長與亮點" },
   { id: "projects", label: "線上作品與網站" },
-  { id: "videos", label: "影音拍攝與剪輯" },
+  { id: "videos", label: "影音剪輯作品" },
   { id: "trust", label: "見證與合作流程" },
   { id: "credentials", label: "學經歷與專業認證" },
   { id: "contact", label: "教學理念與聯絡" }
@@ -660,7 +660,7 @@ export function mountAdminEditor(container, initialData, options) {
           </div>
           <div class="field-group full">
             <label>首頁主打服務標籤（以頓號或逗號分隔）</label>
-            <input id="hero-services-input" value="${escapeAttr((h.services || ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 影像拍攝與剪輯", "🎓 課程與工作坊邀約"]).join("、"))}" />
+            <input id="hero-services-input" value="${escapeAttr((h.services || ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 Adobe Premiere 影像剪輯", "🎓 課程與工作坊邀約"]).join("、"))}" />
           </div>
           <div class="field-group">
             <label>頭像圖片路徑</label>
@@ -859,7 +859,7 @@ export function mountAdminEditor(container, initialData, options) {
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
           <div>
-            <h2 style="margin:0 0 4px;">影音拍攝與剪輯作品（共 ${videos.length} 支）</h2>
+            <h2 style="margin:0 0 4px;">Adobe Premiere 影像剪輯作品（共 ${videos.length} 支）</h2>
             <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">貼上 <strong>MP4 / WebM 直連網址</strong>（或 Firebase Storage 連結）即啟用純淨內建播放器，完全不顯示 YouTube 連結，僅保留播放、音量與全螢幕放大縮小。</p>
           </div>
           <button type="button" id="add-video-btn" class="btn btn-primary btn-sm">＋ 新增影音作品</button>

@@ -71,13 +71,13 @@ export const DEFAULT_SITE_CONTENT = {
     title: "王煒豪｜AI 自動化開發 × 資訊科技教育者",
     lead: "把興趣變成專業，用科技把想法落地。",
     description:
-      "橫跨 AI 自動化系統開發、影像拍攝與 Adobe Premiere 剪輯接案，以及資訊科技教學與互動教材設計——以「教學＋接案雙軌」實戰經驗，打造真正解決問題的數位工具與學習體驗。",
+      "橫跨 AI 自動化系統開發、Adobe Premiere 影像剪輯接案，以及資訊科技教學與互動教材設計——以「教學＋接案雙軌」實戰經驗，打造真正解決問題的數位工具與學習體驗。",
     primaryCtaText: "瀏覽線上作品網站",
     secondaryCtaText: "合作與專案諮詢",
     services: [
       "🌐 官網與專屬 CMS 建置",
       "⚡ AI 與行政自動化",
-      "🎬 影像拍攝與剪輯",
+      "🎬 Adobe Premiere 影像剪輯",
       "🎓 課程與工作坊邀約"
     ],
     avatarUrl: "assets/avatar.jpg",
@@ -135,9 +135,9 @@ export const DEFAULT_SITE_CONTENT = {
       },
       {
         code: "02 / VIDEO & STORYTELLING",
-        title: "影像拍攝企劃與 Premiere 後製剪輯",
+        title: "Adobe Premiere 影像後製剪輯",
         description:
-          "承接活動紀錄、品牌形象短片、課程精華與節奏剪輯後製，從腳本分鏡到 Adobe Premiere 調色字幕交付，讓您的活動或品牌故事更有感染力。"
+          "由您提供拍攝好的影音素材，承接活動精華、品牌短片、課程剪輯、調色與字幕後製，用流暢的節奏與視覺敘事讓作品更有感染力。"
       },
       {
         code: "03 / EDUCATION & WORKSHOPS",
@@ -243,11 +243,11 @@ export const DEFAULT_SITE_CONTENT = {
   videos: [
     {
       id: "showreel-1",
-      title: "影像拍攝與 Adobe Premiere 剪輯作品精選",
+      title: "Adobe Premiere 影像剪輯作品精選",
       category: "活動紀錄／形象剪輯",
-      duration: "請於 CMS 貼上 YouTube 或雲端影片連結",
+      duration: "請於 CMS 貼上 MP4 或雲端影片連結",
       url: "",
-      description: "從企劃分鏡、現場拍攝到 Premiere 節奏剪輯與調色字幕，將真實活動與故事化為有溫度的影像作品。"
+      description: "擅長活動精華、品牌短片與課程亮點的 Premiere 節奏剪輯、調色與字幕後製，將既有素材化為有溫度的影像作品。"
     },
     {
       id: "showreel-2",
@@ -372,8 +372,8 @@ export const DEFAULT_SITE_CONTENT = {
         a: "可以！網站會附上專屬的視覺化 CMS 後台與 Google Drive 媒體圖庫串接，只要會打字和貼連結就能自行更換照片、文章、作品與配色。"
       },
       {
-        q: "影像拍攝與 Adobe Premiere 剪輯怎麼配合？",
-        a: "可提供單純後製剪輯（由你提供素材）或現場拍攝＋後製一條龍，交片前皆包含兩次內節奏與字幕微調。"
+        q: "Adobe Premiere 影像剪輯怎麼配合？",
+        a: "由您提供拍攝好的影音素材（透過雲端硬碟傳檔即可），我負責節奏編排、調色與字幕後製，交片前皆包含兩次內微調。"
       },
       {
         q: "教師研習、工作坊或講座的時數與適合對象？",
@@ -390,7 +390,7 @@ export const DEFAULT_SITE_CONTENT = {
     topics: [
       "AI 自動化工作流、網站與 CMS 系統開發建置",
       "資訊科技課程設計、教師研習與自動化工作坊",
-      "影像拍攝企劃與 Adobe Premiere 剪輯接案"
+      "Adobe Premiere 影像後製剪輯接案"
     ]
   }
 };

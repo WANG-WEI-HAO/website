@@ -75,7 +75,7 @@ export function renderContact(container, contact) {
               <option value="資訊科技／AI 課程合作">資訊科技／AI 課程合作</option>
               <option value="教師研習／自動化工作坊">教師研習／自動化工作坊</option>
               <option value="網站開發／系統建置">網站開發／系統建置</option>
-              <option value="影像拍攝與剪輯合作">影像拍攝與剪輯合作</option>
+              <option value="Adobe Premiere 影像剪輯合作">Adobe Premiere 影像剪輯合作</option>
               <option value="其他交流">其他交流</option>
             </select>
           </div>

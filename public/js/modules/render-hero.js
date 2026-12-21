@@ -27,7 +27,7 @@ export function renderHero(container, hero) {
   const serviceList =
     Array.isArray(hero.services) && hero.services.length > 0
       ? hero.services
-      : ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 影像拍攝與剪輯", "🎓 課程與工作坊邀約"];
+      : ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 Adobe Premiere 影像剪輯", "🎓 課程與工作坊邀約"];
 
   const servicesHtml = serviceList
     .filter(Boolean)
