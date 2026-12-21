@@ -13,6 +13,46 @@ export const DEFAULT_SITE_CONTENT = {
     bannerHeight: 440,
     bannerScrim: "medium"
   },
+  mediaLibrary: {
+    driveFolderUrl: "https://drive.google.com/drive/folders/1vRrVfX6aLUnfnOXZe42u6V20dBMgic_E",
+    items: [
+      {
+        id: "avatar-no-glasses",
+        label: "首頁大頭貼（無眼鏡・實拍對齊）",
+        role: "avatar",
+        url: "https://drive.google.com/file/d/1alVrY2pJkqFVx8aPC7c8yZm_bBRGt2g7/view",
+        fallbackUrl: "assets/avatar.jpg"
+      },
+      {
+        id: "philosophy-no-glasses",
+        label: "教學理念橫幅（無眼鏡・展開背景）",
+        role: "banner",
+        url: "https://drive.google.com/file/d/1iXXDGvRR5vV-zQJAb7cdkPr-a54Tm7j8/view",
+        fallbackUrl: "assets/philosophy.jpg"
+      },
+      {
+        id: "avatar-glasses",
+        label: "首頁大頭貼（有眼鏡・備用版）",
+        role: "avatar",
+        url: "https://drive.google.com/file/d/103WdUDyFmRk7yIiwpdByuFo16EO7ecCI/view",
+        fallbackUrl: "assets/avatar-glasses.jpg"
+      },
+      {
+        id: "philosophy-glasses",
+        label: "教學理念橫幅（有眼鏡・展開背景）",
+        role: "banner",
+        url: "https://drive.google.com/file/d/114aqS4nshsfNysyUeJtOx-8c2WY7cmFB/view",
+        fallbackUrl: "assets/philosophy-glasses.jpg"
+      },
+      {
+        id: "story-banner",
+        label: "關於我插畫（興趣變專業）",
+        role: "story",
+        url: "https://drive.google.com/file/d/1Nh0K66-Se9blP4yWwBI4CX-GEJqhlikD/view",
+        fallbackUrl: "assets/story-banner.jpg"
+      }
+    ]
+  },
   hero: {
     kicker: "Wei-Hao Wang · AI & IT Educator",
     title: "王煒豪老師｜AI 自動化與資訊科技教師",

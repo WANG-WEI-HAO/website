@@ -19,6 +19,7 @@ service cloud.firestore {
     //   - contact: map (required, 1..20 keys) - Public contact channels & inquiry settings
     //   - updatedAt: timestamp (required) - Last publish timestamp (must be close to request.time)
     //   - theme: map (optional, <= 20 keys) - Visual theme & appearance settings
+    //   - mediaLibrary: map (optional, <= 10 keys) - Media library assets & configuration
     //
     // ===============================================================
 
@@ -113,7 +114,8 @@ service cloud.firestore {
         'philosophy',
         'contact',
         'updatedAt',
-        'theme'
+        'theme',
+        'mediaLibrary'
       ];
       return docId == 'main' &&
              data is map &&
@@ -127,6 +129,7 @@ service cloud.firestore {
              isValidSectionMap(data.philosophy, 20) &&
              isValidSectionMap(data.contact, 20) &&
              (!('theme' in data) || (data.theme is map && data.theme.size() <= 20)) &&
+             (!('mediaLibrary' in data) || (data.mediaLibrary is map && data.mediaLibrary.size() <= 10)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

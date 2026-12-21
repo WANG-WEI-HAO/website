@@ -39,6 +39,21 @@ export function isAdminEmail(email) {
  * 1. 若已設定 Firebase，優先從 Firestore 讀取 siteContent/main
  * 2. 若無設定 Firebase 或 Firestore 尚未建立資料，則讀取本機草稿或 DEFAULT_SITE_CONTENT
  */
+function mergeWithDefaults(saved = {}) {
+  return {
+    ...structuredClone(DEFAULT_SITE_CONTENT),
+    ...saved,
+    theme: {
+      ...DEFAULT_SITE_CONTENT.theme,
+      ...(saved.theme || {})
+    },
+    mediaLibrary:
+      saved.mediaLibrary && Array.isArray(saved.mediaLibrary.items) && saved.mediaLibrary.items.length > 0
+        ? saved.mediaLibrary
+        : structuredClone(DEFAULT_SITE_CONTENT.mediaLibrary)
+  };
+}
+
 export async function loadSiteContent() {
   const ctx = await getFirebaseContext();
   if (ctx) {
@@ -46,7 +61,7 @@ export async function loadSiteContent() {
       const { doc, getDoc } = ctx.firestoreMod;
       const snap = await getDoc(doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID));
       if (snap.exists()) {
-        return { source: "firestore", data: snap.data() };
+        return { source: "firestore", data: mergeWithDefaults(snap.data()) };
       }
     } catch (err) {
       console.warn("Firestore 讀取失敗，改用預設資料：", err);
@@ -56,7 +71,7 @@ export async function loadSiteContent() {
   try {
     const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (localRaw) {
-      return { source: "local", data: JSON.parse(localRaw) };
+      return { source: "local", data: mergeWithDefaults(JSON.parse(localRaw)) };
     }
   } catch {
     // ignore invalid localStorage

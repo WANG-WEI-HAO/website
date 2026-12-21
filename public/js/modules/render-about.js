@@ -1,3 +1,5 @@
+import { resolveImageUrl } from "./media-utils.js";
+
 function escapeHtml(str = "") {
   return String(str)
     .replaceAll("&", "&amp;")
@@ -9,6 +11,7 @@ function escapeHtml(str = "") {
 
 export function renderAbout(container, about) {
   if (!container || !about) return;
+  const bannerSrc = resolveImageUrl(about.bannerUrl, "assets/story-banner.jpg");
   const itemsHtml = (about.items || [])
     .map(
       (item) => `
@@ -29,7 +32,7 @@ export function renderAbout(container, about) {
       </div>
       <div class="story-layout">
         <div class="story-media">
-          <img src="${escapeHtml(about.bannerUrl || "assets/story-banner.jpg")}" alt="影像剪輯、魔術互動與 AI 自動化開發歷程" />
+          <img src="${escapeHtml(bannerSrc)}" alt="影像剪輯、魔術互動與 AI 自動化開發歷程" onerror="this.onerror=null;this.src='assets/story-banner.jpg';" />
         </div>
         <div class="story-list">${itemsHtml}</div>
       </div>

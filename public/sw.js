@@ -1,4 +1,4 @@
-const CACHE_NAME = "wang-weihao-site-v4";
+const CACHE_NAME = "wang-weihao-site-v5";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "/js/services/firebase-service.js",
   "/js/services/pwa-service.js",
   "/js/modules/apply-theme.js",
+  "/js/modules/media-utils.js",
   "/js/modules/render-hero.js",
   "/js/modules/render-about.js",
   "/js/modules/render-expertise.js",
@@ -22,8 +23,10 @@ const CORE_ASSETS = [
   "/js/modules/render-contact.js",
   "/js/modules/admin-editor.js",
   "/assets/avatar.jpg",
+  "/assets/avatar-glasses.jpg",
   "/assets/story-banner.jpg",
   "/assets/philosophy.jpg",
+  "/assets/philosophy-glasses.jpg",
   "/assets/icon-192.png",
   "/assets/icon-512.png"
 ];
