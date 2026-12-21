@@ -133,14 +133,14 @@ export const DEFAULT_SITE_CONTENT = {
     },
     {
       id: "anxin-reno",
-      title: "安心裝修（Anxin Reno）",
+      title: "統包安心裝",
       category: "community",
       tag: "服務網站",
       host: "anxin-reno.web.app",
       url: "https://anxin-reno.web.app",
       linkText: "造訪網站 ↗",
       description:
-        "協助實務需求打造的工程與裝修資訊整合網站，呈現清晰服務項目與便利的聯繫動線。"
+        "協助統包工程實務需求打造的服務與資訊整合網站，呈現清晰工程項目與便利的聯繫動線。"
     },
     {
       id: "gas-automation",
