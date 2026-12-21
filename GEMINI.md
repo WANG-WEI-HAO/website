@@ -31,3 +31,7 @@
 - **樣式模組**：`public/css/base.css`、`public/css/public.css`、`public/css/admin.css`
 - **靜態資源**：`public/assets/avatar.jpg`、`public/assets/story-banner.jpg`、`public/assets/icon-192.png`、`public/assets/icon-512.png`
 - 需維持完整 Open Graph（OG Meta）預覽標籤，確保於 LINE 與社群分享時正確顯示 `https://wangweihao.web.app` 預覽卡片。
+
+## 版本號與 PWA 自動更新規範
+- 版本號統一採用 `v0.0.0` 格式（目前為 `v1.0.0`），需同步維護於 `public/js/config/version.js`（`APP_VERSION`）與 `public/sw.js`（`APP_VERSION`）。
+- Service Worker 啟用 `skipWaiting()` + `clients.claim()`，搭配 `public/js/services/pwa-service.js` 監聽 `controllerchange` 自動重新整理頁面，確保有新版本時訪客端直接更新。

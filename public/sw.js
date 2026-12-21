@@ -1,4 +1,5 @@
-const CACHE_NAME = "wang-weihao-site-v8";
+const APP_VERSION = "v1.0.0";
+const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -9,6 +10,7 @@ const CORE_ASSETS = [
   "/css/admin.css",
   "/js/app.js",
   "/js/admin.js",
+  "/js/config/version.js",
   "/js/config/firebase-config.js",
   "/js/data/default-content.js",
   "/js/services/firebase-service.js",

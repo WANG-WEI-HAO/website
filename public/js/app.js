@@ -1,5 +1,6 @@
 import { loadSiteContent } from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
+import { APP_VERSION } from "./config/version.js";
 import { applyTheme } from "./modules/apply-theme.js";
 import { renderHero } from "./modules/render-hero.js";
 import { renderAbout } from "./modules/render-about.js";
@@ -61,6 +62,9 @@ async function bootstrap() {
   initMobileNav();
   initCopyProtection();
   initPwa();
+
+  const verEl = document.getElementById("app-version");
+  if (verEl) verEl.textContent = APP_VERSION;
 
   const { data } = await loadSiteContent();
   applyTheme(data.theme);

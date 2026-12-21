@@ -1,12 +1,29 @@
 /**
- * PWA 服務模組：註冊 Service Worker 與處理「安裝到主畫面」提示
+ * PWA 服務模組：註冊 Service Worker、新版本自動更新與「安裝到主畫面」提示
  */
 export function initPwa() {
   if ("serviceWorker" in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch((err) => {
-        console.warn("Service Worker 註冊失敗：", err);
-      });
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((registration) => {
+          registration.update().catch(() => {});
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+              registration.update().catch(() => {});
+            }
+          });
+        })
+        .catch((err) => {
+          console.warn("Service Worker 註冊失敗：", err);
+        });
     });
   }
 
