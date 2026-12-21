@@ -199,7 +199,8 @@ export const DEFAULT_SITE_CONTENT = {
   philosophy: {
     title: "教學理念",
     body: "我相信「喜歡」是最好的老師。從魔術社走進國小教室、從自學剪輯走到實際接案，再到投入 AI 與自動化開發，我期許自己成為學生的引路人——尊重每一份好奇心，陪孩子把喜歡的事一步步做成帶得走的專業能力與自信。",
-    ctaText: "預約課程或合作諮詢"
+    ctaText: "預約課程或合作諮詢",
+    imageUrl: "assets/philosophy.jpg"
   },
   contact: {
     title: "聯絡與合作方式",

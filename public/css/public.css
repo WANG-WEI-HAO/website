@@ -489,19 +489,36 @@
   background: var(--bg-tint);
   border: 1px solid #d4e5e2;
   border-radius: var(--radius-lg);
-  padding: 40px;
-  text-align: center;
+  padding: 36px;
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 36px;
+  align-items: center;
 }
 
-.philosophy-box h2 {
+.philosophy-media {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.philosophy-media img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) - 4px);
+}
+
+.philosophy-content h2 {
   margin: 0 0 14px;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 800;
 }
 
-.philosophy-box p {
-  margin: 0 auto 24px;
-  max-width: 66ch;
+.philosophy-content p {
+  margin: 0 0 24px;
   color: var(--text-secondary);
   font-size: 1rem;
 }
@@ -616,7 +633,8 @@
   .hero-grid,
   .story-layout,
   .cred-grid,
-  .contact-grid {
+  .contact-grid,
+  .philosophy-box {
     grid-template-columns: 1fr;
   }
 

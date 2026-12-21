@@ -265,6 +265,10 @@ export function mountAdminEditor(container, initialData, options) {
         <label>教學理念內文</label>
         <textarea rows="3" data-path="philosophy.body">${escapeAttr(state.philosophy.body)}</textarea>
       </div>
+      <div class="field-group">
+        <label>教學理念配圖路徑</label>
+        <input data-path="philosophy.imageUrl" value="${escapeAttr(state.philosophy.imageUrl || "assets/philosophy.jpg")}" />
+      </div>
       <div class="field-grid">
         <div class="field-group">
           <label>對外聯絡信箱</label>

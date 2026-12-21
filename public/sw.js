@@ -1,4 +1,4 @@
-const CACHE_NAME = "wang-weihao-site-v1";
+const CACHE_NAME = "wang-weihao-site-v2";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
   "/js/modules/admin-editor.js",
   "/assets/avatar.jpg",
   "/assets/story-banner.jpg",
+  "/assets/philosophy.jpg",
   "/assets/icon-192.png",
   "/assets/icon-512.png"
 ];

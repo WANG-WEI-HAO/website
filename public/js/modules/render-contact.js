@@ -9,12 +9,19 @@ function escapeHtml(str = "") {
 
 export function renderPhilosophy(container, philosophy) {
   if (!container || !philosophy) return;
+  const imgUrl = philosophy.imageUrl || "assets/philosophy.jpg";
   container.innerHTML = `
     <div class="container">
       <div class="philosophy-box">
-        <h2>${escapeHtml(philosophy.title || "教學理念")}</h2>
-        <p>${escapeHtml(philosophy.body)}</p>
-        <a href="#contact" class="btn btn-primary">${escapeHtml(philosophy.ctaText || "預約課程或合作諮詢")}</a>
+        <div class="philosophy-media">
+          <img src="${escapeHtml(imgUrl)}" alt="王煒豪老師教學理念形象照" />
+        </div>
+        <div class="philosophy-content">
+          <span class="section-label">Philosophy</span>
+          <h2>${escapeHtml(philosophy.title || "教學理念")}</h2>
+          <p>${escapeHtml(philosophy.body)}</p>
+          <a href="#contact" class="btn btn-primary">${escapeHtml(philosophy.ctaText || "預約課程或合作諮詢")}</a>
+        </div>
       </div>
     </div>
   `;
