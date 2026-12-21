@@ -1,9 +1,11 @@
-const APP_VERSION = "v1.2.0";
+const APP_VERSION = "v1.2.1";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
   "/index.html",
   "/admin.html",
+  "/favicon.ico",
+  "/assets/favicon-48.png",
   "/manifest.json",
   "/css/base.css",
   "/css/public.css",
