@@ -1,6 +1,12 @@
 import { applyTheme } from "./apply-theme.js";
 import { resolveImageUrl } from "./media-utils.js";
 import { SOCIAL_PLATFORMS, SOCIAL_STYLES, getSocialTileInlineStyle } from "./social-icons.js";
+import { renderHero } from "./render-hero.js";
+import { renderAbout } from "./render-about.js";
+import { renderExpertise } from "./render-expertise.js";
+import { renderProjects } from "./render-projects.js";
+import { renderCredentials } from "./render-credentials.js";
+import { renderPhilosophy, renderContact } from "./render-contact.js";
 
 function escapeAttr(str = "") {
   return String(str)
@@ -66,7 +72,19 @@ export function mountAdminEditor(container, initialData, options) {
   if (!state.mediaLibrary) {
     state.mediaLibrary = { driveFolderUrl: "", items: [] };
   }
-  let activeTab = "projects";
+  let activeTab = "hero";
+  let currentViewport = "desktop";
+
+  function renderPreview() {
+    applyTheme(state.theme);
+    renderHero(container.querySelector("#preview-hero"), state.hero);
+    renderAbout(container.querySelector("#preview-about"), state.about);
+    renderExpertise(container.querySelector("#preview-expertise"), state.expertise);
+    renderProjects(container.querySelector("#preview-projects"), state.projects);
+    renderCredentials(container.querySelector("#preview-credentials"), state.credentials);
+    renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
+    renderContact(container.querySelector("#preview-contact"), state.contact);
+  }
 
   function render() {
     const tabsHtml = TABS.map(
@@ -75,17 +93,40 @@ export function mountAdminEditor(container, initialData, options) {
     ).join("");
 
     container.innerHTML = `
-      <div class="admin-tabs">${tabsHtml}</div>
-      <div class="editor-card" id="editor-panel">${renderTabBody()}</div>
-      <div class="save-bar">
-        <span id="save-status" class="save-status">變更後請點擊儲存發布。</span>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" id="reset-default-btn" class="btn btn-secondary btn-sm">重設為預設內容</button>
-          <button type="button" id="save-publish-btn" class="btn btn-primary">儲存並發布變更</button>
+      <main class="ed-canvas-scroll" id="ed-canvas-scroll">
+        <div class="ed-canvas-frame vp-${currentViewport}" id="ed-canvas-frame">
+          <header class="site-header">
+            <div class="container header-inner">
+              <span class="brand-mark"><span>王煒豪</span><span class="brand-en">Wei-Hao Wang</span></span>
+              <nav class="site-nav">
+                <a href="#preview-about">關於我</a>
+                <a href="#preview-expertise">跨域專長</a>
+                <a href="#preview-projects">作品網站</a>
+                <a href="#preview-credentials">學經歷與認證</a>
+                <a href="#preview-contact">聯絡合作</a>
+              </nav>
+            </div>
+          </header>
+          <section id="preview-hero" class="hero" data-jump-tab="hero" title="點擊編輯：首頁 Hero"></section>
+          <section id="preview-about" class="section section-alt" data-jump-tab="about" title="點擊編輯：關於我"></section>
+          <section id="preview-expertise" class="section" data-jump-tab="expertise" title="點擊編輯：教學專長"></section>
+          <section id="preview-projects" class="section section-alt" data-jump-tab="projects" title="點擊編輯：作品網站"></section>
+          <section id="preview-credentials" class="section" data-jump-tab="credentials" title="點擊編輯：學經歷與認證"></section>
+          <section id="preview-philosophy" class="section section-alt" data-jump-tab="contact" title="點擊編輯：教學理念"></section>
+          <section id="preview-contact" class="section" data-jump-tab="contact" title="點擊編輯：聯絡合作"></section>
         </div>
-      </div>
+      </main>
+      <aside class="ed-inspector" aria-label="CMS 編輯面板">
+        <div class="ed-inspector-tabs">${tabsHtml}</div>
+        <div class="ed-inspector-body" id="editor-panel">${renderTabBody()}</div>
+        <div class="ed-inspector-footer">
+          <button type="button" id="reset-default-btn" class="btn btn-secondary btn-sm">重設為預設內容</button>
+          <button type="button" id="save-publish-btn" class="btn btn-primary btn-sm">儲存並發佈</button>
+        </div>
+      </aside>
     `;
 
+    renderPreview();
     bindEvents();
   }
 
@@ -534,11 +575,50 @@ export function mountAdminEditor(container, initialData, options) {
     cur[keys[keys.length - 1]] = value;
   }
 
+  function markDirty() {
+    const el = document.getElementById("ed-save-status");
+    if (el) el.textContent = "有尚未發佈的變更";
+  }
+
+  async function triggerSave() {
+    const saveStatus = document.getElementById("ed-save-status");
+    const saveBtn = container.querySelector("#save-publish-btn");
+    const topPublishBtn = document.getElementById("btn-publish");
+    if (saveBtn) saveBtn.disabled = true;
+    if (topPublishBtn) topPublishBtn.disabled = true;
+    if (saveStatus) saveStatus.textContent = "發佈同步中…";
+    try {
+      const res = await options.onSave(state);
+      if (saveStatus) {
+        saveStatus.textContent =
+          res.target === "firestore"
+            ? `已發佈至雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
+            : `已儲存本機草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
+      }
+    } catch (err) {
+      if (saveStatus) saveStatus.textContent = "發佈失敗：" + err.message;
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+      if (topPublishBtn) topPublishBtn.disabled = false;
+    }
+  }
+
   function bindEvents() {
     container.querySelectorAll(".admin-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.getAttribute("data-tab");
         render();
+      });
+    });
+
+    container.querySelectorAll("[data-jump-tab]").forEach((sec) => {
+      sec.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, input, select, textarea")) return;
+        const targetTab = sec.getAttribute("data-jump-tab");
+        if (targetTab && targetTab !== activeTab) {
+          activeTab = targetTab;
+          render();
+        }
       });
     });
 
@@ -559,18 +639,16 @@ export function mountAdminEditor(container, initialData, options) {
 
         if (path.startsWith("theme.")) {
           state.theme.preset = "custom";
-          applyTheme(state.theme);
         }
 
         if (/^hero\.socialLinks\.\d+\.(platform|style)$/.test(path)) {
+          markDirty();
           render();
           return;
         }
 
-        const saveStatusEl = container.querySelector("#save-status");
-        if (saveStatusEl) {
-          saveStatusEl.textContent = "有尚未發布的變更，請點擊右側「儲存並發布變更」。";
-        }
+        renderPreview();
+        markDirty();
       });
     });
 
@@ -584,6 +662,7 @@ export function mountAdminEditor(container, initialData, options) {
           url: "https://",
           style: "brand"
         });
+        markDirty();
         render();
       });
     }
@@ -591,6 +670,7 @@ export function mountAdminEditor(container, initialData, options) {
     container.querySelectorAll("[data-delete-social]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.hero.socialLinks.splice(Number(btn.getAttribute("data-delete-social")), 1);
+        markDirty();
         render();
       });
     });
@@ -603,6 +683,7 @@ export function mountAdminEditor(container, initialData, options) {
             state.hero.socialLinks[idx],
             state.hero.socialLinks[idx - 1]
           ];
+          markDirty();
           render();
         }
       });
@@ -616,6 +697,7 @@ export function mountAdminEditor(container, initialData, options) {
             state.hero.socialLinks[idx],
             state.hero.socialLinks[idx + 1]
           ];
+          markDirty();
           render();
         }
       });
@@ -634,7 +716,7 @@ export function mountAdminEditor(container, initialData, options) {
           pageBgColor: preset.pageBgColor,
           tintBgColor: preset.tintBgColor
         };
-        applyTheme(state.theme);
+        markDirty();
         render();
       });
     });
@@ -649,6 +731,7 @@ export function mountAdminEditor(container, initialData, options) {
           url: "",
           fallbackUrl: ""
         });
+        markDirty();
         render();
       });
     }
@@ -656,6 +739,7 @@ export function mountAdminEditor(container, initialData, options) {
     container.querySelectorAll("[data-delete-media]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.mediaLibrary.items.splice(Number(btn.getAttribute("data-delete-media")), 1);
+        markDirty();
         render();
       });
     });
@@ -665,6 +749,7 @@ export function mountAdminEditor(container, initialData, options) {
         const item = state.mediaLibrary.items[Number(btn.getAttribute("data-set-avatar"))];
         if (!item) return;
         state.hero.avatarUrl = item.url || item.fallbackUrl;
+        markDirty();
         render();
       });
     });
@@ -674,6 +759,7 @@ export function mountAdminEditor(container, initialData, options) {
         const item = state.mediaLibrary.items[Number(btn.getAttribute("data-set-banner"))];
         if (!item) return;
         state.philosophy.imageUrl = item.url || item.fallbackUrl;
+        markDirty();
         render();
       });
     });
@@ -683,6 +769,7 @@ export function mountAdminEditor(container, initialData, options) {
         const item = state.mediaLibrary.items[Number(btn.getAttribute("data-set-story"))];
         if (!item) return;
         state.about.bannerUrl = item.url || item.fallbackUrl;
+        markDirty();
         render();
       });
     });
@@ -700,6 +787,7 @@ export function mountAdminEditor(container, initialData, options) {
           linkText: "造訪網站 ↗",
           description: "請輸入作品簡介..."
         });
+        markDirty();
         render();
       });
     }
@@ -708,6 +796,7 @@ export function mountAdminEditor(container, initialData, options) {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-delete-project"));
         state.projects.splice(idx, 1);
+        markDirty();
         render();
       });
     });
@@ -717,6 +806,7 @@ export function mountAdminEditor(container, initialData, options) {
         const idx = Number(btn.getAttribute("data-move-up"));
         if (idx > 0) {
           [state.projects[idx - 1], state.projects[idx]] = [state.projects[idx], state.projects[idx - 1]];
+          markDirty();
           render();
         }
       });
@@ -727,6 +817,7 @@ export function mountAdminEditor(container, initialData, options) {
         const idx = Number(btn.getAttribute("data-move-down"));
         if (idx < state.projects.length - 1) {
           [state.projects[idx + 1], state.projects[idx]] = [state.projects[idx], state.projects[idx + 1]];
+          markDirty();
           render();
         }
       });
@@ -736,6 +827,7 @@ export function mountAdminEditor(container, initialData, options) {
     if (addExpBtn) {
       addExpBtn.addEventListener("click", () => {
         state.credentials.experiences.push({ title: "新學經歷", subtitle: "補充說明" });
+        markDirty();
         render();
       });
     }
@@ -743,6 +835,7 @@ export function mountAdminEditor(container, initialData, options) {
     container.querySelectorAll("[data-delete-exp]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.credentials.experiences.splice(Number(btn.getAttribute("data-delete-exp")), 1);
+        markDirty();
         render();
       });
     });
@@ -751,6 +844,7 @@ export function mountAdminEditor(container, initialData, options) {
     if (addCertBtn) {
       addCertBtn.addEventListener("click", () => {
         state.credentials.certifications.push({ name: "新專業認證", detail: "" });
+        markDirty();
         render();
       });
     }
@@ -758,34 +852,21 @@ export function mountAdminEditor(container, initialData, options) {
     container.querySelectorAll("[data-delete-cert]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.credentials.certifications.splice(Number(btn.getAttribute("data-delete-cert")), 1);
+        markDirty();
         render();
       });
     });
 
-    const saveStatus = container.querySelector("#save-status");
     const saveBtn = container.querySelector("#save-publish-btn");
     if (saveBtn) {
-      saveBtn.addEventListener("click", async () => {
-        saveBtn.disabled = true;
-        saveStatus.textContent = "儲存中...";
-        try {
-          const res = await options.onSave(state);
-          saveStatus.textContent =
-            res.target === "firestore"
-              ? `已發布至 Firestore 雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
-              : `已儲存至本機預覽草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
-        } catch (err) {
-          saveStatus.textContent = "儲存失敗：" + err.message;
-        } finally {
-          saveBtn.disabled = false;
-        }
-      });
+      saveBtn.addEventListener("click", triggerSave);
     }
 
     const resetBtn = container.querySelector("#reset-default-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         state = options.onReset();
+        markDirty();
         render();
       });
     }
@@ -798,6 +879,14 @@ export function mountAdminEditor(container, initialData, options) {
     setData: (nextData) => {
       state = structuredClone(nextData);
       render();
+    },
+    save: triggerSave,
+    setViewport: (vp) => {
+      currentViewport = vp;
+      const frame = container.querySelector("#ed-canvas-frame");
+      if (frame) {
+        frame.className = `ed-canvas-frame vp-${vp}`;
+      }
     }
   };
 }

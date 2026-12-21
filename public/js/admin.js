@@ -13,10 +13,13 @@ import { mountAdminEditor } from "./modules/admin-editor.js";
 
 const statusBanner = document.getElementById("admin-status-banner");
 const authGate = document.getElementById("admin-auth-gate");
+const authCard = document.getElementById("admin-auth-card");
 const workspace = document.getElementById("admin-workspace");
 const signoutBtn = document.getElementById("signout-btn");
 const exportBtn = document.getElementById("export-json-btn");
 const importInput = document.getElementById("import-json-input");
+const topPublishBtn = document.getElementById("btn-publish");
+const saveStatusEl = document.getElementById("ed-save-status");
 
 let editorInstance = null;
 
@@ -27,9 +30,14 @@ function showBanner(message, isWarning = false) {
 }
 
 async function initEditor() {
-  const { data } = await loadSiteContent();
+  const { source, data } = await loadSiteContent();
   workspace.classList.remove("hidden");
   authGate.classList.add("hidden");
+
+  if (saveStatusEl) {
+    saveStatusEl.textContent =
+      source === "firestore" ? "已同步雲端資料" : "已載入預設／本機資料";
+  }
 
   editorInstance = mountAdminEditor(workspace, data, {
     onSave: async (nextData) => saveSiteContent(nextData),
@@ -41,6 +49,21 @@ async function initEditor() {
 }
 
 function bindGlobalToolbar() {
+  document.querySelectorAll(".ed-vp-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ed-vp-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const vp = btn.getAttribute("data-vp") || "desktop";
+      if (editorInstance) editorInstance.setViewport(vp);
+    });
+  });
+
+  if (topPublishBtn) {
+    topPublishBtn.addEventListener("click", () => {
+      if (editorInstance) editorInstance.save();
+    });
+  }
+
   if (signoutBtn) {
     signoutBtn.addEventListener("click", async () => {
       await signOutAdmin();
@@ -69,7 +92,7 @@ function bindGlobalToolbar() {
         const text = await file.text();
         const parsed = JSON.parse(text);
         editorInstance.setData(parsed);
-        showBanner("已匯入 JSON 內容，請記得點擊「儲存並發布變更」。");
+        showBanner("已匯入 JSON 內容，請記得點擊右上角「發佈 / 同步」。");
       } catch (err) {
         showBanner("JSON 匯入失敗：" + err.message, true);
       }
@@ -86,7 +109,7 @@ function initAdmin() {
     if (!configured) {
       signoutBtn.classList.add("hidden");
       showBanner(
-        "目前為「本機草稿預覽模式」：尚未填入 Firebase Config（public/js/config/firebase-config.js），編輯結果會儲存在瀏覽器本機並立即反映於前台預覽；填入設定後即可啟用 Google 登入與雲端 Firestore 同步。",
+        "目前為「本機草稿預覽模式」：尚未填入 Firebase Config，編輯結果會儲存在瀏覽器本機。",
         true
       );
       await initEditor();
@@ -98,10 +121,11 @@ function initAdmin() {
       signoutBtn.classList.add("hidden");
       statusBanner.classList.add("hidden");
       authGate.classList.remove("hidden");
-      authGate.innerHTML = `
-        <h1>管理員登入</h1>
-        <p>請使用授權的 Google 帳號（1999.wang.weihao@gmail.com）登入後台管理系統。</p>
-        <button id="google-signin-btn" type="button" class="btn btn-primary">使用 Google 帳號登入</button>
+      authCard.innerHTML = `
+        <img src="assets/icon-192.png" alt="Logo" width="64" height="64" style="border-radius:14px; margin:0 auto;" />
+        <h1>王煒豪官網 CMS 登入</h1>
+        <p>請使用授權的 Google 帳號（1999.wang.weihao@gmail.com）登入，即可即時預覽並發佈網站。</p>
+        <button id="google-signin-btn" type="button" class="btn btn-primary" style="width:100%;">使用 Google 帳號登入</button>
       `;
       document.getElementById("google-signin-btn").addEventListener("click", async () => {
         try {
@@ -117,7 +141,7 @@ function initAdmin() {
       workspace.classList.add("hidden");
       signoutBtn.classList.remove("hidden");
       authGate.classList.remove("hidden");
-      authGate.innerHTML = `
+      authCard.innerHTML = `
         <h1>帳號未授權</h1>
         <p>目前登入帳號（${user.email}）不在管理員白名單內，請改用授權帳號登入。</p>
       `;
@@ -125,7 +149,7 @@ function initAdmin() {
     }
 
     signoutBtn.classList.remove("hidden");
-    showBanner(`已登入雲端 CMS：${user.email}（儲存後將即時同步至 Firestore）`);
+    statusBanner.classList.add("hidden");
     await initEditor();
   });
 }
