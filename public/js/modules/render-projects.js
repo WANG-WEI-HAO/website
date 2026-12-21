@@ -7,6 +7,12 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
+function isDirectVideoUrl(url = "") {
+  const raw = String(url || "").trim();
+  if (!raw) return false;
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(raw) || /firebasestorage\.googleapis\.com/i.test(raw);
+}
+
 function getEmbedUrl(url = "") {
   const raw = String(url || "").trim();
   if (!raw) return null;
@@ -15,12 +21,12 @@ function getEmbedUrl(url = "") {
     /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
   );
   if (ytMatch) {
-    return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}`;
+    return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&iv_load_policy=3&modestbranding=1&playsinline=1`;
   }
 
   const vimeoMatch = raw.match(/vimeo\.com\/(\d+)/);
   if (vimeoMatch) {
-    return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+    return `https://player.vimeo.com/video/${vimeoMatch[1]}?title=0&byline=0&portrait=0`;
   }
 
   return null;
@@ -53,10 +59,16 @@ export function renderProjects(container, projects = [], videos = []) {
 
   const videosHtml = (videos || [])
     .map((v) => {
-      const embedUrl = getEmbedUrl(v.url);
-      const mediaHtml = embedUrl
-        ? `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
-        : `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 YouTube / Vimeo 連結嵌入")}</small></div>`;
+      const rawUrl = String(v.url || "").trim();
+      const directVideo = isDirectVideoUrl(rawUrl);
+      const embedUrl = directVideo ? null : getEmbedUrl(rawUrl);
+
+      let mediaHtml = `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 MP4 直連 / YouTube / Vimeo")}</small></div>`;
+      if (directVideo) {
+        mediaHtml = `<div class="video-frame"><video src="${escapeHtml(rawUrl)}" controls controlsList="nodownload" playsinline preload="metadata" oncontextmenu="return false;"></video></div>`;
+      } else if (embedUrl) {
+        mediaHtml = `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+      }
 
       return `
         <article class="video-card">
@@ -68,7 +80,6 @@ export function renderProjects(container, projects = [], videos = []) {
             </div>
             <h3>${escapeHtml(v.title)}</h3>
             <p>${escapeHtml(v.description)}</p>
-            ${v.url && !embedUrl ? `<div class="project-footer" style="margin-top:12px;"><a class="project-link" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">觀看影片 ↗</a></div>` : ""}
           </div>
         </article>
       `;

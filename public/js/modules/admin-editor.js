@@ -557,8 +557,8 @@ export function mountAdminEditor(container, initialData, options) {
                 <input data-path="videos.${i}.duration" value="${escapeAttr(v.duration || "")}" placeholder="例：01:00 Showreel" />
               </div>
               <div class="field-group">
-                <label>YouTube / Vimeo 網址（貼上即自動嵌入播放器）</label>
-                <input data-path="videos.${i}.url" value="${escapeAttr(v.url || "")}" placeholder="https://www.youtube.com/watch?v=..." />
+                <label>影片檔案或串流網址（MP4 直連無任何外部連結，亦支援 YouTube / Vimeo）</label>
+                <input data-path="videos.${i}.url" value="${escapeAttr(v.url || "")}" placeholder="assets/videos/showreel.mp4 或 https://..." />
               </div>
               <div class="field-group full">
                 <label>影片簡介</label>
@@ -574,7 +574,7 @@ export function mountAdminEditor(container, initialData, options) {
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
           <div>
             <h2 style="margin:0 0 4px;">影音拍攝與剪輯作品（共 ${videos.length} 支）</h2>
-            <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">支援 YouTube（含 Shorts）與 Vimeo 連結自動嵌入；留空網址則顯示精選預告卡片。</p>
+            <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">貼上 <strong>MP4 / WebM 直連網址</strong>（或 Firebase Storage 連結）即啟用純淨內建播放器，完全不顯示 YouTube 連結，僅保留播放、音量與全螢幕放大縮小。</p>
           </div>
           <button type="button" id="add-video-btn" class="btn btn-primary btn-sm">＋ 新增影音作品</button>
         </div>
