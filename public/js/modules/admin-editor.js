@@ -476,9 +476,24 @@ export function mountAdminEditor(container, initialData, options) {
       el.addEventListener(eventName, () => {
         const path = el.getAttribute("data-path");
         setByPath(state, path, path === "theme.bannerHeight" ? Number(el.value) : el.value);
+
+        const titleMatch = path.match(/^projects\.(\d+)\.title$/);
+        if (titleMatch) {
+          const itemEl = el.closest(".repeater-item");
+          const headingEl = itemEl?.querySelector(".repeater-head strong");
+          if (headingEl) {
+            headingEl.textContent = `#${Number(titleMatch[1]) + 1} ${el.value || "未命名作品"}`;
+          }
+        }
+
         if (path.startsWith("theme.")) {
           state.theme.preset = "custom";
           applyTheme(state.theme);
+        }
+
+        const saveStatusEl = container.querySelector("#save-status");
+        if (saveStatusEl) {
+          saveStatusEl.textContent = "有尚未發布的變更，請點擊右側「儲存並發布變更」。";
         }
       });
     });
