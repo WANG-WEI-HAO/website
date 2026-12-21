@@ -776,6 +776,28 @@ export function mountAdminEditor(container, initialData, options) {
         <label>表單雲端收件端點（Google Apps Script Web App URL，留空則使用郵件草稿＋自動複製）</label>
         <input data-path="contact.formEndpoint" value="${escapeAttr(state.contact.formEndpoint || "")}" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
+      <div class="repeater-item" style="margin-top:12px;">
+        <div class="repeater-head" style="margin-bottom:8px;">
+          <strong>Google Apps Script 雲端收件範本</strong>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.84rem; color:var(--text-secondary);">
+          範本會自動帶入上方的聯絡信箱（<code>${escapeAttr(state.contact.email || "1999wangweihao@gmail.com")}</code>），收到表單後會寫入 Google 試算表並寄信通知。
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="download-gas-btn" class="btn btn-primary btn-sm">⬇ 下載 GAS 範本 (.gs)</button>
+          <button type="button" id="copy-gas-btn" class="btn btn-secondary btn-sm">複製 GAS 程式碼</button>
+          <span id="gas-copy-status" style="font-size:0.82rem; color:var(--brand-primary); font-weight:600;"></span>
+        </div>
+        <details style="margin-top:10px; font-size:0.84rem; color:var(--text-secondary);">
+          <summary style="cursor:pointer; font-weight:600; color:var(--text-primary);">查看 4 步驟啟用教學</summary>
+          <ol style="margin:8px 0 0; padding-left:18px; line-height:1.65;">
+            <li>開啟一個新的 Google 試算表（Google Sheets）。</li>
+            <li>點選上方選單「擴充功能」→「Apps Script」，貼上剛下載／複製的程式碼並儲存。</li>
+            <li>點選右上角「部署」→「新增部署作業」→ 類型選「網頁應用程式」，執行身分選「我」，誰可以存取選「所有人」。</li>
+            <li>複製產生的 <code>/exec</code> 網址，貼回上方「表單雲端收件端點」並按發佈即可。</li>
+          </ol>
+        </details>
+      </div>
     `;
   }
 
@@ -1235,6 +1257,89 @@ export function mountAdminEditor(container, initialData, options) {
         render();
       });
     });
+
+    const buildGasCode = () => {
+      const targetEmail = (state.contact?.email || "1999wangweihao@gmail.com").trim();
+      const siteTitle = (state.hero?.name || "個人官網").trim();
+      return `/**
+ * ${siteTitle} — 聯絡表單雲端收件 Google Apps Script 範本
+ */
+const NOTIFY_EMAIL = ${JSON.stringify(targetEmail)};
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) || "{}";
+    const data = JSON.parse(raw);
+
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["送出時間", "稱呼 / 單位", "聯絡方式", "諮詢類型", "內容說明", "來源網址"]);
+    }
+
+    const now = new Date();
+    sheet.appendRow([
+      now,
+      data.name || "",
+      data.replyTo || "",
+      data.topic || "",
+      data.message || "",
+      data.source || ""
+    ]);
+
+    const subject = \`[官網合作諮詢] \${data.topic || "新訊息"} - \${data.name || "訪客"}\`;
+    const body = [
+      "${siteTitle} 官網收到一筆新的合作諮詢：",
+      "",
+      \`稱呼／單位：\${data.name || "（未填寫）"}\`,
+      \`聯絡方式：\${data.replyTo || "（未填寫）"}\`,
+      \`諮詢類型：\${data.topic || "（未填寫）"}\`,
+      \`送出時間：\${now.toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}\`,
+      "",
+      "內容說明：",
+      data.message || ""
+    ].join("\\n");
+
+    MailApp.sendEmail(NOTIFY_EMAIL, subject, body);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+`;
+    };
+
+    const downloadGasBtn = container.querySelector("#download-gas-btn");
+    if (downloadGasBtn) {
+      downloadGasBtn.addEventListener("click", () => {
+        const blob = new Blob([buildGasCode()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "contact-form-webhook.gs";
+        a.click();
+        URL.revokeObjectURL(url);
+        const statusEl = container.querySelector("#gas-copy-status");
+        if (statusEl) statusEl.textContent = "已下載 contact-form-webhook.gs";
+      });
+    }
+
+    const copyGasBtn = container.querySelector("#copy-gas-btn");
+    if (copyGasBtn) {
+      copyGasBtn.addEventListener("click", async () => {
+        const statusEl = container.querySelector("#gas-copy-status");
+        try {
+          await navigator.clipboard.writeText(buildGasCode());
+          if (statusEl) statusEl.textContent = "已複製 GAS 程式碼！";
+        } catch {
+          if (statusEl) statusEl.textContent = "複製失敗，請改用下載按鈕";
+        }
+      });
+    }
 
   }
 
