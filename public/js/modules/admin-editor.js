@@ -283,7 +283,7 @@ export function mountAdminEditor(container, initialData, options) {
         <div class="ed-canvas-frame vp-${currentViewport}" id="ed-canvas-frame">
           <header class="site-header">
             <div class="container header-inner">
-              <span class="brand-mark"><span>王煒豪</span><span class="brand-en">Wei-Hao Wang</span></span>
+              <span class="brand-mark"><span class="ed-brand-name">${escapeAttr(state.hero?.name || "王煒豪")}</span><span class="brand-en">Wei-Hao Wang</span></span>
               <nav class="site-nav">
                 <a href="#preview-about">關於我</a>
                 <a href="#preview-expertise">跨域專長</a>
@@ -294,6 +294,9 @@ export function mountAdminEditor(container, initialData, options) {
             </div>
           </header>
           ${sectionsHtml}
+          <div id="canvas-drop-end" class="ed-drop-end" title="點擊開啟區段與插入自訂區塊">
+            <span>＋ 點擊此處插入自訂區塊（文字方塊、圖文並茂、按鈕、問答等）</span>
+          </div>
         </div>
       </main>
       <aside class="ed-inspector" aria-label="CMS 編輯面板">
@@ -1135,8 +1138,14 @@ export function mountAdminEditor(container, initialData, options) {
           e.preventDefault();
           e.stopPropagation();
 
+          if (e.target.closest("#canvas-drop-end")) {
+            switchTab("layout");
+            return;
+          }
+
           if (e.target.closest(".videos-block")) {
             switchTab("videos");
+            options.onSelectSection?.();
             return;
           }
 
@@ -1151,17 +1160,20 @@ export function mountAdminEditor(container, initialData, options) {
               "#preview-contact": "contact"
             };
             switchTab(navMap[href] || "hero");
+            options.onSelectSection?.();
             return;
           }
 
           const jumpSec = e.target.closest("[data-jump-tab]");
           if (jumpSec) {
             switchTab(jumpSec.getAttribute("data-jump-tab"));
+            options.onSelectSection?.();
             return;
           }
 
           if (e.target.closest(".site-header")) {
             switchTab("hero");
+            options.onSelectSection?.();
           }
         },
         true
@@ -1846,6 +1858,16 @@ function doPost(e) {
     },
     undo,
     redo,
+    switchTab,
+    setSiteName: (name) => {
+      pushSnapshot(true);
+      state.hero = state.hero || {};
+      state.hero.name = name;
+      const brandEl = container.querySelector(".ed-brand-name");
+      if (brandEl) brandEl.textContent = name || "王煒豪";
+      renderPreview();
+      markDirty();
+    },
     save: triggerSave,
     setViewport: (vp) => {
       currentViewport = vp;

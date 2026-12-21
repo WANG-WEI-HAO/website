@@ -39,6 +39,13 @@ async function initEditor() {
       source === "firestore" ? "已同步雲端資料" : "已載入預設／本機資料";
   }
 
+  const siteNameInput = document.getElementById("ed-site-name");
+  if (siteNameInput) {
+    siteNameInput.value = data.hero?.name || "王煒豪";
+  }
+  const mobileBar = document.getElementById("mobile-cms-tabs");
+  if (mobileBar) mobileBar.classList.remove("hidden");
+
   const undoBtn = document.getElementById("btn-undo");
   const redoBtn = document.getElementById("btn-redo");
   const syncHistoryButtons = ({ canUndo, canRedo }) => {
@@ -52,11 +59,39 @@ async function initEditor() {
       clearLocalDraft();
       return structuredClone(DEFAULT_SITE_CONTENT);
     },
-    onHistoryChange: syncHistoryButtons
+    onHistoryChange: syncHistoryButtons,
+    onSelectSection: () => {
+      if (window.innerWidth <= 1024) {
+        document.body.classList.add("ed-mob-view-inspector");
+        document.querySelectorAll(".ed-mob-tab").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-mview") === "props");
+        });
+      }
+    }
   });
 }
 
 function bindGlobalToolbar() {
+  const siteNameInput = document.getElementById("ed-site-name");
+  if (siteNameInput) {
+    siteNameInput.addEventListener("input", () => {
+      if (editorInstance) editorInstance.setSiteName(siteNameInput.value);
+    });
+  }
+
+  document.querySelectorAll(".ed-mob-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const view = btn.getAttribute("data-mview");
+      document.querySelectorAll(".ed-mob-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (view === "canvas") {
+        document.body.classList.remove("ed-mob-view-inspector");
+      } else {
+        document.body.classList.add("ed-mob-view-inspector");
+        if (editorInstance && view) editorInstance.switchTab(view);
+      }
+    });
+  });
   const undoBtn = document.getElementById("btn-undo");
   const redoBtn = document.getElementById("btn-redo");
   if (undoBtn) {
