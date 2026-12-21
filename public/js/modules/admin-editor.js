@@ -772,6 +772,10 @@ export function mountAdminEditor(container, initialData, options) {
           <input data-path="contact.githubUrl" value="${escapeAttr(state.contact.githubUrl)}" />
         </div>
       </div>
+      <div class="field-group">
+        <label>表單雲端收件端點（Google Apps Script Web App URL，留空則使用郵件草稿＋自動複製）</label>
+        <input data-path="contact.formEndpoint" value="${escapeAttr(state.contact.formEndpoint || "")}" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
     `;
   }
 

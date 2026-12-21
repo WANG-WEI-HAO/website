@@ -641,6 +641,23 @@
   background: var(--bg-surface);
 }
 
+.form-feedback {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  min-height: 1.2em;
+}
+
+.form-feedback.success {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.form-feedback.warning {
+  color: var(--brand-accent);
+  font-weight: 600;
+}
+
 /* Footer */
 .site-footer {
   padding: 32px 0;

@@ -66,6 +66,10 @@ export function renderContact(container, contact) {
             <input id="sender-name" type="text" placeholder="例如：陳先生 / 〇〇工作室或學校" required />
           </div>
           <div class="form-row">
+            <label for="sender-reply">您的聯絡信箱或 LINE / 手機</label>
+            <input id="sender-reply" type="text" placeholder="方便回覆您的 Email 或 LINE ID" required />
+          </div>
+          <div class="form-row">
             <label for="inquiry-topic">合作或諮詢類型</label>
             <select id="inquiry-topic">
               <option value="資訊科技／AI 課程合作">資訊科技／AI 課程合作</option>
@@ -79,7 +83,10 @@ export function renderContact(container, contact) {
             <label for="inquiry-message">想交流的內容</label>
             <textarea id="inquiry-message" rows="4" placeholder="簡單說明您的需求、預計時間或想法..." required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">產生寄信草稿並開啟郵件程式</button>
+          <button type="submit" id="contact-submit-btn" class="btn btn-primary">
+            ${contact.formEndpoint ? "送出合作諮詢" : "送出諮詢並開啟郵件草稿"}
+          </button>
+          <div id="contact-form-status" class="form-feedback" aria-live="polite"></div>
         </form>
       </div>
     </div>
@@ -102,17 +109,73 @@ export function renderContact(container, contact) {
   }
 
   const contactForm = container.querySelector("#contact-form");
+  const submitBtn = container.querySelector("#contact-submit-btn");
+  const formStatus = container.querySelector("#contact-form-status");
   if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
+    contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const sender = container.querySelector("#sender-name").value.trim();
+      const replyTo = container.querySelector("#sender-reply").value.trim();
       const topic = container.querySelector("#inquiry-topic").value;
       const message = container.querySelector("#inquiry-message").value.trim();
+      const endpoint = String(contact.formEndpoint || "").trim();
+
+      if (endpoint && /^https:\/\//i.test(endpoint)) {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "傳送中…";
+        }
+        if (formStatus) {
+          formStatus.textContent = "";
+          formStatus.className = "form-feedback";
+        }
+        try {
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              name: sender,
+              replyTo,
+              topic,
+              message,
+              source: window.location.href,
+              submittedAt: new Date().toISOString()
+            })
+          });
+          contactForm.reset();
+          if (formStatus) {
+            formStatus.className = "form-feedback success";
+            formStatus.textContent = "已成功送出您的諮詢！王老師收到通知後會儘快回覆您。";
+          }
+        } catch (err) {
+          if (formStatus) {
+            formStatus.className = "form-feedback warning";
+            formStatus.textContent = `線上送出暫時失敗，請直接來信 ${emailAddress}。`;
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "送出合作諮詢";
+          }
+        }
+        return;
+      }
+
+      const plainText = `王老師您好：\n\n稱呼／單位：${sender || "（未填寫）"}\n聯絡方式：${replyTo || "（未填寫）"}\n諮詢項目：${topic}\n\n內容說明：\n${message}\n`;
+      try {
+        await navigator.clipboard.writeText(plainText);
+      } catch {
+        // ignore clipboard denial
+      }
+
+      if (formStatus) {
+        formStatus.className = "form-feedback success";
+        formStatus.textContent = `已為您複製諮詢內容並嘗試開啟郵件程式；若未自動跳轉，請直接寄信至 ${emailAddress}。`;
+      }
 
       const subject = encodeURIComponent(`[官網合作諮詢] ${topic}${sender ? " - " + sender : ""}`);
-      const body = encodeURIComponent(
-        `王老師您好：\n\n稱呼／單位：${sender || "（未填寫）"}\n諮詢項目：${topic}\n\n內容說明：\n${message}\n`
-      );
+      const body = encodeURIComponent(plainText);
       window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
     });
   }

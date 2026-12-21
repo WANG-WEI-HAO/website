@@ -367,6 +367,7 @@ export const DEFAULT_SITE_CONTENT = {
     subtitle: "歡迎系統與網站開發接案、AI 自動化工作流建置、影像剪輯合作，或資訊科技課程與工作坊邀約。",
     email: "1999wangweihao@gmail.com",
     githubUrl: "https://github.com/WANG-WEI-HAO",
+    formEndpoint: "",
     topics: [
       "AI 自動化工作流、網站與 CMS 系統開發建置",
       "資訊科技課程設計、教師研習與自動化工作坊",
