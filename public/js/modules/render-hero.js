@@ -24,6 +24,16 @@ export function renderHero(container, hero) {
     })
     .join("");
 
+  const serviceList =
+    Array.isArray(hero.services) && hero.services.length > 0
+      ? hero.services
+      : ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 影像拍攝與剪輯", "🎓 課程與工作坊邀約"];
+
+  const servicesHtml = serviceList
+    .filter(Boolean)
+    .map((s) => `<a href="#expertise" class="hero-service-pill">${escapeHtml(s)}</a>`)
+    .join("");
+
   container.innerHTML = `
     <div class="container hero-grid">
       <div>
@@ -31,6 +41,7 @@ export function renderHero(container, hero) {
         <h1 class="hero-title">${escapeHtml(hero.title)}</h1>
         <p class="hero-lead">${escapeHtml(hero.lead)}</p>
         <p class="hero-desc">${escapeHtml(hero.description)}</p>
+        ${servicesHtml ? `<div class="hero-services" aria-label="主要服務項目">${servicesHtml}</div>` : ""}
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>
           <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "合作與專案諮詢")}</a>

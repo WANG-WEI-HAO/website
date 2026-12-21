@@ -74,6 +74,12 @@ export const DEFAULT_SITE_CONTENT = {
       "橫跨 AI 自動化系統開發、影像拍攝與 Adobe Premiere 剪輯接案，以及資訊科技教學與互動教材設計——以「教學＋接案雙軌」實戰經驗，打造真正解決問題的數位工具與學習體驗。",
     primaryCtaText: "瀏覽線上作品網站",
     secondaryCtaText: "合作與專案諮詢",
+    services: [
+      "🌐 官網與專屬 CMS 建置",
+      "⚡ AI 與行政自動化",
+      "🎬 影像拍攝與剪輯",
+      "🎓 課程與工作坊邀約"
+    ],
     avatarUrl: "assets/avatar.jpg",
     portraitName: "王煒豪 Wei-Hao Wang",
     portraitRole: "跨領域實作 × 自動化",
@@ -117,27 +123,27 @@ export const DEFAULT_SITE_CONTENT = {
     ]
   },
   expertise: {
-    label: "Core Expertise",
-    title: "跨域專長與實戰領域",
-    subtitle: "結合「跨領域實作與自動化」及「教學＋接案雙軌」經驗，把工程技術轉化為實際上線的系統與好懂的學習體驗。",
+    label: "Services & Expertise",
+    title: "我能為您提供的服務與專業",
+    subtitle: "無論您是需要「免寫程式就能自己改內容的官網」、「省下重複人工的自動化流程」、「活動影音剪輯」或「AI／資訊科技教學」，都能直接對接合作。",
     items: [
       {
-        code: "01 / AI & AUTOMATION",
-        title: "AI 與自動化開發",
+        code: "01 / WEB & AUTOMATION",
+        title: "客製網站開發與 AI 行政自動化",
         description:
-          "擅長運用 Python、網頁與雲端自動化工具搭配 AI 協作流程，將繁瑣流程化繁為簡（如多語系自動發文、CMS 管理系統與活動報名自動通知），並實際交付於社群與商業專案。"
+          "提供個人／品牌官網＋視覺化 CMS 後台建置、Google Apps Script 報名與通知自動化、多語系排程發文系統，幫您省下每日重複人工並自主維護內容。"
       },
       {
         code: "02 / VIDEO & STORYTELLING",
-        title: "影像拍攝與剪輯實戰",
+        title: "影像拍攝企劃與 Premiere 後製剪輯",
         description:
-          "擁有從企劃拍攝到 Adobe Premiere 後製剪輯的完整接案經驗，將影音說故事的技巧融入品牌形象、數位教材設計與專案成果呈現。"
+          "承接活動紀錄、品牌形象短片、課程精華與節奏剪輯後製，從腳本分鏡到 Adobe Premiere 調色字幕交付，讓您的活動或品牌故事更有感染力。"
       },
       {
-        code: "03 / GAMIFIED LEARNING",
-        title: "互動教材與遊戲化教學",
+        code: "03 / EDUCATION & WORKSHOPS",
+        title: "資訊科技教學、教師研習與工作坊",
         description:
-          "結合資訊科技教學與遊戲化任務設計，獨立打造《王老師資訊科技園區》3D 互動學習情境，引導學生透過探索與實作培養解決問題的能力。"
+          "提供 108 課綱遊戲化教學設計、AI 協作與自動化實作工作坊、社團與營隊課程帶領，結合《王老師資訊科技園區》互動情境讓學員做中學。"
       }
     ]
   },

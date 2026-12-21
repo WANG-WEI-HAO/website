@@ -658,6 +658,10 @@ export function mountAdminEditor(container, initialData, options) {
             <label>自我簡介</label>
             <textarea rows="3" data-path="hero.description">${escapeAttr(h.description)}</textarea>
           </div>
+          <div class="field-group full">
+            <label>首頁主打服務標籤（以頓號或逗號分隔）</label>
+            <input id="hero-services-input" value="${escapeAttr((h.services || ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 影像拍攝與剪輯", "🎓 課程與工作坊邀約"]).join("、"))}" />
+          </div>
           <div class="field-group">
             <label>頭像圖片路徑</label>
             <input data-path="hero.avatarUrl" value="${escapeAttr(h.avatarUrl)}" />
@@ -1257,6 +1261,20 @@ export function mountAdminEditor(container, initialData, options) {
     if (propSelect) {
       propSelect.addEventListener("change", () => {
         switchTab(propSelect.value);
+      });
+    }
+
+    const heroServicesInput = panel.querySelector("#hero-services-input");
+    if (heroServicesInput) {
+      heroServicesInput.addEventListener("input", () => {
+        pushSnapshot(true);
+        state.hero = state.hero || {};
+        state.hero.services = heroServicesInput.value
+          .split(/[、,，]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        markDirty();
+        renderPreview();
       });
     }
 
