@@ -489,22 +489,25 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  min-height: 420px;
+  min-height: 360px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 48px 52px;
-  background-color: #161d27;
+  padding: 44px 52px;
+  background-color: #151b24;
   box-shadow: var(--shadow-md);
 }
 
 .philosophy-banner-bg {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 0;
   height: 100%;
+  width: 58%;
   object-fit: cover;
-  object-position: left 10%;
+  object-position: center 12%;
+  -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
 }
 
 .philosophy-banner-overlay {
@@ -512,10 +515,10 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(18, 24, 33, 0.14) 0%,
-    rgba(18, 24, 33, 0.56) 42%,
-    rgba(18, 24, 33, 0.9) 72%,
-    rgba(18, 24, 33, 0.95) 100%
+    rgba(21, 27, 36, 0.05) 0%,
+    rgba(21, 27, 36, 0.25) 38%,
+    rgba(21, 27, 36, 0.92) 56%,
+    rgba(21, 27, 36, 1) 70%
   );
 }
 
@@ -702,7 +705,9 @@
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 10;
-    object-position: center 20%;
+    object-position: center 15%;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .philosophy-banner-overlay {
