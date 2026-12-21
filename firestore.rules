@@ -18,6 +18,7 @@ service cloud.firestore {
     //   - philosophy: map (required, 1..20 keys) - Educational philosophy & quotes
     //   - contact: map (required, 1..20 keys) - Public contact channels & inquiry settings
     //   - updatedAt: timestamp (required) - Last publish timestamp (must be close to request.time)
+    //   - theme: map (optional, <= 20 keys) - Visual theme & appearance settings
     //
     // ===============================================================
 
@@ -103,10 +104,21 @@ service cloud.firestore {
         'contact',
         'updatedAt'
       ];
+      let allowedSections = [
+        'hero',
+        'about',
+        'expertise',
+        'projects',
+        'credentials',
+        'philosophy',
+        'contact',
+        'updatedAt',
+        'theme'
+      ];
       return docId == 'main' &&
              data is map &&
              hasRequiredFields(data, requiredSections) &&
-             hasOnlyAllowedFields(data, requiredSections) &&
+             hasOnlyAllowedFields(data, allowedSections) &&
              isValidSectionMap(data.hero, 20) &&
              isValidSectionMap(data.about, 20) &&
              isValidSectionMapOrList(data.expertise, 30, 30) &&
@@ -114,6 +126,7 @@ service cloud.firestore {
              isValidSectionMapOrList(data.credentials, 30, 50) &&
              isValidSectionMap(data.philosophy, 20) &&
              isValidSectionMap(data.contact, 20) &&
+             (!('theme' in data) || (data.theme is map && data.theme.size() <= 20)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

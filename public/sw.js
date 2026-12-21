@@ -1,4 +1,4 @@
-const CACHE_NAME = "wang-weihao-site-v2";
+const CACHE_NAME = "wang-weihao-site-v3";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "/js/data/default-content.js",
   "/js/services/firebase-service.js",
   "/js/services/pwa-service.js",
+  "/js/modules/apply-theme.js",
   "/js/modules/render-hero.js",
   "/js/modules/render-about.js",
   "/js/modules/render-expertise.js",

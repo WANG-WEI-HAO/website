@@ -3,6 +3,16 @@
  * 當 Firestore 尚未設定或離線時，前台與後台會自動載入此份資料。
  */
 export const DEFAULT_SITE_CONTENT = {
+  theme: {
+    preset: "warm-edu",
+    primaryColor: "#1f6b63",
+    accentColor: "#c75b39",
+    pageBgColor: "#faf8f4",
+    tintBgColor: "#eef5f3",
+    radiusStyle: "rounded",
+    bannerHeight: 440,
+    bannerScrim: "medium"
+  },
   hero: {
     kicker: "Wei-Hao Wang · AI & IT Educator",
     title: "王煒豪老師｜AI 自動化與資訊科技教師",

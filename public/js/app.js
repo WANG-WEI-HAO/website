@@ -1,5 +1,6 @@
 import { loadSiteContent } from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
+import { applyTheme } from "./modules/apply-theme.js";
 import { renderHero } from "./modules/render-hero.js";
 import { renderAbout } from "./modules/render-about.js";
 import { renderExpertise } from "./modules/render-expertise.js";
@@ -30,6 +31,7 @@ async function bootstrap() {
   initPwa();
 
   const { data } = await loadSiteContent();
+  applyTheme(data.theme);
 
   renderHero(document.getElementById("hero-section"), data.hero);
   renderAbout(document.getElementById("about"), data.about);
