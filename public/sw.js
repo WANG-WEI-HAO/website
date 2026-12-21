@@ -1,4 +1,4 @@
-const CACHE_NAME = "wang-weihao-site-v3";
+const CACHE_NAME = "wang-weihao-site-v4";
 const CORE_ASSETS = [
   "/",
   "/index.html",
