@@ -266,6 +266,25 @@
   outline-offset: -2px;
 }
 
+.ed-canvas-frame .ed-section-active {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.ed-canvas-frame a,
+.ed-canvas-frame button,
+.ed-canvas-frame summary,
+.ed-canvas-frame input,
+.ed-canvas-frame select,
+.ed-canvas-frame textarea {
+  cursor: pointer;
+}
+
+.ed-canvas-scroll,
+.ed-inspector-body {
+  scrollbar-gutter: stable;
+}
+
 /* Right Inspector Panel */
 .ed-inspector {
   background: #ffffff;

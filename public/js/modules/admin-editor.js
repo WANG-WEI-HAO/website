@@ -78,6 +78,19 @@ export function mountAdminEditor(container, initialData, options) {
   let activeTab = "hero";
   let currentViewport = "desktop";
 
+  function highlightActiveSection() {
+    const frame = container.querySelector("#ed-canvas-frame");
+    if (!frame) return;
+    frame.querySelectorAll(".ed-section-active").forEach((el) => el.classList.remove("ed-section-active"));
+    if (activeTab === "videos") {
+      frame.querySelector(".videos-block")?.classList.add("ed-section-active");
+      return;
+    }
+    frame.querySelectorAll(`[data-jump-tab="${activeTab}"]`).forEach((el) => {
+      el.classList.add("ed-section-active");
+    });
+  }
+
   function renderPreview() {
     applyTheme(state.theme);
     renderHero(container.querySelector("#preview-hero"), state.hero);
@@ -89,9 +102,28 @@ export function mountAdminEditor(container, initialData, options) {
     renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
     renderCooperation(container.querySelector("#preview-cooperation"), state.cooperation);
     renderContact(container.querySelector("#preview-contact"), state.contact);
+    highlightActiveSection();
+  }
+
+  function switchTab(nextTab) {
+    if (!nextTab) return;
+    activeTab = nextTab;
+    container.querySelectorAll(".admin-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
+    });
+    const panel = container.querySelector("#editor-panel");
+    if (panel) {
+      panel.innerHTML = renderTabBody();
+      panel.scrollTop = 0;
+      bindInspectorEvents();
+    }
+    highlightActiveSection();
   }
 
   function render() {
+    const prevCanvasScroll = container.querySelector("#ed-canvas-scroll")?.scrollTop || 0;
+    const prevInspectorScroll = container.querySelector("#editor-panel")?.scrollTop || 0;
+
     const tabsHtml = TABS.map(
       (t) =>
         `<button type="button" class="admin-tab ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
@@ -135,6 +167,11 @@ export function mountAdminEditor(container, initialData, options) {
 
     renderPreview();
     bindEvents();
+
+    const canvasEl = container.querySelector("#ed-canvas-scroll");
+    const panelEl = container.querySelector("#editor-panel");
+    if (canvasEl) canvasEl.scrollTop = prevCanvasScroll;
+    if (panelEl) panelEl.scrollTop = prevInspectorScroll;
   }
 
   function renderTabBody() {
@@ -775,24 +812,81 @@ export function mountAdminEditor(container, initialData, options) {
     }
   }
 
-  function bindEvents() {
+  function bindShellEvents() {
     container.querySelectorAll(".admin-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeTab = btn.getAttribute("data-tab");
-        render();
+        switchTab(btn.getAttribute("data-tab"));
       });
     });
 
-    container.querySelectorAll("[data-jump-tab]").forEach((sec) => {
-      sec.addEventListener("click", (e) => {
-        if (e.target.closest("a, button, input, select, textarea")) return;
-        const targetTab = sec.getAttribute("data-jump-tab");
-        if (targetTab && targetTab !== activeTab) {
-          activeTab = targetTab;
-          render();
-        }
+    const frame = container.querySelector("#ed-canvas-frame");
+    if (frame) {
+      frame.addEventListener(
+        "click",
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          if (e.target.closest(".videos-block")) {
+            switchTab("videos");
+            return;
+          }
+
+          const navLink = e.target.closest(".site-nav a");
+          if (navLink) {
+            const href = navLink.getAttribute("href") || "";
+            const navMap = {
+              "#preview-about": "about",
+              "#preview-expertise": "expertise",
+              "#preview-projects": "projects",
+              "#preview-credentials": "credentials",
+              "#preview-contact": "contact"
+            };
+            switchTab(navMap[href] || "hero");
+            return;
+          }
+
+          const jumpSec = e.target.closest("[data-jump-tab]");
+          if (jumpSec) {
+            switchTab(jumpSec.getAttribute("data-jump-tab"));
+            return;
+          }
+
+          if (e.target.closest(".site-header")) {
+            switchTab("hero");
+          }
+        },
+        true
+      );
+
+      frame.addEventListener(
+        "submit",
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        true
+      );
+    }
+
+    const saveBtn = container.querySelector("#save-publish-btn");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", triggerSave);
+    }
+
+    const resetBtn = container.querySelector("#reset-default-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state = options.onReset();
+        markDirty();
+        render();
       });
-    });
+    }
+  }
+
+  function bindInspectorEvents() {
+    const panel = container.querySelector("#editor-panel");
+    if (!panel) return;
 
     container.querySelectorAll("[data-path]").forEach((el) => {
       const eventName = el.tagName === "SELECT" ? "change" : "input";
@@ -1138,19 +1232,11 @@ export function mountAdminEditor(container, initialData, options) {
       });
     });
 
-    const saveBtn = container.querySelector("#save-publish-btn");
-    if (saveBtn) {
-      saveBtn.addEventListener("click", triggerSave);
-    }
+  }
 
-    const resetBtn = container.querySelector("#reset-default-btn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        state = options.onReset();
-        markDirty();
-        render();
-      });
-    }
+  function bindEvents() {
+    bindShellEvents();
+    bindInspectorEvents();
   }
 
   render();
