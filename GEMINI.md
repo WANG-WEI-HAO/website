@@ -2,9 +2,9 @@
 
 ## 品牌與部署設定
 - **對外名稱**：王煒豪 Wei-Hao Wang（王煒豪老師｜AI 自動化與資訊科技教師）
-- **目標網址**：`https://1999-wang.web.app`（Firebase Hosting，根目錄為 `public/`）
+- **目標網址**：`https://weihao.web.app`（Firebase Hosting，根目錄為 `public/`）
 - **對外聯絡信箱**：`1999wangweihao@gmail.com`
-  - 說明：刻意省略點號，避免與網址 `1999-wang.web.app` 的連字號混淆；Gmail 系統會自動忽略點號，寄往 `1999wangweihao@gmail.com` 的信件皆會正常進入 `1999.wang.weihao@gmail.com` 收件匣。
+  - 說明：刻意省略點號，Gmail 系統會自動忽略點號，寄往 `1999wangweihao@gmail.com` 的信件皆會正常進入 `1999.wang.weihao@gmail.com` 收件匣。
 - **GitHub**：`https://github.com/WANG-WEI-HAO`
 
 ## 文案與內容規則
@@ -30,4 +30,4 @@
 - **版面模組**：`public/js/modules/` 下的 `render-hero.js`、`render-about.js`、`render-expertise.js`、`render-projects.js`、`render-credentials.js`、`render-contact.js`
 - **樣式模組**：`public/css/base.css`、`public/css/public.css`、`public/css/admin.css`
 - **靜態資源**：`public/assets/avatar.jpg`、`public/assets/story-banner.jpg`、`public/assets/icon-192.png`、`public/assets/icon-512.png`
-- 需維持完整 Open Graph（OG Meta）預覽標籤，確保於 LINE 與社群分享時正確顯示 `https://1999-wang.web.app` 預覽卡片。
+- 需維持完整 Open Graph（OG Meta）預覽標籤，確保於 LINE 與社群分享時正確顯示 `https://weihao.web.app` 預覽卡片。
