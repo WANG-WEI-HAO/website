@@ -26,11 +26,14 @@
     <div class="ed-top-left">
       <img src="assets/icon-192.png" alt="Logo" class="ed-logo-img" width="34" height="34" />
       <span class="ed-site-title">王煒豪個人官網 CMS</span>
-      <span class="ed-version-tag" id="admin-version">v1.2.7</span>
+      <span class="ed-version-tag" id="admin-version">v1.3.0</span>
       <span id="ed-save-status" class="ed-save-status">載入中…</span>
     </div>
 
-    <div class="ed-top-center" role="group" aria-label="裝置檢視切換">
+    <div class="ed-top-center" role="group" aria-label="編輯器操作">
+      <button type="button" id="btn-undo" class="ed-vp-btn" title="復原 (Ctrl+Z)" disabled>↶</button>
+      <button type="button" id="btn-redo" class="ed-vp-btn" title="重做 (Ctrl+Y)" disabled>↷</button>
+      <span class="ed-top-divider" aria-hidden="true"></span>
       <button type="button" class="ed-vp-btn active" data-vp="desktop">桌機</button>
       <button type="button" class="ed-vp-btn" data-vp="tablet">平板</button>
       <button type="button" class="ed-vp-btn" data-vp="mobile">手機</button>
@@ -53,6 +56,6 @@
   <!-- 雙欄編輯工作區：左側即時預覽畫布 + 右側分頁編輯面板 -->
   <div id="admin-workspace" class="ed-workspace hidden"></div>
 
-  <script type="module" src="js/admin.js?v=1.2.7"></script>
+  <script type="module" src="js/admin.js?v=1.3.0"></script>
 </body>
 </html>

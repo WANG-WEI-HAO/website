@@ -15,6 +15,26 @@ import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
 
 function renderAllSections(data) {
   applyTheme(data.theme);
+
+  const mainEl = document.getElementById("top");
+  const order = Array.isArray(data.sectionOrder) ? data.sectionOrder : [];
+  const hiddenMap = data.hiddenSections || {};
+  if (mainEl && order.length > 0) {
+    order.forEach((secId) => {
+      const el = document.getElementById(secId);
+      if (el) mainEl.appendChild(el);
+    });
+    let altFlag = false;
+    Array.from(mainEl.children).forEach((el) => {
+      const isHidden = Boolean(hiddenMap[el.id]);
+      el.classList.toggle("hidden", isHidden);
+      if (el.id !== "hero-section" && !isHidden) {
+        el.classList.toggle("section-alt", altFlag);
+        altFlag = !altFlag;
+      }
+    });
+  }
+
   renderHero(document.getElementById("hero-section"), data.hero);
   renderAbout(document.getElementById("about"), data.about);
   renderExpertise(document.getElementById("expertise"), data.expertise);

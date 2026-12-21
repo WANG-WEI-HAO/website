@@ -39,16 +39,51 @@ async function initEditor() {
       source === "firestore" ? "已同步雲端資料" : "已載入預設／本機資料";
   }
 
+  const undoBtn = document.getElementById("btn-undo");
+  const redoBtn = document.getElementById("btn-redo");
+  const syncHistoryButtons = ({ canUndo, canRedo }) => {
+    if (undoBtn) undoBtn.disabled = !canUndo;
+    if (redoBtn) redoBtn.disabled = !canRedo;
+  };
+
   editorInstance = mountAdminEditor(workspace, data, {
     onSave: async (nextData) => saveSiteContent(nextData),
     onReset: () => {
       clearLocalDraft();
       return structuredClone(DEFAULT_SITE_CONTENT);
-    }
+    },
+    onHistoryChange: syncHistoryButtons
   });
 }
 
 function bindGlobalToolbar() {
+  const undoBtn = document.getElementById("btn-undo");
+  const redoBtn = document.getElementById("btn-redo");
+  if (undoBtn) {
+    undoBtn.addEventListener("click", () => {
+      if (editorInstance) editorInstance.undo();
+    });
+  }
+  if (redoBtn) {
+    redoBtn.addEventListener("click", () => {
+      if (editorInstance) editorInstance.redo();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (!mod || !editorInstance) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select")) return;
+    const key = e.key.toLowerCase();
+    if (key === "z" && !e.shiftKey) {
+      e.preventDefault();
+      editorInstance.undo();
+    } else if (key === "y" || (key === "z" && e.shiftKey)) {
+      e.preventDefault();
+      editorInstance.redo();
+    }
+  });
+
   document.querySelectorAll(".ed-vp-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".ed-vp-btn").forEach((b) => b.classList.remove("active"));

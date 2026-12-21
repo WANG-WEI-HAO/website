@@ -520,3 +520,116 @@
     border-top: 1px solid var(--border-subtle);
   }
 }
+
+.ed-top-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+.ed-vp-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ed-inspector-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ed-inspector-tabs .admin-tab {
+  text-align: center;
+  padding: 8px 6px;
+}
+
+.ed-prop-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: var(--bg-tint);
+  border: 1px solid #cce3de;
+  border-radius: var(--radius-sm);
+}
+
+.ed-prop-switcher label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+.ed-prop-switcher select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.ed-layout-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ed-layout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+}
+
+.ed-layout-item.is-hidden {
+  opacity: 0.58;
+}
+
+.ed-layout-item.ed-drag-over {
+  border-color: var(--brand-primary);
+  background: var(--bg-tint);
+}
+
+.ed-layout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.ed-drag-handle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+.ed-canvas-frame section[draggable="true"] {
+  position: relative;
+}
+
+.ed-canvas-frame section.ed-dragging {
+  opacity: 0.45;
+}
+
+.ed-canvas-frame section.ed-drag-over {
+  outline: 2px dashed var(--brand-accent);
+  outline-offset: -3px;
+}
+
+.ed-canvas-frame section.ed-sec-hidden-preview {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+

@@ -49,17 +49,36 @@ const THEME_PRESETS = {
 };
 
 const TABS = [
-  { id: "projects", label: "作品網站管理" },
-  { id: "videos", label: "影音作品" },
-  { id: "trust", label: "見證與合作" },
-  { id: "media", label: "雲端媒體圖庫" },
-  { id: "theme", label: "外觀與主題樣式" },
-  { id: "hero", label: "首頁 Hero" },
-  { id: "about", label: "關於我（故事）" },
-  { id: "expertise", label: "教學專長" },
-  { id: "credentials", label: "學經歷與認證" },
-  { id: "contact", label: "理念與聯絡" }
+  { id: "props", label: "屬性" },
+  { id: "layout", label: "區段" },
+  { id: "media", label: "媒體" },
+  { id: "theme", label: "主題" }
 ];
+
+const PROP_SECTIONS = [
+  { id: "hero", label: "首頁 Hero 與社群按鈕" },
+  { id: "about", label: "關於我（故事）" },
+  { id: "expertise", label: "教學專長與亮點" },
+  { id: "projects", label: "線上作品與網站" },
+  { id: "videos", label: "影音拍攝與剪輯" },
+  { id: "trust", label: "見證與合作流程" },
+  { id: "credentials", label: "學經歷與專業認證" },
+  { id: "contact", label: "教學理念與聯絡" }
+];
+
+const SECTION_META = {
+  "hero-section": { label: "首頁 Hero", prop: "hero", previewId: "preview-hero", baseClass: "hero" },
+  about: { label: "關於我（故事）", prop: "about", previewId: "preview-about", baseClass: "section" },
+  expertise: { label: "教學專長", prop: "expertise", previewId: "preview-expertise", baseClass: "section" },
+  projects: { label: "線上作品與影音", prop: "projects", previewId: "preview-projects", baseClass: "section" },
+  "trust-section": { label: "合作足跡與回饋", prop: "trust", previewId: "preview-trust", baseClass: "section" },
+  credentials: { label: "學經歷與認證", prop: "credentials", previewId: "preview-credentials", baseClass: "section" },
+  "philosophy-section": { label: "教學理念橫幅", prop: "contact", previewId: "preview-philosophy", baseClass: "section" },
+  "cooperation-section": { label: "合作流程與 FAQ", prop: "trust", previewId: "preview-cooperation", baseClass: "section" },
+  contact: { label: "聯絡合作表單", prop: "contact", previewId: "preview-contact", baseClass: "section" }
+};
+
+const DEFAULT_SECTION_ORDER = Object.keys(SECTION_META);
 
 export function mountAdminEditor(container, initialData, options) {
   let state = structuredClone(initialData);
@@ -75,24 +94,113 @@ export function mountAdminEditor(container, initialData, options) {
   if (!state.mediaLibrary) {
     state.mediaLibrary = { driveFolderUrl: "", items: [] };
   }
-  let activeTab = "hero";
+  if (!Array.isArray(state.sectionOrder) || state.sectionOrder.length === 0) {
+    state.sectionOrder = [...DEFAULT_SECTION_ORDER];
+  } else {
+    const valid = state.sectionOrder.filter((id) => DEFAULT_SECTION_ORDER.includes(id));
+    const missing = DEFAULT_SECTION_ORDER.filter((id) => !valid.includes(id));
+    state.sectionOrder = [...valid, ...missing];
+  }
+  if (!state.hiddenSections || typeof state.hiddenSections !== "object") {
+    state.hiddenSections = {};
+  }
+
+  let activeTab = "props";
+  let activeSection = "hero";
   let currentViewport = "desktop";
+
+  const undoStack = [];
+  const redoStack = [];
+  let lastInputSnapshotAt = 0;
+
+  function notifyHistory() {
+    if (typeof options.onHistoryChange === "function") {
+      options.onHistoryChange({
+        canUndo: undoStack.length > 0,
+        canRedo: redoStack.length > 0
+      });
+    }
+  }
+
+  function pushSnapshot(isTypingBurst = false) {
+    const now = Date.now();
+    if (isTypingBurst && now - lastInputSnapshotAt < 1200 && undoStack.length > 0) {
+      lastInputSnapshotAt = now;
+      return;
+    }
+    lastInputSnapshotAt = now;
+    undoStack.push(structuredClone(state));
+    if (undoStack.length > 40) undoStack.shift();
+    redoStack.length = 0;
+    notifyHistory();
+  }
+
+  function undo() {
+    if (undoStack.length === 0) return;
+    redoStack.push(structuredClone(state));
+    state = undoStack.pop();
+    notifyHistory();
+    markDirty();
+    render();
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    undoStack.push(structuredClone(state));
+    state = redoStack.pop();
+    notifyHistory();
+    markDirty();
+    render();
+  }
+
+  function moveSectionOrder(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    const order = [...state.sectionOrder];
+    const fromIdx = order.indexOf(fromId);
+    const toIdx = order.indexOf(toId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    pushSnapshot();
+    const [moved] = order.splice(fromIdx, 1);
+    order.splice(toIdx, 0, moved);
+    state.sectionOrder = order;
+    markDirty();
+    render();
+  }
 
   function highlightActiveSection() {
     const frame = container.querySelector("#ed-canvas-frame");
     if (!frame) return;
     frame.querySelectorAll(".ed-section-active").forEach((el) => el.classList.remove("ed-section-active"));
-    if (activeTab === "videos") {
+    if (activeTab !== "props") return;
+    if (activeSection === "videos") {
       frame.querySelector(".videos-block")?.classList.add("ed-section-active");
       return;
     }
-    frame.querySelectorAll(`[data-jump-tab="${activeTab}"]`).forEach((el) => {
+    frame.querySelectorAll(`[data-jump-tab="${activeSection}"]`).forEach((el) => {
       el.classList.add("ed-section-active");
     });
   }
 
   function renderPreview() {
     applyTheme(state.theme);
+    const frame = container.querySelector("#ed-canvas-frame");
+    if (frame) {
+      let altFlag = false;
+      state.sectionOrder.forEach((secId) => {
+        const meta = SECTION_META[secId];
+        if (!meta) return;
+        const el = container.querySelector(`#${meta.previewId}`);
+        if (!el) return;
+        frame.appendChild(el);
+        const isHidden = Boolean(state.hiddenSections[secId]);
+        el.classList.toggle("ed-sec-hidden-preview", isHidden);
+        if (secId !== "hero-section") {
+          el.classList.toggle("section-alt", altFlag);
+          altFlag = !altFlag;
+        }
+      });
+    }
+
     renderHero(container.querySelector("#preview-hero"), state.hero);
     renderAbout(container.querySelector("#preview-about"), state.about);
     renderExpertise(container.querySelector("#preview-expertise"), state.expertise);
@@ -105,9 +213,14 @@ export function mountAdminEditor(container, initialData, options) {
     highlightActiveSection();
   }
 
-  function switchTab(nextTab) {
-    if (!nextTab) return;
-    activeTab = nextTab;
+  function switchTab(nextTarget) {
+    if (!nextTarget) return;
+    if (["props", "layout", "media", "theme"].includes(nextTarget)) {
+      activeTab = nextTarget;
+    } else {
+      activeTab = "props";
+      activeSection = nextTarget;
+    }
     container.querySelectorAll(".admin-tab").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
     });
@@ -129,6 +242,14 @@ export function mountAdminEditor(container, initialData, options) {
         `<button type="button" class="admin-tab ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
     ).join("");
 
+    const sectionsHtml = state.sectionOrder
+      .map((secId) => {
+        const meta = SECTION_META[secId];
+        if (!meta) return "";
+        return `<section id="${meta.previewId}" class="${meta.baseClass}" data-section-id="${secId}" data-jump-tab="${meta.prop}" draggable="true" title="點擊編輯「${meta.label}」，或拖曳上下調整順序"></section>`;
+      })
+      .join("");
+
     container.innerHTML = `
       <main class="ed-canvas-scroll" id="ed-canvas-scroll">
         <div class="ed-canvas-frame vp-${currentViewport}" id="ed-canvas-frame">
@@ -144,15 +265,7 @@ export function mountAdminEditor(container, initialData, options) {
               </nav>
             </div>
           </header>
-          <section id="preview-hero" class="hero" data-jump-tab="hero" title="點擊編輯：首頁 Hero"></section>
-          <section id="preview-about" class="section section-alt" data-jump-tab="about" title="點擊編輯：關於我"></section>
-          <section id="preview-expertise" class="section" data-jump-tab="expertise" title="點擊編輯：教學專長"></section>
-          <section id="preview-projects" class="section section-alt" data-jump-tab="projects" title="點擊編輯：作品網站"></section>
-          <section id="preview-trust" class="section" data-jump-tab="trust" title="點擊編輯：合作足跡與回饋"></section>
-          <section id="preview-credentials" class="section section-alt" data-jump-tab="credentials" title="點擊編輯：學經歷與認證"></section>
-          <section id="preview-philosophy" class="section" data-jump-tab="contact" title="點擊編輯：教學理念"></section>
-          <section id="preview-cooperation" class="section section-alt" data-jump-tab="trust" title="點擊編輯：合作流程與常見問題"></section>
-          <section id="preview-contact" class="section" data-jump-tab="contact" title="點擊編輯：聯絡合作"></section>
+          ${sectionsHtml}
         </div>
       </main>
       <aside class="ed-inspector" aria-label="CMS 編輯面板">
@@ -167,6 +280,7 @@ export function mountAdminEditor(container, initialData, options) {
 
     renderPreview();
     bindEvents();
+    notifyHistory();
 
     const canvasEl = container.querySelector("#ed-canvas-scroll");
     const panelEl = container.querySelector("#editor-panel");
@@ -175,6 +289,35 @@ export function mountAdminEditor(container, initialData, options) {
   }
 
   function renderTabBody() {
+    if (activeTab === "layout") {
+      const itemsHtml = state.sectionOrder
+        .map((secId, idx) => {
+          const meta = SECTION_META[secId];
+          if (!meta) return "";
+          const isHidden = Boolean(state.hiddenSections[secId]);
+          return `
+            <div class="ed-layout-item ${isHidden ? "is-hidden" : ""}" data-layout-id="${secId}" draggable="true">
+              <div class="ed-layout-title">
+                <span class="ed-drag-handle" title="拖曳調整順序">⋮⋮</span>
+                <span>${meta.label}</span>
+              </div>
+              <div class="repeater-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-sec-edit="${meta.prop}" title="編輯此區內容">編輯</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-sec-toggle="${secId}">${isHidden ? "已隱藏" : "顯示中"}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-sec-up="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-sec-down="${idx}" ${idx === state.sectionOrder.length - 1 ? "disabled" : ""}>↓</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <h2>區段順序與顯示控制</h2>
+        <p style="margin:0 0 14px; font-size:0.86rem; color:var(--text-secondary);">可直接拖曳下方項目（或直接在左側預覽畫布上下拖曳區塊）調整網站區段順序，並可切換單一區段顯示或隱藏。</p>
+        <div class="ed-layout-list">${itemsHtml}</div>
+      `;
+    }
     if (activeTab === "media") {
       const lib = state.mediaLibrary;
       const itemsHtml = (lib.items || [])
@@ -299,7 +442,19 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "hero") {
+    const sec = activeSection;
+    const switcherOptions = PROP_SECTIONS.map(
+      (s) => `<option value="${s.id}" ${s.id === sec ? "selected" : ""}>${s.label}</option>`
+    ).join("");
+    const switcherHtml = `
+      <div class="ed-prop-switcher">
+        <label for="prop-section-select">編輯區塊</label>
+        <select id="prop-section-select">${switcherOptions}</select>
+      </div>
+    `;
+
+    const renderSectionProps = () => {
+    if (sec === "hero") {
       const h = state.hero;
       const socialList = h.socialLinks || [];
       const previewTiles = socialList
@@ -402,7 +557,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "about") {
+    if (sec === "about") {
       const a = state.about;
       const itemsHtml = (a.items || [])
         .map(
@@ -436,7 +591,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "expertise") {
+    if (sec === "expertise") {
       const e = state.expertise;
       const itemsHtml = (e.items || [])
         .map(
@@ -468,7 +623,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "projects") {
+    if (sec === "projects") {
       const cardsHtml = (state.projects || [])
         .map(
           (p, i) => `
@@ -533,7 +688,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "videos") {
+    if (sec === "videos") {
       const videos = state.videos || [];
       const videosHtml = videos
         .map(
@@ -582,7 +737,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "trust") {
+    if (sec === "trust") {
       const sp = state.socialProof || { partners: [], testimonials: [] };
       const coop = state.cooperation || { steps: [], faqs: [] };
 
@@ -690,7 +845,7 @@ export function mountAdminEditor(container, initialData, options) {
       `;
     }
 
-    if (activeTab === "credentials") {
+    if (sec === "credentials") {
       const exps = (state.credentials.experiences || [])
         .map(
           (exp, i) => `
@@ -799,6 +954,9 @@ export function mountAdminEditor(container, initialData, options) {
         </details>
       </div>
     `;
+    };
+
+    return switcherHtml + renderSectionProps();
   }
 
   function setByPath(obj, path, value) {
@@ -893,6 +1051,50 @@ export function mountAdminEditor(container, initialData, options) {
         },
         true
       );
+
+      let draggedSectionId = null;
+      frame.addEventListener("dragstart", (e) => {
+        const sec = e.target.closest("section[data-section-id]");
+        if (!sec) return;
+        draggedSectionId = sec.getAttribute("data-section-id");
+        sec.classList.add("ed-dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", draggedSectionId);
+        }
+      });
+
+      frame.addEventListener("dragover", (e) => {
+        if (!draggedSectionId) return;
+        const targetSec = e.target.closest("section[data-section-id]");
+        if (!targetSec || targetSec.getAttribute("data-section-id") === draggedSectionId) return;
+        e.preventDefault();
+        frame.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+        targetSec.classList.add("ed-drag-over");
+      });
+
+      frame.addEventListener("dragleave", (e) => {
+        const targetSec = e.target.closest("section[data-section-id]");
+        if (targetSec) targetSec.classList.remove("ed-drag-over");
+      });
+
+      frame.addEventListener("drop", (e) => {
+        if (!draggedSectionId) return;
+        const targetSec = e.target.closest("section[data-section-id]");
+        frame.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+        if (!targetSec) return;
+        e.preventDefault();
+        const targetId = targetSec.getAttribute("data-section-id");
+        moveSectionOrder(draggedSectionId, targetId);
+        draggedSectionId = null;
+      });
+
+      frame.addEventListener("dragend", () => {
+        draggedSectionId = null;
+        frame.querySelectorAll(".ed-dragging, .ed-drag-over").forEach((el) => {
+          el.classList.remove("ed-dragging", "ed-drag-over");
+        });
+      });
     }
 
     const saveBtn = container.querySelector("#save-publish-btn");
@@ -903,6 +1105,7 @@ export function mountAdminEditor(container, initialData, options) {
     const resetBtn = container.querySelector("#reset-default-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
+        pushSnapshot();
         state = options.onReset();
         markDirty();
         render();
@@ -914,9 +1117,98 @@ export function mountAdminEditor(container, initialData, options) {
     const panel = container.querySelector("#editor-panel");
     if (!panel) return;
 
+    const propSelect = panel.querySelector("#prop-section-select");
+    if (propSelect) {
+      propSelect.addEventListener("change", () => {
+        switchTab(propSelect.value);
+      });
+    }
+
+    panel.querySelectorAll("[data-sec-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.getAttribute("data-sec-edit"));
+      });
+    });
+
+    panel.querySelectorAll("[data-sec-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const secId = btn.getAttribute("data-sec-toggle");
+        pushSnapshot();
+        state.hiddenSections[secId] = !state.hiddenSections[secId];
+        markDirty();
+        render();
+      });
+    });
+
+    panel.querySelectorAll("[data-sec-up]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-sec-up"));
+        if (idx > 0) {
+          pushSnapshot();
+          const order = state.sectionOrder;
+          [order[idx - 1], order[idx]] = [order[idx], order[idx - 1]];
+          markDirty();
+          render();
+        }
+      });
+    });
+
+    panel.querySelectorAll("[data-sec-down]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-sec-down"));
+        if (idx < state.sectionOrder.length - 1) {
+          pushSnapshot();
+          const order = state.sectionOrder;
+          [order[idx + 1], order[idx]] = [order[idx], order[idx + 1]];
+          markDirty();
+          render();
+        }
+      });
+    });
+
+    const layoutList = panel.querySelector(".ed-layout-list");
+    if (layoutList) {
+      let dragLayoutId = null;
+      layoutList.addEventListener("dragstart", (e) => {
+        const item = e.target.closest(".ed-layout-item");
+        if (!item) return;
+        dragLayoutId = item.getAttribute("data-layout-id");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", dragLayoutId);
+        }
+      });
+      layoutList.addEventListener("dragover", (e) => {
+        if (!dragLayoutId) return;
+        const item = e.target.closest(".ed-layout-item");
+        if (!item || item.getAttribute("data-layout-id") === dragLayoutId) return;
+        e.preventDefault();
+        layoutList.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+        item.classList.add("ed-drag-over");
+      });
+      layoutList.addEventListener("dragleave", (e) => {
+        const item = e.target.closest(".ed-layout-item");
+        if (item) item.classList.remove("ed-drag-over");
+      });
+      layoutList.addEventListener("drop", (e) => {
+        if (!dragLayoutId) return;
+        const item = e.target.closest(".ed-layout-item");
+        layoutList.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+        if (!item) return;
+        e.preventDefault();
+        moveSectionOrder(dragLayoutId, item.getAttribute("data-layout-id"));
+        dragLayoutId = null;
+      });
+      layoutList.addEventListener("dragend", () => {
+        dragLayoutId = null;
+        layoutList.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+      });
+    }
+
     container.querySelectorAll("[data-path]").forEach((el) => {
       const eventName = el.tagName === "SELECT" ? "change" : "input";
       el.addEventListener(eventName, () => {
+        pushSnapshot(true);
         const path = el.getAttribute("data-path");
         setByPath(state, path, path === "theme.bannerHeight" ? Number(el.value) : el.value);
 
@@ -1353,9 +1645,12 @@ function doPost(e) {
   return {
     getData: () => structuredClone(state),
     setData: (nextData) => {
+      pushSnapshot();
       state = structuredClone(nextData);
       render();
     },
+    undo,
+    redo,
     save: triggerSave,
     setViewport: (vp) => {
       currentViewport = vp;

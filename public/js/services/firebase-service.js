@@ -70,7 +70,20 @@ function mergeWithDefaults(saved = {}) {
     cooperation:
       saved.cooperation && typeof saved.cooperation === "object"
         ? { ...structuredClone(DEFAULT_SITE_CONTENT.cooperation), ...saved.cooperation }
-        : structuredClone(DEFAULT_SITE_CONTENT.cooperation)
+        : structuredClone(DEFAULT_SITE_CONTENT.cooperation),
+    sectionOrder: (() => {
+      const defaults = DEFAULT_SITE_CONTENT.sectionOrder;
+      if (!Array.isArray(saved.sectionOrder) || saved.sectionOrder.length === 0) {
+        return [...defaults];
+      }
+      const valid = saved.sectionOrder.filter((id) => defaults.includes(id));
+      const missing = defaults.filter((id) => !valid.includes(id));
+      return [...valid, ...missing];
+    })(),
+    hiddenSections:
+      saved.hiddenSections && typeof saved.hiddenSections === "object" && !Array.isArray(saved.hiddenSections)
+        ? { ...saved.hiddenSections }
+        : {}
   };
 }
 

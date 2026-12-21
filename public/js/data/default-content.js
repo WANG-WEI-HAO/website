@@ -3,6 +3,18 @@
  * 當 Firestore 尚未設定或離線時，前台與後台會自動載入此份資料。
  */
 export const DEFAULT_SITE_CONTENT = {
+  sectionOrder: [
+    "hero-section",
+    "about",
+    "expertise",
+    "projects",
+    "trust-section",
+    "credentials",
+    "philosophy-section",
+    "cooperation-section",
+    "contact"
+  ],
+  hiddenSections: {},
   theme: {
     preset: "warm-edu",
     primaryColor: "#1f6b63",
