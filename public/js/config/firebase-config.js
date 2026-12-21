@@ -1,15 +1,15 @@
 /**
  * Firebase 設定檔
- * 請於 Firebase Console（專案 hajimeru / 站台 wangweihao）取得 Web App 設定後填入下方。
+ * 請於 Firebase Console（專案 weihao-wang）取得 Web App 設定後填入下方。
  * 若尚未填入，網站將自動使用 default-content.js 作為靜態預覽資料，不影響瀏覽。
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCzvKQGGOk9iBAYjQ-WuF528voJ0yrZQvY",
-  authDomain: "hajimeru.firebaseapp.com",
-  projectId: "hajimeru",
-  storageBucket: "hajimeru.firebasestorage.app",
-  messagingSenderId: "645484752547",
-  appId: "1:645484752547:web:03d47e17e1cff11fa71916"
+  apiKey: "AIzaSyD1p0A20hbOJvbrVjchmMKe9ihJ4gfErdU",
+  authDomain: "weihao-wang.firebaseapp.com",
+  projectId: "weihao-wang",
+  storageBucket: "weihao-wang.firebasestorage.app",
+  messagingSenderId: "371871745704",
+  appId: "1:371871745704:web:790b7bc25621b36f81249d"
 };
 
 /**

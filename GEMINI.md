@@ -2,7 +2,7 @@
 
 ## 品牌與部署設定
 - **對外名稱**：王煒豪 Wei-Hao Wang（王煒豪老師｜AI 自動化與資訊科技教師）
-- **目標網址**：`https://wangweihao.web.app`（Firebase Hosting 專案 `hajimeru` / 站台 `wangweihao`，根目錄為 `public/`）
+- **目標網址**：`https://weihao-wang.web.app`（Firebase Hosting 專案 `weihao-wang`，根目錄為 `public/`）
 - **對外聯絡信箱**：`1999wangweihao@gmail.com`
   - 說明：刻意省略點號，Gmail 系統會自動忽略點號，寄往 `1999wangweihao@gmail.com` 的信件皆會正常進入 `1999.wang.weihao@gmail.com` 收件匣。
 - **GitHub**：`https://github.com/WANG-WEI-HAO`
