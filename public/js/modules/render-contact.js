@@ -15,7 +15,7 @@ export function renderPhilosophy(container, philosophy) {
   container.innerHTML = `
     <div class="container">
       <div class="philosophy-banner">
-        <img class="philosophy-banner-bg" src="${escapeHtml(imgUrl)}" alt="王煒豪老師教學理念橫幅形象照" onerror="this.onerror=null;this.src='assets/philosophy.jpg';" />
+        <img class="philosophy-banner-bg" src="${escapeHtml(imgUrl)}" alt="王煒豪老師教學理念橫幅形象照" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/philosophy.jpg';" />
         <div class="philosophy-banner-overlay" aria-hidden="true"></div>
         <div class="philosophy-banner-content">
           <span class="section-label">Philosophy</span>

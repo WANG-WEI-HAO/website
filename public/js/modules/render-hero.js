@@ -26,7 +26,7 @@ export function renderHero(container, hero) {
       </div>
       <div class="hero-portrait-wrap">
         <div class="hero-portrait-card">
-          <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
+          <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
           <div class="portrait-caption">
             <strong>${escapeHtml(hero.portraitName)}</strong>
             <span>${escapeHtml(hero.portraitRole)}</span>

@@ -54,6 +54,57 @@ function mergeWithDefaults(saved = {}) {
   };
 }
 
+function fromFirestoreValue(val) {
+  if (!val || typeof val !== "object") return null;
+  if ("stringValue" in val) return val.stringValue;
+  if ("integerValue" in val) return Number(val.integerValue);
+  if ("doubleValue" in val) return Number(val.doubleValue);
+  if ("booleanValue" in val) return val.booleanValue;
+  if ("timestampValue" in val) return val.timestampValue;
+  if ("nullValue" in val) return null;
+  if ("arrayValue" in val) {
+    return (val.arrayValue.values || []).map(fromFirestoreValue);
+  }
+  if ("mapValue" in val) {
+    const out = {};
+    const fields = val.mapValue.fields || {};
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = fromFirestoreValue(v);
+    }
+    return out;
+  }
+  return null;
+}
+
+export function getCachedOrDefaultSiteContent() {
+  try {
+    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (localRaw) {
+      return { source: "local", data: mergeWithDefaults(JSON.parse(localRaw)) };
+    }
+  } catch {
+    // ignore invalid localStorage
+  }
+  return { source: "default", data: structuredClone(DEFAULT_SITE_CONTENT) };
+}
+
+export async function fetchPublicSiteContent() {
+  if (!isFirebaseConfigured()) return null;
+  const endpoint = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}`;
+  try {
+    const res = await fetch(endpoint, { cache: "no-cache" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.fields) return null;
+    const parsed = fromFirestoreValue({ mapValue: { fields: json.fields } });
+    const merged = mergeWithDefaults(parsed);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    return { source: "firestore", data: merged };
+  } catch {
+    return null;
+  }
+}
+
 export async function loadSiteContent() {
   const ctx = await getFirebaseContext();
   if (ctx) {
@@ -68,16 +119,7 @@ export async function loadSiteContent() {
     }
   }
 
-  try {
-    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (localRaw) {
-      return { source: "local", data: mergeWithDefaults(JSON.parse(localRaw)) };
-    }
-  } catch {
-    // ignore invalid localStorage
-  }
-
-  return { source: "default", data: structuredClone(DEFAULT_SITE_CONTENT) };
+  return getCachedOrDefaultSiteContent();
 }
 
 /**

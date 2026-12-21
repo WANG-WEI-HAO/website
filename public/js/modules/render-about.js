@@ -32,7 +32,7 @@ export function renderAbout(container, about) {
       </div>
       <div class="story-layout">
         <div class="story-media">
-          <img src="${escapeHtml(bannerSrc)}" alt="影像剪輯、魔術互動與 AI 自動化開發歷程" onerror="this.onerror=null;this.src='assets/story-banner.jpg';" />
+          <img src="${escapeHtml(bannerSrc)}" alt="影像剪輯、魔術互動與 AI 自動化開發歷程" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/story-banner.jpg';" />
         </div>
         <div class="story-list">${itemsHtml}</div>
       </div>

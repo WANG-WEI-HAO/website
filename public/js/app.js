@@ -1,4 +1,7 @@
-import { loadSiteContent } from "./services/firebase-service.js";
+import {
+  getCachedOrDefaultSiteContent,
+  fetchPublicSiteContent
+} from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
 import { APP_VERSION } from "./config/version.js";
 import { applyTheme } from "./modules/apply-theme.js";
@@ -8,6 +11,17 @@ import { renderExpertise } from "./modules/render-expertise.js";
 import { renderProjects } from "./modules/render-projects.js";
 import { renderCredentials } from "./modules/render-credentials.js";
 import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
+
+function renderAllSections(data) {
+  applyTheme(data.theme);
+  renderHero(document.getElementById("hero-section"), data.hero);
+  renderAbout(document.getElementById("about"), data.about);
+  renderExpertise(document.getElementById("expertise"), data.expertise);
+  renderProjects(document.getElementById("projects"), data.projects);
+  renderCredentials(document.getElementById("credentials"), data.credentials);
+  renderPhilosophy(document.getElementById("philosophy-section"), data.philosophy);
+  renderContact(document.getElementById("contact"), data.contact);
+}
 
 function initMobileNav() {
   const navToggle = document.getElementById("nav-toggle");
@@ -66,16 +80,13 @@ async function bootstrap() {
   const verEl = document.getElementById("app-version");
   if (verEl) verEl.textContent = APP_VERSION;
 
-  const { data } = await loadSiteContent();
-  applyTheme(data.theme);
+  const initial = getCachedOrDefaultSiteContent();
+  renderAllSections(initial.data);
 
-  renderHero(document.getElementById("hero-section"), data.hero);
-  renderAbout(document.getElementById("about"), data.about);
-  renderExpertise(document.getElementById("expertise"), data.expertise);
-  renderProjects(document.getElementById("projects"), data.projects);
-  renderCredentials(document.getElementById("credentials"), data.credentials);
-  renderPhilosophy(document.getElementById("philosophy-section"), data.philosophy);
-  renderContact(document.getElementById("contact"), data.contact);
+  const remote = await fetchPublicSiteContent();
+  if (remote && JSON.stringify(remote.data) !== JSON.stringify(initial.data)) {
+    renderAllSections(remote.data);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", bootstrap);
