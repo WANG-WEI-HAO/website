@@ -63,7 +63,21 @@ export const DEFAULT_SITE_CONTENT = {
     secondaryCtaText: "合作與專案諮詢",
     avatarUrl: "assets/avatar.jpg",
     portraitName: "王煒豪 Wei-Hao Wang",
-    portraitRole: "跨領域實作 × 自動化"
+    portraitRole: "跨領域實作 × 自動化",
+    socialLinks: [
+      {
+        platform: "github",
+        label: "GitHub",
+        url: "https://github.com/WANG-WEI-HAO",
+        style: "brand"
+      },
+      {
+        platform: "email",
+        label: "Email 聯絡",
+        url: "mailto:1999wangweihao@gmail.com",
+        style: "brand"
+      }
+    ]
   },
   about: {
     label: "About Me",

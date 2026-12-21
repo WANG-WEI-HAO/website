@@ -1,4 +1,5 @@
 import { resolveImageUrl } from "./media-utils.js";
+import { SOCIAL_PLATFORMS, getSocialTileInlineStyle } from "./social-icons.js";
 
 function escapeHtml(str = "") {
   return String(str)
@@ -12,6 +13,17 @@ function escapeHtml(str = "") {
 export function renderHero(container, hero) {
   if (!container || !hero) return;
   const avatarSrc = resolveImageUrl(hero.avatarUrl, "assets/avatar.jpg");
+  const socialsHtml = (hero.socialLinks || [])
+    .filter((item) => item && item.url)
+    .map((item) => {
+      const plat = SOCIAL_PLATFORMS[item.platform] || SOCIAL_PLATFORMS.website;
+      const inlineStyle = getSocialTileInlineStyle(item.platform, item.style || "brand");
+      const label = item.label || plat.name;
+      const isMail = String(item.url).startsWith("mailto:");
+      return `<a class="social-tile" href="${escapeHtml(item.url)}" ${isMail ? "" : 'target="_blank" rel="noopener noreferrer"'} title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" style="${inlineStyle}">${plat.svg}</a>`;
+    })
+    .join("");
+
   container.innerHTML = `
     <div class="container hero-grid">
       <div>
@@ -21,8 +33,9 @@ export function renderHero(container, hero) {
         <p class="hero-desc">${escapeHtml(hero.description)}</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>
-          <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "課程合作與諮詢")}</a>
+          <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "合作與專案諮詢")}</a>
         </div>
+        ${socialsHtml ? `<div class="hero-socials" aria-label="社群帳號連結">${socialsHtml}</div>` : ""}
       </div>
       <div class="hero-portrait-wrap">
         <div class="hero-portrait-card">

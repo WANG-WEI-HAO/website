@@ -1,5 +1,6 @@
 import { applyTheme } from "./apply-theme.js";
 import { resolveImageUrl } from "./media-utils.js";
+import { SOCIAL_PLATFORMS, SOCIAL_STYLES, getSocialTileInlineStyle } from "./social-icons.js";
 
 function escapeAttr(str = "") {
   return String(str)
@@ -215,6 +216,62 @@ export function mountAdminEditor(container, initialData, options) {
 
     if (activeTab === "hero") {
       const h = state.hero;
+      const socialList = h.socialLinks || [];
+      const previewTiles = socialList
+        .map((s) => {
+          const plat = SOCIAL_PLATFORMS[s.platform] || SOCIAL_PLATFORMS.website;
+          const styleStr = getSocialTileInlineStyle(s.platform, s.style || "brand");
+          return `<span class="social-tile-preview" title="${escapeAttr(s.label || plat.name)}" style="${styleStr}">${plat.svg}</span>`;
+        })
+        .join("");
+
+      const socialCardsHtml = socialList
+        .map((s, i) => {
+          const platOptions = Object.entries(SOCIAL_PLATFORMS)
+            .map(
+              ([k, p]) =>
+                `<option value="${k}" ${s.platform === k ? "selected" : ""}>${p.name}</option>`
+            )
+            .join("");
+          const styleOptions = Object.entries(SOCIAL_STYLES)
+            .map(
+              ([k, label]) =>
+                `<option value="${k}" ${(s.style || "brand") === k ? "selected" : ""}>${label}</option>`
+            )
+            .join("");
+          return `
+            <div class="repeater-item">
+              <div class="repeater-head">
+                <strong>社群按鈕 #${i + 1} · ${escapeAttr(SOCIAL_PLATFORMS[s.platform]?.name || s.platform)}</strong>
+                <div class="repeater-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-move-social-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-move-social-down="${i}" ${i === socialList.length - 1 ? "disabled" : ""}>↓</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-social="${i}">刪除</button>
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field-group">
+                  <label>社群平台</label>
+                  <select data-path="hero.socialLinks.${i}.platform">${platOptions}</select>
+                </div>
+                <div class="field-group">
+                  <label>方塊樣式</label>
+                  <select data-path="hero.socialLinks.${i}.style">${styleOptions}</select>
+                </div>
+                <div class="field-group">
+                  <label>顯示名稱（滑鼠提示）</label>
+                  <input data-path="hero.socialLinks.${i}.label" value="${escapeAttr(s.label || "")}" placeholder="例如：YouTube 頻道" />
+                </div>
+                <div class="field-group">
+                  <label>連結網址 URL</label>
+                  <input data-path="hero.socialLinks.${i}.url" value="${escapeAttr(s.url || "")}" placeholder="https://... 或 mailto:..." />
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
       return `
         <h2>首頁主視覺（Hero）</h2>
         <div class="field-grid">
@@ -243,6 +300,20 @@ export function mountAdminEditor(container, initialData, options) {
             <input data-path="hero.portraitName" value="${escapeAttr(h.portraitName)}" />
           </div>
         </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-subtle); margin:24px 0;" />
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 4px; font-size:1.08rem;">社群帳號連結小方塊（第一頁顯示）</h3>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+              <span style="font-size:0.84rem; color:var(--text-secondary);">即時預覽：</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">${previewTiles || '<span style="font-size:0.84rem; color:var(--text-muted);">尚未新增按鈕</span>'}</div>
+            </div>
+          </div>
+          <button type="button" id="add-social-btn" class="btn btn-primary btn-sm">＋ 新增社群帳號</button>
+        </div>
+        <div class="repeater-list">${socialCardsHtml}</div>
       `;
     }
 
@@ -491,9 +562,61 @@ export function mountAdminEditor(container, initialData, options) {
           applyTheme(state.theme);
         }
 
+        if (/^hero\.socialLinks\.\d+\.(platform|style)$/.test(path)) {
+          render();
+          return;
+        }
+
         const saveStatusEl = container.querySelector("#save-status");
         if (saveStatusEl) {
           saveStatusEl.textContent = "有尚未發布的變更，請點擊右側「儲存並發布變更」。";
+        }
+      });
+    });
+
+    const addSocialBtn = container.querySelector("#add-social-btn");
+    if (addSocialBtn) {
+      addSocialBtn.addEventListener("click", () => {
+        if (!Array.isArray(state.hero.socialLinks)) state.hero.socialLinks = [];
+        state.hero.socialLinks.push({
+          platform: "instagram",
+          label: "Instagram",
+          url: "https://",
+          style: "brand"
+        });
+        render();
+      });
+    }
+
+    container.querySelectorAll("[data-delete-social]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.hero.socialLinks.splice(Number(btn.getAttribute("data-delete-social")), 1);
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-move-social-up]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-move-social-up"));
+        if (idx > 0) {
+          [state.hero.socialLinks[idx - 1], state.hero.socialLinks[idx]] = [
+            state.hero.socialLinks[idx],
+            state.hero.socialLinks[idx - 1]
+          ];
+          render();
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-move-social-down]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-move-social-down"));
+        if (idx < state.hero.socialLinks.length - 1) {
+          [state.hero.socialLinks[idx + 1], state.hero.socialLinks[idx]] = [
+            state.hero.socialLinks[idx],
+            state.hero.socialLinks[idx + 1]
+          ];
+          render();
         }
       });
     });
