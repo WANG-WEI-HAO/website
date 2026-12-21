@@ -65,7 +65,16 @@ export function renderProjects(container, projects = [], videos = []) {
 
       let mediaHtml = `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 MP4 直連 / YouTube / Vimeo")}</small></div>`;
       if (directVideo) {
-        mediaHtml = `<div class="video-frame"><video src="${escapeHtml(rawUrl)}" controls controlsList="nodownload" playsinline preload="metadata" oncontextmenu="return false;"></video></div>`;
+        mediaHtml = `
+          <div class="video-frame custom-video-box">
+            <video src="${escapeHtml(rawUrl)}" playsinline preload="metadata" oncontextmenu="return false;"></video>
+            <div class="cv-controls">
+              <button type="button" class="cv-btn cv-play" aria-label="播放或暫停">▶</button>
+              <input type="range" class="cv-seek" min="0" max="100" step="0.1" value="0" aria-label="影片時間軸" />
+              <span class="cv-time">0:00 / 0:00</span>
+              <button type="button" class="cv-btn cv-fs" aria-label="放大或縮小全螢幕">⛶</button>
+            </div>
+          </div>`;
       } else if (embedUrl) {
         mediaHtml = `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
       }
@@ -137,6 +146,62 @@ export function renderProjects(container, projects = [], videos = []) {
           card.classList.add("hidden");
         }
       });
+    });
+  });
+
+  const formatTime = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  };
+
+  container.querySelectorAll(".custom-video-box").forEach((box) => {
+    const video = box.querySelector("video");
+    const playBtn = box.querySelector(".cv-play");
+    const seek = box.querySelector(".cv-seek");
+    const timeEl = box.querySelector(".cv-time");
+    const fsBtn = box.querySelector(".cv-fs");
+    if (!video || !playBtn || !seek || !timeEl || !fsBtn) return;
+
+    const togglePlay = () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    const syncUi = () => {
+      playBtn.textContent = video.paused ? "▶" : "❚❚";
+      const dur = video.duration || 0;
+      seek.value = dur > 0 ? String((video.currentTime / dur) * 100) : "0";
+      timeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(dur)}`;
+    };
+
+    video.addEventListener("click", togglePlay);
+    playBtn.addEventListener("click", togglePlay);
+    video.addEventListener("play", syncUi);
+    video.addEventListener("pause", syncUi);
+    video.addEventListener("loadedmetadata", syncUi);
+    video.addEventListener("timeupdate", syncUi);
+    video.addEventListener("ended", syncUi);
+
+    seek.addEventListener("input", () => {
+      const dur = video.duration || 0;
+      if (dur > 0) {
+        video.currentTime = (Number(seek.value) / 100) * dur;
+      }
+    });
+
+    fsBtn.addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (box.requestFullscreen) {
+        box.requestFullscreen().catch(() => {});
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
     });
   });
 }
