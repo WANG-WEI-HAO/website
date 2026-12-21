@@ -63,7 +63,7 @@ export function renderContact(container, contact) {
         <form id="contact-form" class="contact-form">
           <div class="form-row">
             <label for="sender-name">您的稱呼／學校或單位</label>
-            <input id="sender-name" type="text" placeholder="例如：林老師 / 〇〇國中" required />
+            <input id="sender-name" type="text" placeholder="例如：陳先生 / 〇〇工作室或學校" required />
           </div>
           <div class="form-row">
             <label for="inquiry-topic">合作或諮詢類型</label>
