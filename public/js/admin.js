@@ -1,4 +1,5 @@
 import { DEFAULT_SITE_CONTENT } from "./data/default-content.js";
+import { initPwa } from "./services/pwa-service.js";
 import {
   clearLocalDraft,
   isAdminEmail,
@@ -78,6 +79,7 @@ function bindGlobalToolbar() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initPwa();
   bindGlobalToolbar();
 
   observeAuth(async ({ configured, user }) => {
