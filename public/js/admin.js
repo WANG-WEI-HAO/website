@@ -78,7 +78,7 @@ function bindGlobalToolbar() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initAdmin() {
   initPwa();
   bindGlobalToolbar();
 
@@ -128,4 +128,10 @@ document.addEventListener("DOMContentLoaded", () => {
     showBanner(`已登入雲端 CMS：${user.email}（儲存後將即時同步至 Firestore）`);
     await initEditor();
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initAdmin);
+} else {
+  initAdmin();
+}
