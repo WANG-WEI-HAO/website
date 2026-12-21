@@ -158,6 +158,98 @@
 
 .ed-canvas-frame.vp-mobile {
   max-width: 390px;
+  border-radius: 26px;
+  border: 6px solid #1e293b;
+}
+
+/* Simulate @media (max-width: 900px) inside tablet & mobile preview frames */
+.ed-canvas-frame.vp-tablet .hero-grid,
+.ed-canvas-frame.vp-tablet .story-layout,
+.ed-canvas-frame.vp-tablet .cred-grid,
+.ed-canvas-frame.vp-tablet .contact-grid,
+.ed-canvas-frame.vp-tablet .expertise-grid,
+.ed-canvas-frame.vp-tablet .projects-grid,
+.ed-canvas-frame.vp-tablet .videos-grid,
+.ed-canvas-frame.vp-tablet .testimonials-grid,
+.ed-canvas-frame.vp-tablet .process-grid,
+.ed-canvas-frame.vp-mobile .hero-grid,
+.ed-canvas-frame.vp-mobile .story-layout,
+.ed-canvas-frame.vp-mobile .cred-grid,
+.ed-canvas-frame.vp-mobile .contact-grid,
+.ed-canvas-frame.vp-mobile .expertise-grid,
+.ed-canvas-frame.vp-mobile .projects-grid,
+.ed-canvas-frame.vp-mobile .videos-grid,
+.ed-canvas-frame.vp-mobile .testimonials-grid,
+.ed-canvas-frame.vp-mobile .process-grid {
+  grid-template-columns: 1fr;
+}
+
+.ed-canvas-frame.vp-tablet .hero-portrait-wrap,
+.ed-canvas-frame.vp-mobile .hero-portrait-wrap {
+  order: -1;
+}
+
+.ed-canvas-frame.vp-mobile .hero-portrait-card {
+  max-width: 240px;
+  margin: 0 auto;
+}
+
+/* Simulate @media (max-width: 720px) inside mobile preview frame */
+.ed-canvas-frame.vp-mobile .nav-toggle {
+  display: inline-flex;
+}
+
+.ed-canvas-frame.vp-mobile .site-nav {
+  display: none;
+  position: absolute;
+  top: 68px;
+  left: 0;
+  right: 0;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-direction: column;
+  padding: 16px 24px;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.ed-canvas-frame.vp-mobile .site-nav.open {
+  display: flex;
+}
+
+.ed-canvas-frame.vp-mobile .hero {
+  padding: 36px 0 40px;
+}
+
+.ed-canvas-frame.vp-mobile .hero-title {
+  font-size: 1.8rem;
+}
+
+.ed-canvas-frame.vp-mobile .section {
+  padding: 44px 0;
+}
+
+.ed-canvas-frame.vp-mobile .philosophy-banner {
+  display: block;
+  padding: 0;
+  min-height: 0;
+}
+
+.ed-canvas-frame.vp-mobile .philosophy-banner-bg {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-position: left center;
+}
+
+.ed-canvas-frame.vp-mobile .philosophy-banner-overlay {
+  display: none;
+}
+
+.ed-canvas-frame.vp-mobile .philosophy-banner-content {
+  max-width: none;
+  padding: 24px 20px 28px;
 }
 
 .ed-canvas-frame .site-header {

@@ -663,7 +663,10 @@
   }
 
   .expertise-grid,
-  .projects-grid {
+  .projects-grid,
+  .videos-grid,
+  .testimonials-grid,
+  .process-grid {
     grid-template-columns: 1fr;
   }
 }
