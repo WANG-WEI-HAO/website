@@ -26,8 +26,40 @@ function initMobileNav() {
   });
 }
 
+function initCopyProtection() {
+  const isEditable = (target) =>
+    target instanceof Element && Boolean(target.closest("input, textarea, select"));
+
+  document.addEventListener("contextmenu", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+
+  document.addEventListener("copy", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+
+  document.addEventListener("cut", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", (e) => {
+    if (e.target instanceof HTMLImageElement || !isEditable(e.target)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (isEditable(e.target)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && ["c", "x", "a", "s", "u"].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+  });
+}
+
 async function bootstrap() {
   initMobileNav();
+  initCopyProtection();
   initPwa();
 
   const { data } = await loadSiteContent();
