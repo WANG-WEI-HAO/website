@@ -12,11 +12,10 @@ export function renderPhilosophy(container, philosophy) {
   const imgUrl = philosophy.imageUrl || "assets/philosophy.jpg";
   container.innerHTML = `
     <div class="container">
-      <div class="philosophy-box">
-        <div class="philosophy-media">
-          <img src="${escapeHtml(imgUrl)}" alt="王煒豪老師教學理念形象照" />
-        </div>
-        <div class="philosophy-content">
+      <div class="philosophy-banner">
+        <img class="philosophy-banner-bg" src="${escapeHtml(imgUrl)}" alt="王煒豪老師教學理念橫幅形象照" />
+        <div class="philosophy-banner-overlay" aria-hidden="true"></div>
+        <div class="philosophy-banner-content">
           <span class="section-label">Philosophy</span>
           <h2>${escapeHtml(philosophy.title || "教學理念")}</h2>
           <p>${escapeHtml(philosophy.body)}</p>
