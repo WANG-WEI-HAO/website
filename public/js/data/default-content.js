@@ -142,11 +142,11 @@ export const DEFAULT_SITE_CONTENT = {
       title: "發一崇德台中道場資訊網",
       category: "community",
       tag: "社群與資訊網",
-      host: "wang-wei-hao.github.io/fycd-tc",
-      url: "https://wang-wei-hao.github.io/fycd-tc/",
+      host: "fycd-tc.web.app",
+      url: "https://fycd-tc.web.app",
       linkText: "造訪網站 ↗",
       description:
-        "整合台中道場最新訊息與常用連結的資訊入口網站，支援漸進式網頁應用（PWA）快速開啟與行動裝置友善瀏覽體驗。"
+        "整合台中道場最新訊息、活動資訊與自建 CMS 後台（fycd-tc-cms）的資訊入口網站，支援 PWA 快速開啟與行動裝置友善瀏覽體驗。"
     },
     {
       id: "jigong-news",
