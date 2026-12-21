@@ -25,6 +25,7 @@ service cloud.firestore {
     //   - cooperation: map (optional, <= 10 keys) - Cooperation & partnership details
     //   - sectionOrder: list (optional, <= 20 items) - Ordered list of section IDs
     //   - hiddenSections: map (optional, <= 20 keys) - Boolean flags for hidden sections (may be empty)
+    //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks (text, image+text, CTA, FAQ, divider)
     //
     // ===============================================================
 
@@ -125,7 +126,8 @@ service cloud.firestore {
         'socialProof',
         'cooperation',
         'sectionOrder',
-        'hiddenSections'
+        'hiddenSections',
+        'customBlocks'
       ];
       return docId == 'main' &&
              data is map &&
@@ -145,6 +147,7 @@ service cloud.firestore {
              (!('cooperation' in data) || (data.cooperation is map && data.cooperation.size() <= 10)) &&
              (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 20)) &&
              (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 20)) &&
+             (!('customBlocks' in data) || (data.customBlocks is list && data.customBlocks.size() <= 20)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

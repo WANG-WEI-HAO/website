@@ -15,6 +15,7 @@ export const DEFAULT_SITE_CONTENT = {
     "contact"
   ],
   hiddenSections: {},
+  customBlocks: [],
   theme: {
     preset: "warm-edu",
     primaryColor: "#1f6b63",

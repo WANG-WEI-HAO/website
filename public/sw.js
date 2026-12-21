@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.3.0";
+const APP_VERSION = "v1.4.0";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   "/js/modules/render-expertise.js",
   "/js/modules/render-projects.js",
   "/js/modules/render-trust.js",
+  "/js/modules/render-custom-blocks.js",
   "/js/modules/render-credentials.js",
   "/js/modules/render-contact.js",
   "/js/modules/admin-editor.js",

@@ -8,6 +8,7 @@ import { renderProjects } from "./render-projects.js";
 import { renderSocialProof, renderCooperation } from "./render-trust.js";
 import { renderCredentials } from "./render-credentials.js";
 import { renderPhilosophy, renderContact } from "./render-contact.js";
+import { renderCustomBlock } from "./render-custom-blocks.js";
 
 function escapeAttr(str = "") {
   return String(str)
@@ -80,6 +81,15 @@ const SECTION_META = {
 
 const DEFAULT_SECTION_ORDER = Object.keys(SECTION_META);
 
+const CUSTOM_BLOCK_TYPES = [
+  { type: "richtext", label: "文字方塊", icon: "📝" },
+  { type: "split", label: "圖文並茂", icon: "🖼️" },
+  { type: "image", label: "單張圖片", icon: "📷" },
+  { type: "cta", label: "行動按鈕", icon: "🔘" },
+  { type: "faq", label: "問答清單", icon: "❓" },
+  { type: "divider", label: "分隔線", icon: "➖" }
+];
+
 export function mountAdminEditor(container, initialData, options) {
   let state = structuredClone(initialData);
   if (!state.theme) {
@@ -94,11 +104,16 @@ export function mountAdminEditor(container, initialData, options) {
   if (!state.mediaLibrary) {
     state.mediaLibrary = { driveFolderUrl: "", items: [] };
   }
+  if (!Array.isArray(state.customBlocks)) {
+    state.customBlocks = [];
+  }
+  const customIds = state.customBlocks.map((b) => b && b.id).filter(Boolean);
+  const allowedSectionIds = new Set([...DEFAULT_SECTION_ORDER, ...customIds]);
   if (!Array.isArray(state.sectionOrder) || state.sectionOrder.length === 0) {
-    state.sectionOrder = [...DEFAULT_SECTION_ORDER];
+    state.sectionOrder = [...DEFAULT_SECTION_ORDER, ...customIds];
   } else {
-    const valid = state.sectionOrder.filter((id) => DEFAULT_SECTION_ORDER.includes(id));
-    const missing = DEFAULT_SECTION_ORDER.filter((id) => !valid.includes(id));
+    const valid = state.sectionOrder.filter((id) => allowedSectionIds.has(id));
+    const missing = [...DEFAULT_SECTION_ORDER, ...customIds].filter((id) => !valid.includes(id));
     state.sectionOrder = [...valid, ...missing];
   }
   if (!state.hiddenSections || typeof state.hiddenSections !== "object") {
@@ -184,12 +199,13 @@ export function mountAdminEditor(container, initialData, options) {
   function renderPreview() {
     applyTheme(state.theme);
     const frame = container.querySelector("#ed-canvas-frame");
+    const customMap = new Map((state.customBlocks || []).map((b) => [b.id, b]));
     if (frame) {
       let altFlag = false;
       state.sectionOrder.forEach((secId) => {
         const meta = SECTION_META[secId];
-        if (!meta) return;
-        const el = container.querySelector(`#${meta.previewId}`);
+        const previewId = meta ? meta.previewId : secId;
+        const el = container.querySelector(`#${previewId}`);
         if (!el) return;
         frame.appendChild(el);
         const isHidden = Boolean(state.hiddenSections[secId]);
@@ -210,6 +226,11 @@ export function mountAdminEditor(container, initialData, options) {
     renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
     renderCooperation(container.querySelector("#preview-cooperation"), state.cooperation);
     renderContact(container.querySelector("#preview-contact"), state.contact);
+
+    customMap.forEach((block, id) => {
+      renderCustomBlock(container.querySelector(`#${id}`), block);
+    });
+
     highlightActiveSection();
   }
 
@@ -242,11 +263,18 @@ export function mountAdminEditor(container, initialData, options) {
         `<button type="button" class="admin-tab ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
     ).join("");
 
+    const customMap = new Map((state.customBlocks || []).map((b) => [b.id, b]));
     const sectionsHtml = state.sectionOrder
       .map((secId) => {
         const meta = SECTION_META[secId];
-        if (!meta) return "";
-        return `<section id="${meta.previewId}" class="${meta.baseClass}" data-section-id="${secId}" data-jump-tab="${meta.prop}" draggable="true" title="點擊編輯「${meta.label}」，或拖曳上下調整順序"></section>`;
+        if (meta) {
+          return `<section id="${meta.previewId}" class="${meta.baseClass}" data-section-id="${secId}" data-jump-tab="${meta.prop}" draggable="true" title="點擊編輯「${meta.label}」，或拖曳上下調整順序"></section>`;
+        }
+        const cb = customMap.get(secId);
+        if (cb) {
+          return `<section id="${secId}" class="section" data-section-id="${secId}" data-jump-tab="${secId}" draggable="true" title="點擊編輯「${escapeAttr(cb.title || "自訂區塊")}」，或拖曳上下調整順序"></section>`;
+        }
+        return "";
       })
       .join("");
 
@@ -290,22 +318,32 @@ export function mountAdminEditor(container, initialData, options) {
 
   function renderTabBody() {
     if (activeTab === "layout") {
+      const insertHtml = CUSTOM_BLOCK_TYPES.map(
+        (b) =>
+          `<button type="button" class="ed-insert-tile" data-insert-block="${b.type}"><span>${b.icon}</span><span>${b.label}</span></button>`
+      ).join("");
+
+      const customMap = new Map((state.customBlocks || []).map((b) => [b.id, b]));
       const itemsHtml = state.sectionOrder
         .map((secId, idx) => {
           const meta = SECTION_META[secId];
-          if (!meta) return "";
+          const cb = customMap.get(secId);
+          if (!meta && !cb) return "";
+          const label = meta ? meta.label : `自訂：${cb.title || cb.type}`;
+          const editTarget = meta ? meta.prop : secId;
           const isHidden = Boolean(state.hiddenSections[secId]);
           return `
             <div class="ed-layout-item ${isHidden ? "is-hidden" : ""}" data-layout-id="${secId}" draggable="true">
               <div class="ed-layout-title">
                 <span class="ed-drag-handle" title="拖曳調整順序">⋮⋮</span>
-                <span>${meta.label}</span>
+                <span>${escapeAttr(label)}</span>
               </div>
               <div class="repeater-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-sec-edit="${meta.prop}" title="編輯此區內容">編輯</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-sec-edit="${editTarget}" title="編輯此區內容">編輯</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-sec-toggle="${secId}">${isHidden ? "已隱藏" : "顯示中"}</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-sec-up="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-sec-down="${idx}" ${idx === state.sectionOrder.length - 1 ? "disabled" : ""}>↓</button>
+                ${cb ? `<button type="button" class="btn btn-danger btn-sm" data-delete-custom-sec="${secId}">刪</button>` : ""}
               </div>
             </div>
           `;
@@ -313,8 +351,10 @@ export function mountAdminEditor(container, initialData, options) {
         .join("");
 
       return `
+        <h2>＋ 插入自訂區塊</h2>
+        <div class="ed-insert-grid">${insertHtml}</div>
         <h2>區段順序與顯示控制</h2>
-        <p style="margin:0 0 14px; font-size:0.86rem; color:var(--text-secondary);">可直接拖曳下方項目（或直接在左側預覽畫布上下拖曳區塊）調整網站區段順序，並可切換單一區段顯示或隱藏。</p>
+        <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-secondary);">可直接拖曳下方項目（或在左側預覽畫布拖曳區塊）調整順序。</p>
         <div class="ed-layout-list">${itemsHtml}</div>
       `;
     }
@@ -443,9 +483,16 @@ export function mountAdminEditor(container, initialData, options) {
     }
 
     const sec = activeSection;
-    const switcherOptions = PROP_SECTIONS.map(
-      (s) => `<option value="${s.id}" ${s.id === sec ? "selected" : ""}>${s.label}</option>`
-    ).join("");
+    const customOptions = (state.customBlocks || [])
+      .map(
+        (b) =>
+          `<option value="${escapeAttr(b.id)}" ${b.id === sec ? "selected" : ""}>自訂：${escapeAttr(b.title || b.type)}</option>`
+      )
+      .join("");
+    const switcherOptions =
+      PROP_SECTIONS.map(
+        (s) => `<option value="${s.id}" ${s.id === sec ? "selected" : ""}>${s.label}</option>`
+      ).join("") + customOptions;
     const switcherHtml = `
       <div class="ed-prop-switcher">
         <label for="prop-section-select">編輯區塊</label>
@@ -454,6 +501,83 @@ export function mountAdminEditor(container, initialData, options) {
     `;
 
     const renderSectionProps = () => {
+    if (sec.startsWith("custom-")) {
+      const cIdx = (state.customBlocks || []).findIndex((b) => b.id === sec);
+      if (cIdx !== -1) {
+        const b = state.customBlocks[cIdx];
+        const typeLabel = CUSTOM_BLOCK_TYPES.find((t) => t.type === b.type)?.label || b.type;
+        const showImage = b.type === "split" || b.type === "image";
+        const showBody = b.type !== "divider";
+        const showBtn = b.type === "richtext" || b.type === "split" || b.type === "cta";
+        const faqHtml =
+          b.type === "faq"
+            ? `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 10px;">
+            <strong>問答項目</strong>
+            <button type="button" class="btn btn-secondary btn-sm" data-add-custom-faq="${cIdx}">＋ 新增問答</button>
+          </div>
+          <div class="repeater-list">
+            ${(b.items || [])
+              .map(
+                (item, qIdx) => `
+              <div class="repeater-item">
+                <div class="repeater-head">
+                  <strong>Q${qIdx + 1}</strong>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-custom-faq="${cIdx}:${qIdx}">刪除</button>
+                </div>
+                <div class="field-group">
+                  <label>問題</label>
+                  <input data-path="customBlocks.${cIdx}.items.${qIdx}.q" value="${escapeAttr(item.q || "")}" />
+                </div>
+                <div class="field-group">
+                  <label>回答</label>
+                  <textarea rows="2" data-path="customBlocks.${cIdx}.items.${qIdx}.a">${escapeAttr(item.a || "")}</textarea>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>`
+            : "";
+
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px;">
+            <h2 style="margin:0;">自訂區塊（${escapeAttr(typeLabel)}）</h2>
+            <button type="button" class="btn btn-danger btn-sm" data-delete-custom-sec="${escapeAttr(b.id)}">刪除此區塊</button>
+          </div>
+          ${
+            b.type === "divider"
+              ? `<p style="color:var(--text-secondary); font-size:0.88rem;">此區塊為純視覺分隔線，可到「區段」分頁或直接在左側預覽拖曳調整位置。</p>`
+              : `
+            <div class="field-group">
+              <label>區塊標題</label>
+              <input data-path="customBlocks.${cIdx}.title" value="${escapeAttr(b.title || "")}" />
+            </div>
+            ${
+              showBody
+                ? `<div class="field-group"><label>內文說明</label><textarea rows="4" data-path="customBlocks.${cIdx}.body">${escapeAttr(b.body || "")}</textarea></div>`
+                : ""
+            }
+            ${
+              showImage
+                ? `<div class="field-group"><label>圖片路徑或 Google Drive 連結</label><input data-path="customBlocks.${cIdx}.imageUrl" value="${escapeAttr(b.imageUrl || "")}" placeholder="assets/story-banner.jpg 或雲端連結" /></div>`
+                : ""
+            }
+            ${
+              showBtn
+                ? `<div class="field-grid">
+                    <div class="field-group"><label>按鈕文字（選填）</label><input data-path="customBlocks.${cIdx}.buttonText" value="${escapeAttr(b.buttonText || "")}" /></div>
+                    <div class="field-group"><label>按鈕連結（選填）</label><input data-path="customBlocks.${cIdx}.buttonUrl" value="${escapeAttr(b.buttonUrl || "")}" placeholder="https://..." /></div>
+                   </div>`
+                : ""
+            }
+            ${faqHtml}
+          `
+          }
+        `;
+      }
+    }
+
     if (sec === "hero") {
       const h = state.hero;
       const socialList = h.socialLinks || [];
@@ -1123,6 +1247,77 @@ export function mountAdminEditor(container, initialData, options) {
         switchTab(propSelect.value);
       });
     }
+
+    panel.querySelectorAll("[data-insert-block]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-insert-block") || "richtext";
+        pushSnapshot();
+        const newId = "custom-" + Date.now();
+        const titleMap = {
+          richtext: "最新公告與補充說明",
+          split: "精選圖文展示",
+          image: "活動現場紀錄",
+          cta: "立即預約諮詢",
+          faq: "常見問答補充",
+          divider: "分隔線"
+        };
+        const newBlock = {
+          id: newId,
+          type,
+          title: titleMap[type] || "自訂區塊",
+          body: type === "divider" ? "" : "請於右側編輯面板修改此區塊的內容與圖片。",
+          imageUrl: type === "split" || type === "image" ? "assets/story-banner.jpg" : "",
+          buttonText: type === "cta" ? "聯繫我 ↗" : "",
+          buttonUrl: type === "cta" ? "#contact" : "",
+          items: type === "faq" ? [{ q: "範例問題？", a: "請輸入解答內容。" }] : []
+        };
+        state.customBlocks = state.customBlocks || [];
+        state.customBlocks.push(newBlock);
+        state.sectionOrder.push(newId);
+        activeTab = "props";
+        activeSection = newId;
+        markDirty();
+        render();
+      });
+    });
+
+    panel.querySelectorAll("[data-delete-custom-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-delete-custom-sec");
+        pushSnapshot();
+        state.customBlocks = (state.customBlocks || []).filter((b) => b.id !== targetId);
+        state.sectionOrder = state.sectionOrder.filter((id) => id !== targetId);
+        if (state.hiddenSections) delete state.hiddenSections[targetId];
+        if (activeSection === targetId) activeSection = "hero";
+        markDirty();
+        render();
+      });
+    });
+
+    panel.querySelectorAll("[data-add-custom-faq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cIdx = Number(btn.getAttribute("data-add-custom-faq"));
+        const b = state.customBlocks?.[cIdx];
+        if (!b) return;
+        pushSnapshot();
+        b.items = b.items || [];
+        b.items.push({ q: "新問題？", a: "請輸入解答..." });
+        markDirty();
+        render();
+      });
+    });
+
+    panel.querySelectorAll("[data-del-custom-faq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [cIdx, qIdx] = btn.getAttribute("data-del-custom-faq").split(":").map(Number);
+        const b = state.customBlocks?.[cIdx];
+        if (!b || !Array.isArray(b.items)) return;
+        pushSnapshot();
+        b.items.splice(qIdx, 1);
+        markDirty();
+        render();
+      });
+    });
 
     panel.querySelectorAll("[data-sec-edit]").forEach((btn) => {
       btn.addEventListener("click", () => {

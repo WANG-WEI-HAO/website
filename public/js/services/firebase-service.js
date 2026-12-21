@@ -71,13 +71,18 @@ function mergeWithDefaults(saved = {}) {
       saved.cooperation && typeof saved.cooperation === "object"
         ? { ...structuredClone(DEFAULT_SITE_CONTENT.cooperation), ...saved.cooperation }
         : structuredClone(DEFAULT_SITE_CONTENT.cooperation),
+    customBlocks: Array.isArray(saved.customBlocks) ? saved.customBlocks : [],
     sectionOrder: (() => {
       const defaults = DEFAULT_SITE_CONTENT.sectionOrder;
+      const customIds = Array.isArray(saved.customBlocks)
+        ? saved.customBlocks.map((b) => b && b.id).filter(Boolean)
+        : [];
+      const allowed = new Set([...defaults, ...customIds]);
       if (!Array.isArray(saved.sectionOrder) || saved.sectionOrder.length === 0) {
-        return [...defaults];
+        return [...defaults, ...customIds];
       }
-      const valid = saved.sectionOrder.filter((id) => defaults.includes(id));
-      const missing = defaults.filter((id) => !valid.includes(id));
+      const valid = saved.sectionOrder.filter((id) => allowed.has(id));
+      const missing = [...defaults, ...customIds].filter((id) => !valid.includes(id));
       return [...valid, ...missing];
     })(),
     hiddenSections:

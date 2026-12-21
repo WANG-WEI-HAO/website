@@ -12,11 +12,33 @@ import { renderProjects } from "./modules/render-projects.js";
 import { renderCredentials } from "./modules/render-credentials.js";
 import { renderSocialProof, renderCooperation } from "./modules/render-trust.js";
 import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
+import { renderCustomBlock } from "./modules/render-custom-blocks.js";
 
 function renderAllSections(data) {
   applyTheme(data.theme);
 
   const mainEl = document.getElementById("top");
+  const customBlocks = Array.isArray(data.customBlocks) ? data.customBlocks : [];
+  const customMap = new Map(customBlocks.map((b) => [b.id, b]));
+
+  if (mainEl) {
+    mainEl.querySelectorAll("section[data-custom-block]").forEach((el) => {
+      if (!customMap.has(el.id)) el.remove();
+    });
+    customBlocks.forEach((b) => {
+      if (!b || !b.id) return;
+      let sec = document.getElementById(b.id);
+      if (!sec) {
+        sec = document.createElement("section");
+        sec.id = b.id;
+        sec.className = "section";
+        sec.setAttribute("data-custom-block", "true");
+        mainEl.appendChild(sec);
+      }
+      renderCustomBlock(sec, b);
+    });
+  }
+
   const order = Array.isArray(data.sectionOrder) ? data.sectionOrder : [];
   const hiddenMap = data.hiddenSections || {};
   if (mainEl && order.length > 0) {

@@ -93,6 +93,27 @@ function bindGlobalToolbar() {
     });
   });
 
+  const previewBtn = document.getElementById("btn-preview");
+  const togglePreviewMode = (forceState) => {
+    const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("ed-preview-mode");
+    document.body.classList.toggle("ed-preview-mode", next);
+    if (previewBtn) {
+      previewBtn.textContent = next ? "返回編輯" : "預覽草稿";
+      previewBtn.classList.toggle("btn-primary", next);
+      previewBtn.classList.toggle("btn-secondary", !next);
+    }
+  };
+
+  if (previewBtn) {
+    previewBtn.addEventListener("click", () => togglePreviewMode());
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("ed-preview-mode")) {
+      togglePreviewMode(false);
+    }
+  });
+
   if (topPublishBtn) {
     topPublishBtn.addEventListener("click", () => {
       if (editorInstance) editorInstance.save();
