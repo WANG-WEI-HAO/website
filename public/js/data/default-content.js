@@ -171,17 +171,6 @@ export const DEFAULT_SITE_CONTENT = {
         "為團體與活動打造的線上服務與資訊整合平台，結合雲端表單與後台流程，讓日常登記與查詢更清晰省力。"
     },
     {
-      id: "hajimeru",
-      title: "Hajimeru 互動網頁專案",
-      category: "automation",
-      tag: "網頁應用",
-      host: "hajimeru.web.app",
-      url: "https://hajimeru.web.app",
-      linkText: "造訪網站 ↗",
-      description:
-        "以簡潔介面與流暢互動體驗為核心開發的雲端網頁應用，持續探索 AI 協作與前端體驗的結合。"
-    },
-    {
       id: "anxin-reno",
       title: "統包安心裝",
       category: "community",
