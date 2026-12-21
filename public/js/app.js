@@ -10,6 +10,7 @@ import { renderAbout } from "./modules/render-about.js";
 import { renderExpertise } from "./modules/render-expertise.js";
 import { renderProjects } from "./modules/render-projects.js";
 import { renderCredentials } from "./modules/render-credentials.js";
+import { renderSocialProof, renderCooperation } from "./modules/render-trust.js";
 import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
 
 function renderAllSections(data) {
@@ -17,9 +18,11 @@ function renderAllSections(data) {
   renderHero(document.getElementById("hero-section"), data.hero);
   renderAbout(document.getElementById("about"), data.about);
   renderExpertise(document.getElementById("expertise"), data.expertise);
-  renderProjects(document.getElementById("projects"), data.projects);
+  renderProjects(document.getElementById("projects"), data.projects, data.videos);
+  renderSocialProof(document.getElementById("trust-section"), data.socialProof);
   renderCredentials(document.getElementById("credentials"), data.credentials);
   renderPhilosophy(document.getElementById("philosophy-section"), data.philosophy);
+  renderCooperation(document.getElementById("cooperation-section"), data.cooperation);
   renderContact(document.getElementById("contact"), data.contact);
 }
 

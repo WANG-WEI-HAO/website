@@ -7,7 +7,26 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
-export function renderProjects(container, projects = []) {
+function getEmbedUrl(url = "") {
+  const raw = String(url || "").trim();
+  if (!raw) return null;
+
+  const ytMatch = raw.match(
+    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
+  );
+  if (ytMatch) {
+    return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}`;
+  }
+
+  const vimeoMatch = raw.match(/vimeo\.com\/(\d+)/);
+  if (vimeoMatch) {
+    return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+  }
+
+  return null;
+}
+
+export function renderProjects(container, projects = [], videos = []) {
   if (!container) return;
 
   const cardsHtml = projects
@@ -20,7 +39,9 @@ export function renderProjects(container, projects = []) {
             <span class="project-host">${escapeHtml(project.host)}</span>
           </div>
           <h3>${escapeHtml(project.title)}</h3>
+          ${project.impact ? `<div class="project-impact">${escapeHtml(project.impact)}</div>` : ""}
           <p>${escapeHtml(project.description)}</p>
+          ${project.archFlow ? `<div class="project-arch"><span>運作架構：</span>${escapeHtml(project.archFlow)}</div>` : ""}
         </div>
         <div class="project-footer">
           <a class="project-link" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.linkText || "造訪網站 ↗")}</a>
@@ -30,12 +51,36 @@ export function renderProjects(container, projects = []) {
     )
     .join("");
 
+  const videosHtml = (videos || [])
+    .map((v) => {
+      const embedUrl = getEmbedUrl(v.url);
+      const mediaHtml = embedUrl
+        ? `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+        : `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 YouTube / Vimeo 連結嵌入")}</small></div>`;
+
+      return `
+        <article class="video-card">
+          ${mediaHtml}
+          <div class="video-body">
+            <div class="project-meta">
+              <span class="project-tag">${escapeHtml(v.category || "影像剪輯")}</span>
+              ${v.duration ? `<span class="project-host">${escapeHtml(v.duration)}</span>` : ""}
+            </div>
+            <h3>${escapeHtml(v.title)}</h3>
+            <p>${escapeHtml(v.description)}</p>
+            ${v.url && !embedUrl ? `<div class="project-footer" style="margin-top:12px;"><a class="project-link" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">觀看影片 ↗</a></div>` : ""}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
   container.innerHTML = `
     <div class="container">
       <div class="section-header">
         <span class="section-label">Websites &amp; Projects</span>
-        <h2 class="section-title">線上作品與網站實績</h2>
-        <p class="section-subtitle">從 3D 互動教學園區、專注學習平台到社群資訊網與自動化系統，皆為實際上線維運的專案。</p>
+        <h2 class="section-title">線上作品與系統實績</h2>
+        <p class="section-subtitle">結合實際成效與系統運作架構，展示已上線維運的自動化工具、教學平台與服務網站。</p>
       </div>
 
       <div class="filter-bar" role="group" aria-label="作品分類篩選">
@@ -46,6 +91,21 @@ export function renderProjects(container, projects = []) {
       </div>
 
       <div class="projects-grid">${cardsHtml}</div>
+
+      ${
+        videosHtml
+          ? `
+        <div class="videos-block">
+          <div class="section-header" style="margin-bottom:24px;">
+            <span class="section-label">Video &amp; Premiere Showreel</span>
+            <h3 class="section-title" style="font-size:1.45rem;">影像拍攝與剪輯作品</h3>
+            <p class="section-subtitle">從企劃分鏡到 Adobe Premiere 節奏剪輯與後製調色。</p>
+          </div>
+          <div class="videos-grid">${videosHtml}</div>
+        </div>
+      `
+          : ""
+      }
     </div>
   `;
 

@@ -5,6 +5,7 @@ import { renderHero } from "./render-hero.js";
 import { renderAbout } from "./render-about.js";
 import { renderExpertise } from "./render-expertise.js";
 import { renderProjects } from "./render-projects.js";
+import { renderSocialProof, renderCooperation } from "./render-trust.js";
 import { renderCredentials } from "./render-credentials.js";
 import { renderPhilosophy, renderContact } from "./render-contact.js";
 
@@ -49,6 +50,8 @@ const THEME_PRESETS = {
 
 const TABS = [
   { id: "projects", label: "作品網站管理" },
+  { id: "videos", label: "影音作品" },
+  { id: "trust", label: "見證與合作" },
   { id: "media", label: "雲端媒體圖庫" },
   { id: "theme", label: "外觀與主題樣式" },
   { id: "hero", label: "首頁 Hero" },
@@ -80,9 +83,11 @@ export function mountAdminEditor(container, initialData, options) {
     renderHero(container.querySelector("#preview-hero"), state.hero);
     renderAbout(container.querySelector("#preview-about"), state.about);
     renderExpertise(container.querySelector("#preview-expertise"), state.expertise);
-    renderProjects(container.querySelector("#preview-projects"), state.projects);
+    renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos);
+    renderSocialProof(container.querySelector("#preview-trust"), state.socialProof);
     renderCredentials(container.querySelector("#preview-credentials"), state.credentials);
     renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
+    renderCooperation(container.querySelector("#preview-cooperation"), state.cooperation);
     renderContact(container.querySelector("#preview-contact"), state.contact);
   }
 
@@ -111,8 +116,10 @@ export function mountAdminEditor(container, initialData, options) {
           <section id="preview-about" class="section section-alt" data-jump-tab="about" title="點擊編輯：關於我"></section>
           <section id="preview-expertise" class="section" data-jump-tab="expertise" title="點擊編輯：教學專長"></section>
           <section id="preview-projects" class="section section-alt" data-jump-tab="projects" title="點擊編輯：作品網站"></section>
-          <section id="preview-credentials" class="section" data-jump-tab="credentials" title="點擊編輯：學經歷與認證"></section>
-          <section id="preview-philosophy" class="section section-alt" data-jump-tab="contact" title="點擊編輯：教學理念"></section>
+          <section id="preview-trust" class="section" data-jump-tab="trust" title="點擊編輯：合作足跡與回饋"></section>
+          <section id="preview-credentials" class="section section-alt" data-jump-tab="credentials" title="點擊編輯：學經歷與認證"></section>
+          <section id="preview-philosophy" class="section" data-jump-tab="contact" title="點擊編輯：教學理念"></section>
+          <section id="preview-cooperation" class="section section-alt" data-jump-tab="trust" title="點擊編輯：合作流程與常見問題"></section>
           <section id="preview-contact" class="section" data-jump-tab="contact" title="點擊編輯：聯絡合作"></section>
         </div>
       </main>
@@ -462,6 +469,14 @@ export function mountAdminEditor(container, initialData, options) {
                 <label>連結文字</label>
                 <input data-path="projects.${i}.linkText" value="${escapeAttr(p.linkText || "造訪網站 ↗")}" />
               </div>
+              <div class="field-group">
+                <label>量化成效 / 亮點標記（選填）</label>
+                <input data-path="projects.${i}.impact" value="${escapeAttr(p.impact || "")}" placeholder="例：已正式上線・節省每日手動轉發時間" />
+              </div>
+              <div class="field-group">
+                <label>運作架構流程（選填）</label>
+                <input data-path="projects.${i}.archFlow" value="${escapeAttr(p.archFlow || "")}" placeholder="例：表單收件 → GAS 自動排程 → LINE / 網站推播" />
+              </div>
               <div class="field-group full">
                 <label>介紹文案</label>
                 <textarea rows="2" data-path="projects.${i}.description">${escapeAttr(p.description)}</textarea>
@@ -478,6 +493,163 @@ export function mountAdminEditor(container, initialData, options) {
           <button type="button" id="add-project-btn" class="btn btn-primary btn-sm">＋ 新增作品網站</button>
         </div>
         <div class="repeater-list">${cardsHtml}</div>
+      `;
+    }
+
+    if (activeTab === "videos") {
+      const videos = state.videos || [];
+      const videosHtml = videos
+        .map(
+          (v, i) => `
+          <div class="repeater-item">
+            <div class="repeater-head">
+              <strong>影音作品 #${i + 1} ${escapeAttr(v.title)}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-video="${i}">刪除</button>
+            </div>
+            <div class="field-grid">
+              <div class="field-group">
+                <label>影片標題</label>
+                <input data-path="videos.${i}.title" value="${escapeAttr(v.title)}" />
+              </div>
+              <div class="field-group">
+                <label>分類標籤</label>
+                <input data-path="videos.${i}.category" value="${escapeAttr(v.category || "")}" placeholder="例：Premiere 剪輯精選" />
+              </div>
+              <div class="field-group">
+                <label>片長 / 規格</label>
+                <input data-path="videos.${i}.duration" value="${escapeAttr(v.duration || "")}" placeholder="例：01:00 Showreel" />
+              </div>
+              <div class="field-group">
+                <label>YouTube / Vimeo 網址（貼上即自動嵌入播放器）</label>
+                <input data-path="videos.${i}.url" value="${escapeAttr(v.url || "")}" placeholder="https://www.youtube.com/watch?v=..." />
+              </div>
+              <div class="field-group full">
+                <label>影片簡介</label>
+                <textarea rows="2" data-path="videos.${i}.description">${escapeAttr(v.description || "")}</textarea>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0 0 4px;">影音拍攝與剪輯作品（共 ${videos.length} 支）</h2>
+            <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">支援 YouTube（含 Shorts）與 Vimeo 連結自動嵌入；留空網址則顯示精選預告卡片。</p>
+          </div>
+          <button type="button" id="add-video-btn" class="btn btn-primary btn-sm">＋ 新增影音作品</button>
+        </div>
+        <div class="repeater-list">${videosHtml}</div>
+      `;
+    }
+
+    if (activeTab === "trust") {
+      const sp = state.socialProof || { partners: [], testimonials: [] };
+      const coop = state.cooperation || { steps: [], faqs: [] };
+
+      const testimonialsHtml = (sp.testimonials || [])
+        .map(
+          (t, i) => `
+          <div class="repeater-item">
+            <div class="repeater-head">
+              <strong>夥伴見證 #${i + 1}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-testimonial="${i}">刪除</button>
+            </div>
+            <div class="field-grid">
+              <div class="field-group">
+                <label>推薦人 / 稱謂</label>
+                <input data-path="socialProof.testimonials.${i}.author" value="${escapeAttr(t.author)}" />
+              </div>
+              <div class="field-group">
+                <label>合作情境 / 單位</label>
+                <input data-path="socialProof.testimonials.${i}.context" value="${escapeAttr(t.context)}" />
+              </div>
+              <div class="field-group full">
+                <label>回饋內容</label>
+                <textarea rows="2" data-path="socialProof.testimonials.${i}.quote">${escapeAttr(t.quote)}</textarea>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      const stepsHtml = (coop.steps || [])
+        .map(
+          (s, i) => `
+          <div class="repeater-item">
+            <div class="repeater-head">
+              <strong>合作步驟 #${i + 1}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-step="${i}">刪除</button>
+            </div>
+            <div class="field-grid">
+              <div class="field-group">
+                <label>步驟代碼</label>
+                <input data-path="cooperation.steps.${i}.step" value="${escapeAttr(s.step)}" placeholder="01" />
+              </div>
+              <div class="field-group">
+                <label>步驟標題</label>
+                <input data-path="cooperation.steps.${i}.title" value="${escapeAttr(s.title)}" />
+              </div>
+              <div class="field-group full">
+                <label>步驟說明</label>
+                <textarea rows="2" data-path="cooperation.steps.${i}.description">${escapeAttr(s.description)}</textarea>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      const faqsHtml = (coop.faqs || [])
+        .map(
+          (f, i) => `
+          <div class="repeater-item">
+            <div class="repeater-head">
+              <strong>常見問題 #${i + 1}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-faq="${i}">刪除</button>
+            </div>
+            <div class="field-grid">
+              <div class="field-group full">
+                <label>問題（Q）</label>
+                <input data-path="cooperation.faqs.${i}.q" value="${escapeAttr(f.q)}" />
+              </div>
+              <div class="field-group full">
+                <label>回答（A）</label>
+                <textarea rows="2" data-path="cooperation.faqs.${i}.a">${escapeAttr(f.a)}</textarea>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <h2>合作足跡、見證與流程管理</h2>
+        <div class="field-group">
+          <label>合作與服務單位標籤（以全形或半形逗號分隔）</label>
+          <input id="partners-csv-input" value="${escapeAttr((sp.partners || []).join("、"))}" placeholder="臺中教育大學、發一崇德台中道場、安心裝修 Anxin Reno" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
+          <strong>合作夥伴回饋（${(sp.testimonials || []).length} 則）</strong>
+          <button type="button" id="add-testimonial-btn" class="btn btn-secondary btn-sm">＋ 新增見證</button>
+        </div>
+        <div class="repeater-list" style="margin-bottom:24px;">${testimonialsHtml}</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
+          <strong>合作流程步驟（${(coop.steps || []).length} 步）</strong>
+          <button type="button" id="add-step-btn" class="btn btn-secondary btn-sm">＋ 新增步驟</button>
+        </div>
+        <div class="repeater-list" style="margin-bottom:24px;">${stepsHtml}</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
+          <strong>常見問題 FAQ（${(coop.faqs || []).length} 題）</strong>
+          <button type="button" id="add-faq-btn" class="btn btn-secondary btn-sm">＋ 新增問題</button>
+        </div>
+        <div class="repeater-list">${faqsHtml}</div>
       `;
     }
 
@@ -785,12 +957,121 @@ export function mountAdminEditor(container, initialData, options) {
           host: "example.web.app",
           url: "https://",
           linkText: "造訪網站 ↗",
+          impact: "",
+          archFlow: "",
           description: "請輸入作品簡介..."
         });
         markDirty();
         render();
       });
     }
+
+    const addVideoBtn = container.querySelector("#add-video-btn");
+    if (addVideoBtn) {
+      addVideoBtn.addEventListener("click", () => {
+        state.videos = state.videos || [];
+        state.videos.unshift({
+          id: "video-" + Date.now(),
+          title: "新影音剪輯作品",
+          category: "Premiere 剪輯精選",
+          duration: "01:00",
+          url: "",
+          description: "請輸入影片內容簡介..."
+        });
+        markDirty();
+        render();
+      });
+    }
+
+    container.querySelectorAll("[data-delete-video]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.videos.splice(Number(btn.getAttribute("data-delete-video")), 1);
+        markDirty();
+        render();
+      });
+    });
+
+    const partnersCsvInput = container.querySelector("#partners-csv-input");
+    if (partnersCsvInput) {
+      partnersCsvInput.addEventListener("input", () => {
+        state.socialProof = state.socialProof || { partners: [], testimonials: [] };
+        state.socialProof.partners = partnersCsvInput.value
+          .split(/[、,，]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        markDirty();
+        renderPreview();
+      });
+    }
+
+    const addTestimonialBtn = container.querySelector("#add-testimonial-btn");
+    if (addTestimonialBtn) {
+      addTestimonialBtn.addEventListener("click", () => {
+        state.socialProof = state.socialProof || { partners: [], testimonials: [] };
+        state.socialProof.testimonials = state.socialProof.testimonials || [];
+        state.socialProof.testimonials.push({
+          quote: "請輸入合作夥伴回饋...",
+          author: "合作單位 / 職稱",
+          context: "專案或課程名稱"
+        });
+        markDirty();
+        render();
+      });
+    }
+
+    container.querySelectorAll("[data-delete-testimonial]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.socialProof.testimonials.splice(Number(btn.getAttribute("data-delete-testimonial")), 1);
+        markDirty();
+        render();
+      });
+    });
+
+    const addStepBtn = container.querySelector("#add-step-btn");
+    if (addStepBtn) {
+      addStepBtn.addEventListener("click", () => {
+        state.cooperation = state.cooperation || { steps: [], faqs: [] };
+        state.cooperation.steps = state.cooperation.steps || [];
+        const nextNum = String(state.cooperation.steps.length + 1).padStart(2, "0");
+        state.cooperation.steps.push({
+          step: nextNum,
+          title: "新合作步驟",
+          description: "請輸入步驟說明..."
+        });
+        markDirty();
+        render();
+      });
+    }
+
+    container.querySelectorAll("[data-delete-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cooperation.steps.splice(Number(btn.getAttribute("data-delete-step")), 1);
+        markDirty();
+        render();
+      });
+    });
+
+    const addFaqBtn = container.querySelector("#add-faq-btn");
+    if (addFaqBtn) {
+      addFaqBtn.addEventListener("click", () => {
+        state.cooperation = state.cooperation || { steps: [], faqs: [] };
+        state.cooperation.faqs = state.cooperation.faqs || [];
+        state.cooperation.faqs.push({
+          q: "新常見問題？",
+          a: "請輸入回覆內容..."
+        });
+        markDirty();
+        render();
+      });
+    }
+
+    container.querySelectorAll("[data-delete-faq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cooperation.faqs.splice(Number(btn.getAttribute("data-delete-faq")), 1);
+        markDirty();
+        render();
+      });
+    });
 
     container.querySelectorAll("[data-delete-project]").forEach((btn) => {
       btn.addEventListener("click", () => {

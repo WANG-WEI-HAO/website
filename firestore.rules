@@ -20,6 +20,9 @@ service cloud.firestore {
     //   - updatedAt: timestamp (required) - Last publish timestamp (must be close to request.time)
     //   - theme: map (optional, <= 20 keys) - Visual theme & appearance settings
     //   - mediaLibrary: map (optional, <= 10 keys) - Media library assets & configuration
+    //   - videos: list (optional, <= 20 items) - Featured video entries
+    //   - socialProof: map (optional, <= 10 keys) - Social proof metrics & testimonials
+    //   - cooperation: map (optional, <= 10 keys) - Cooperation & partnership details
     //
     // ===============================================================
 
@@ -115,7 +118,10 @@ service cloud.firestore {
         'contact',
         'updatedAt',
         'theme',
-        'mediaLibrary'
+        'mediaLibrary',
+        'videos',
+        'socialProof',
+        'cooperation'
       ];
       return docId == 'main' &&
              data is map &&
@@ -130,6 +136,9 @@ service cloud.firestore {
              isValidSectionMap(data.contact, 20) &&
              (!('theme' in data) || (data.theme is map && data.theme.size() <= 20)) &&
              (!('mediaLibrary' in data) || (data.mediaLibrary is map && data.mediaLibrary.size() <= 10)) &&
+             (!('videos' in data) || (data.videos is list && data.videos.size() <= 20)) &&
+             (!('socialProof' in data) || (data.socialProof is map && data.socialProof.size() <= 10)) &&
+             (!('cooperation' in data) || (data.cooperation is map && data.cooperation.size() <= 10)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

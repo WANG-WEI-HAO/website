@@ -58,7 +58,19 @@ function mergeWithDefaults(saved = {}) {
     mediaLibrary:
       saved.mediaLibrary && Array.isArray(saved.mediaLibrary.items) && saved.mediaLibrary.items.length > 0
         ? saved.mediaLibrary
-        : structuredClone(DEFAULT_SITE_CONTENT.mediaLibrary)
+        : structuredClone(DEFAULT_SITE_CONTENT.mediaLibrary),
+    videos:
+      Array.isArray(saved.videos) && saved.videos.length > 0
+        ? saved.videos
+        : structuredClone(DEFAULT_SITE_CONTENT.videos),
+    socialProof:
+      saved.socialProof && typeof saved.socialProof === "object"
+        ? { ...structuredClone(DEFAULT_SITE_CONTENT.socialProof), ...saved.socialProof }
+        : structuredClone(DEFAULT_SITE_CONTENT.socialProof),
+    cooperation:
+      saved.cooperation && typeof saved.cooperation === "object"
+        ? { ...structuredClone(DEFAULT_SITE_CONTENT.cooperation), ...saved.cooperation }
+        : structuredClone(DEFAULT_SITE_CONTENT.cooperation)
   };
 }
 

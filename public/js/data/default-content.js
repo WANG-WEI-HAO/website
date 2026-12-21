@@ -130,26 +130,17 @@ export const DEFAULT_SITE_CONTENT = {
   },
   projects: [
     {
-      id: "hao-it-edu",
-      title: "《王老師資訊科技園區》3D 互動教學遊戲",
-      category: "edu",
-      tag: "教學與學習",
-      host: "hao-it-edu.web.app",
-      url: "https://hao-it-edu.web.app",
+      id: "jigong-news",
+      title: "濟公報每日推播網站與多通路自動發文系統",
+      category: "community automation",
+      tag: "社群 × 自動化",
+      host: "jigong-news-live.web.app",
+      url: "https://jigong-news-live.web.app",
       linkText: "造訪網站 ↗",
+      impact: "已上線維運｜每日自動跨 3 大社群發佈、支援 7 種語言",
+      archFlow: "後台編輯 → Firebase 排程 → LINE / FB / Threads 自動同步",
       description:
-        "結合 108 課綱與生活化資訊任務打造的線上 3D 學習園區，包含探索關卡、16 項成就激勵與即時互動體驗，讓學生在玩樂中養成邏輯思考與解決問題的能力。"
-    },
-    {
-      id: "focustube-live",
-      title: "FocusTube 專注學習影音平台",
-      category: "edu",
-      tag: "教學與學習",
-      host: "focustube-live.web.app",
-      url: "https://focustube-live.web.app",
-      linkText: "造訪網站 ↗",
-      description:
-        "為學生與自學者設計的專注影音學習環境，減少演算法推薦與社群干擾，讓線上課程與教學影片觀看更有效率。"
+        "建置支援 7 種語言的每日推播網站與後台管理工具，將原本每天需人工複製貼上的排版與轉發作業自動化，大幅提升資訊觸及效率。"
     },
     {
       id: "fycd-tc",
@@ -159,41 +150,23 @@ export const DEFAULT_SITE_CONTENT = {
       host: "fycd-tc.web.app",
       url: "https://fycd-tc.web.app",
       linkText: "造訪網站 ↗",
+      impact: "已上線維運｜搭配自建視覺化 CMS 與 PWA 快速開啟",
+      archFlow: "視覺化 CMS（fycd-tc-cms）→ Firestore 同步 → 前台即時渲染",
       description:
-        "整合台中道場最新訊息、活動資訊與自建 CMS 後台（fycd-tc-cms）的資訊入口網站，支援 PWA 快速開啟與行動裝置友善瀏覽體驗。"
+        "整合台中道場最新訊息、活動資訊與自建視覺化 CMS 後台，讓非技術人員也能輕鬆更新公告與頁面，並支援手機主畫面安裝。"
     },
     {
-      id: "jigong-news",
-      title: "濟公報每日推播網站與多通路自動發文系統",
-      category: "community automation",
-      tag: "社群 × 自動化",
-      host: "jigong-news-live.web.app",
-      url: "https://jigong-news-live.web.app",
+      id: "hao-it-edu",
+      title: "《王老師資訊科技園區》3D 互動教學遊戲",
+      category: "edu",
+      tag: "教學與學習",
+      host: "hao-it-edu.web.app",
+      url: "https://hao-it-edu.web.app",
       linkText: "造訪網站 ↗",
+      impact: "已上線維運｜內建 16 項學習成就與即時線上互動",
+      archFlow: "WebGL 3D 場景 → 任務成就系統 → 即時互動課堂體驗",
       description:
-        "建置支援 7 種語言的每日推播網站與後台管理工具，整合 LINE、Facebook 與 Threads 自動發文排程，大幅提升資訊傳遞效率。"
-    },
-    {
-      id: "fycd-tc-shop-ic",
-      title: "FYCD TC Shop IC 服務平台",
-      category: "community automation",
-      tag: "社群 × 系統",
-      host: "fycd-tc-shop-ic.web.app",
-      url: "https://fycd-tc-shop-ic.web.app",
-      linkText: "造訪網站 ↗",
-      description:
-        "為團體與活動打造的線上服務與資訊整合平台，結合雲端表單與後台流程，讓日常登記與查詢更清晰省力。"
-    },
-    {
-      id: "anxin-reno",
-      title: "統包安心裝",
-      category: "community",
-      tag: "服務網站",
-      host: "anxin-reno.web.app",
-      url: "https://anxin-reno.web.app",
-      linkText: "造訪網站 ↗",
-      description:
-        "協助統包工程實務需求打造的服務與資訊整合網站，呈現清晰工程項目與便利的聯繫動線。"
+        "將生活化資訊任務融入瀏覽器端 3D 學習園區，透過探索關卡與即時互動機制，讓學生在實作與挑戰中養成邏輯思考能力。"
     },
     {
       id: "gas-automation",
@@ -203,10 +176,99 @@ export const DEFAULT_SITE_CONTENT = {
       host: "Google Apps Script",
       url: "https://github.com/WANG-WEI-HAO",
       linkText: "查看 GitHub ↗",
+      impact: "實務導入｜將繁瑣人工核對與寄信流程自動化",
+      archFlow: "線上報名表單 → GAS 智慧配位引擎 → 自動寄發通知信",
       description:
-        "運用雲端自動化工具串接線上報名表單、座位自動安排與通知信件寄送，大幅減輕活動籌辦的人力負擔。"
+        "運用雲端自動化工具串接線上報名表單、座位自動安排與通知信件寄送，解決活動籌辦重複核對與漏寄通知的痛點。"
+    },
+    {
+      id: "focustube-live",
+      title: "FocusTube 專注學習影音平台",
+      category: "edu",
+      tag: "教學與學習",
+      host: "focustube-live.web.app",
+      url: "https://focustube-live.web.app",
+      linkText: "造訪網站 ↗",
+      impact: "已上線維運｜排除演算法干擾的純淨學習播放器",
+      archFlow: "",
+      description:
+        "為學生與自學者設計的專注影音學習環境，減少演算法推薦與社群干擾，讓線上課程與教學影片觀看更有效率。"
+    },
+    {
+      id: "anxin-reno",
+      title: "統包安心裝",
+      category: "community",
+      tag: "服務網站",
+      host: "anxin-reno.web.app",
+      url: "https://anxin-reno.web.app",
+      linkText: "造訪網站 ↗",
+      impact: "已上線維運｜統包工程服務介紹與線上諮詢入口",
+      archFlow: "",
+      description:
+        "協助統包工程實務需求打造的服務與資訊整合網站，呈現清晰工程項目與便利的聯繫動線。"
+    },
+    {
+      id: "fycd-tc-shop-ic",
+      title: "FYCD TC Shop IC 服務平台",
+      category: "community automation",
+      tag: "社群 × 系統",
+      host: "fycd-tc-shop-ic.web.app",
+      url: "https://fycd-tc-shop-ic.web.app",
+      linkText: "造訪網站 ↗",
+      impact: "階段性成果｜整合雲端登記與日常查詢流程",
+      archFlow: "",
+      description:
+        "為團體與活動打造的線上服務與資訊整合平台，結合雲端表單與後台流程，讓日常登記與查詢更清晰省力。"
     }
   ],
+  videos: [
+    {
+      id: "showreel-1",
+      title: "影像拍攝與 Adobe Premiere 剪輯作品精選",
+      category: "活動紀錄／形象剪輯",
+      duration: "請於 CMS 貼上 YouTube 或雲端影片連結",
+      url: "",
+      description: "從企劃分鏡、現場拍攝到 Premiere 節奏剪輯與調色字幕，將真實活動與故事化為有溫度的影像作品。"
+    },
+    {
+      id: "showreel-2",
+      title: "教學示範與數位專題短片",
+      category: "教學影片／數位教材",
+      duration: "請於 CMS 貼上 YouTube 或雲端影片連結",
+      url: "",
+      description: "結合螢幕操作錄製、重點圖卡與節奏剪輯，把複雜的程式與 AI 操作步驟濃縮成學生一看就懂的精華短片。"
+    }
+  ],
+  socialProof: {
+    label: "Trust & Collaborations",
+    title: "合作足跡與夥伴回饋",
+    subtitle: "橫跨校園社團、偏鄉營隊、非營利組織與網頁系統開發的合作實踐。",
+    partners: [
+      "新竹縣松林國小",
+      "發一崇德台中道場",
+      "山崎國小品格營",
+      "南投縣仁愛國小",
+      "大樹學養班",
+      "統包安心裝"
+    ],
+    testimonials: [
+      {
+        quote: "將原本需要人工重複整理的每日推播與活動報名流程全面自動化後，團隊每天省下大量行政時間，訊息發佈也更準時一致。",
+        author: "非營利組織資訊窗口",
+        context: "自動化系統與多通路推播建置"
+      },
+      {
+        quote: "煒豪老師擅長用魔術互動與生活化的情境帶動孩子，備課細心又有耐心，讓學生從好奇一步步建立動手嘗試的自信。",
+        author: "合作學校社團指導窗口",
+        context: "國小社團與跨齡營隊教學"
+      },
+      {
+        quote: "網站版面乾淨好懂，後台 CMS 也能讓我們自己隨時更新公告與圖片，不用每次小修改都重新找工程師。",
+        author: "服務網站委託業主",
+        context: "形象網站與自建 CMS 交付"
+      }
+    ]
+  },
   credentials: {
     experiences: [
       {
@@ -250,10 +312,55 @@ export const DEFAULT_SITE_CONTENT = {
     ]
   },
   philosophy: {
-    title: "教學理念",
+    title: "教學與實作理念",
     body: "我相信「喜歡」是最好的老師。從魔術社走進國小教室、從自學剪輯走到實際接案，再到投入 AI 與自動化開發，我期許自己成為學生的引路人——尊重每一份好奇心，陪孩子把喜歡的事一步步做成帶得走的專業能力與自信。",
     ctaText: "預約課程或合作諮詢",
     imageUrl: "assets/philosophy.jpg"
+  },
+  cooperation: {
+    label: "Process & FAQ",
+    title: "合作流程與常見問題",
+    subtitle: "清楚透明的合作節奏，讓網站開發、自動化建置、影像剪輯與講座邀約都能快速對齊。",
+    steps: [
+      {
+        step: "01",
+        title: "需求訪談",
+        description: "釐清使用情境、目標對象、預算範圍與期望上線時間。"
+      },
+      {
+        step: "02",
+        title: "架構提案與報價",
+        description: "提供頁面規劃／自動化流程圖與明確時程報價，雙方確認後啟動。"
+      },
+      {
+        step: "03",
+        title: "開發剪輯與測試",
+        description: "分階段提供線上預覽網址或初剪版本，即時微調細節與手機版體驗。"
+      },
+      {
+        step: "04",
+        title: "交付上線與教學",
+        description: "部署至專屬網址並附上 CMS 操作教學，讓你後續能自行輕鬆維護。"
+      }
+    ],
+    faqs: [
+      {
+        q: "網站開發或自動化系統大概需要多久？",
+        a: "個人名片／形象網站搭配標準 CMS 底座約 1～2 週可完成上線；含多頁面或 Google Apps Script / 跨平台自動化串接約 2～4 週，視需求複雜度而定。"
+      },
+      {
+        q: "交付後我自己不會寫程式，也能更新內容嗎？",
+        a: "可以！網站會附上專屬的視覺化 CMS 後台與 Google Drive 媒體圖庫串接，只要會打字和貼連結就能自行更換照片、文章、作品與配色。"
+      },
+      {
+        q: "影像拍攝與 Adobe Premiere 剪輯怎麼配合？",
+        a: "可提供單純後製剪輯（由你提供素材）或現場拍攝＋後製一條龍，交片前皆包含兩次內節奏與字幕微調。"
+      },
+      {
+        q: "教師研習、工作坊或講座的時數與適合對象？",
+        a: "可依單位需求客製 2 小時精華體驗或 3～6 小時實作工作坊，主題涵蓋 AI 協作開發、行政減量自動化與遊戲化資訊教學。"
+      }
+    ]
   },
   contact: {
     title: "聯絡與合作方式",
