@@ -43,6 +43,14 @@ function mergeWithDefaults(saved = {}) {
   return {
     ...structuredClone(DEFAULT_SITE_CONTENT),
     ...saved,
+    hero: {
+      ...DEFAULT_SITE_CONTENT.hero,
+      ...(saved.hero || {}),
+      socialLinks:
+        saved.hero && Array.isArray(saved.hero.socialLinks)
+          ? saved.hero.socialLinks
+          : structuredClone(DEFAULT_SITE_CONTENT.hero.socialLinks)
+    },
     theme: {
       ...DEFAULT_SITE_CONTENT.theme,
       ...(saved.theme || {})
