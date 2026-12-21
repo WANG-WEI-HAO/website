@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>王煒豪老師｜AI 自動化與資訊科技教師</title>
   <meta name="description" content="王煒豪（Wei-Hao Wang）個人官網：結合 AI 自動化開發、Adobe Premiere 影像剪輯接案與 108 課綱遊戲化資訊教學，把興趣變成專業，用科技點燃學習熱情。" />
+  <meta name="theme-color" content="#1f6b63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
   <!-- Open Graph / LINE 社群分享預覽標籤 -->
   <meta property="og:type" content="website" />
@@ -12,14 +15,28 @@
   <meta property="og:title" content="王煒豪老師｜AI 自動化與資訊科技教師" />
   <meta property="og:description" content="把興趣變成專業，用科技點燃學習熱情。收錄 AI 自動化網站開發、影像剪輯實戰與《王老師資訊科技園區》等線上作品。" />
   <meta property="og:image" content="https://1999-wang.web.app/assets/avatar.jpg" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b63'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='32'%3EW%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/public.css" />
 </head>
 <body>
+  <div id="pwa-banner" class="pwa-banner hidden" role="region" aria-label="安裝應用程式">
+    <div class="container pwa-banner-inner">
+      <span>將「王煒豪老師官網」加入主畫面，隨時快速開啟與離線瀏覽。</span>
+      <div class="pwa-banner-actions">
+        <button id="pwa-install-btn" type="button" class="btn btn-primary btn-sm">安裝到主畫面</button>
+        <button id="pwa-dismiss-btn" type="button" class="btn btn-secondary btn-sm">稍後</button>
+      </div>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand-mark">
@@ -33,376 +50,27 @@
         <a href="#projects">作品網站</a>
         <a href="#credentials">學經歷與認證</a>
         <a href="#contact">聯絡合作</a>
+        <a href="admin.html" class="nav-admin-link">CMS 管理</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="hero-kicker">Wei-Hao Wang · AI &amp; IT Educator</p>
-          <h1 class="hero-title">王煒豪老師｜AI 自動化與資訊科技教師</h1>
-          <p class="hero-lead">把興趣變成專業，用科技點燃學習熱情。</p>
-          <p class="hero-desc">
-            結合資訊工程背景、AI 自動化系統開發、影像拍攝與 Adobe Premiere 剪輯接案經驗，以及教育測驗與學習分析專長，陪伴學生從生活好奇出發，培養解決真實問題的能力。
-          </p>
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">瀏覽線上作品網站</a>
-            <a href="#contact" class="btn btn-secondary">課程合作與諮詢</a>
-          </div>
-        </div>
-        <div class="hero-portrait-wrap">
-          <div class="hero-portrait-card">
-            <img src="assets/avatar.jpg" alt="王煒豪老師形象插畫" />
-            <div class="portrait-caption">
-              <strong>王煒豪 Wei-Hao Wang</strong>
-              <span>資訊科技 × AI 自動化</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About / Interest to Profession -->
-    <section id="about" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">About Me</span>
-          <h2 class="section-title">從「喜歡」出發，一路做到「專業」</h2>
-          <p class="section-subtitle">
-            在教學現場，我始終相信「真正的喜歡」是最持久的學習動力。從大學就讀資訊工程系開始，我習慣把生活中的每一項興趣都磨練到能創造價值、並回饋課堂的專業能力。
-          </p>
-        </div>
-        <div class="story-layout">
-          <div class="story-media">
-            <img src="assets/story-banner.jpg" alt="影像剪輯、魔術互動與 AI 自動化開發的跨域歷程" />
-          </div>
-          <div class="story-list">
-            <div class="story-item">
-              <h3>從影像興趣到拍攝剪輯與實務接案</h3>
-              <p>
-                出於對說故事與畫面表達的熱情，自學並精進影片拍攝構圖、分鏡規劃與 Adobe Premiere 剪輯技巧，進而累積實際接案經驗。這段歷程讓我更懂得運用視覺敘事，把抽象的資訊概念變得具體又好懂。
-              </p>
-            </div>
-            <div class="story-item">
-              <h3>從社團熱愛到課堂引導與陪伴</h3>
-              <p>
-                大學時期於「咖啡魔術社」歷任副社長與社長，並走入新竹縣松林國小擔任魔術社指導老師。在備課與帶領孩子登台發表的過程中，體會到如何透過互動抓住學生注意力，建立有成就感的學習氛圍。
-              </p>
-            </div>
-            <div class="story-item">
-              <h3>從工具探索到 AI × 自動化教學賦能</h3>
-              <p>
-                結合資訊工程底蘊與現代 AI 協作開發流程，把繁瑣的整理與行政作業交給自動化工具處理，協助教學創新與行政減量，把寶貴的時間留給更有溫度的師生互動。
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Expertise -->
-    <section id="expertise" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">Teaching &amp; Expertise</span>
-          <h2 class="section-title">教學專長與實務亮點</h2>
-          <p class="section-subtitle">將工程實作與多媒體敘事帶進 108 課綱資訊科技課堂，讓學生做中學、玩中學。</p>
-        </div>
-        <div class="expertise-grid">
-          <article class="expertise-card">
-            <div class="expertise-num">01 / AI &amp; AUTOMATION</div>
-            <h3>AI 與自動化開發</h3>
-            <p>
-              擅長運用 Python、網頁與雲端自動化工具搭配 AI 協作流程，將繁瑣流程化繁為簡（如多語系自動發文與活動報名自動通知），並將實作思維轉化為學生聽得懂、做得到的專題課程。
-            </p>
-          </article>
-          <article class="expertise-card">
-            <div class="expertise-num">02 / VIDEO &amp; STORYTELLING</div>
-            <h3>影像拍攝與剪輯實戰</h3>
-            <p>
-              擁有從企劃拍攝到 Adobe Premiere 後製剪輯的完整接案經驗，將影音說故事的技巧融入數位教材設計與課程成果呈現，培養學生數位時代的跨媒體表達力。
-            </p>
-          </article>
-          <article class="expertise-card">
-            <div class="expertise-num">03 / GAMIFIED LEARNING</div>
-            <h3>遊戲化資訊教學</h3>
-            <p>
-              結合 108 課綱資訊科技教學與遊戲化任務設計，獨立打造《王老師資訊科技園區》3D 互動學習情境，並運用學習表現觀察學生盲點，引導自主探索與同儕互學。
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Websites & Portfolio -->
-    <section id="projects" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">Websites &amp; Projects</span>
-          <h2 class="section-title">線上作品與網站實績</h2>
-          <p class="section-subtitle">從 3D 互動教學園區、專注學習平台到社群資訊網與自動化系統，皆為實際上線維運的專案。</p>
-        </div>
-
-        <div class="filter-bar" role="group" aria-label="作品分類篩選">
-          <button type="button" class="filter-btn active" data-filter="all">全部作品</button>
-          <button type="button" class="filter-btn" data-filter="edu">教學與學習</button>
-          <button type="button" class="filter-btn" data-filter="community">社群與資訊網</button>
-          <button type="button" class="filter-btn" data-filter="automation">自動化與系統</button>
-        </div>
-
-        <div class="projects-grid">
-          <article class="project-card" data-category="edu">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">教學與學習</span>
-                <span class="project-host">hao-it-edu.web.app</span>
-              </div>
-              <h3>《王老師資訊科技園區》3D 互動教學遊戲</h3>
-              <p>結合 108 課綱與生活化資訊任務打造的線上 3D 學習園區，包含探索關卡、16 項成就激勵與即時互動體驗，讓學生在玩樂中養成邏輯思考與解決問題的能力。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://hao-it-edu.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="edu">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">教學與學習</span>
-                <span class="project-host">focustube-live.web.app</span>
-              </div>
-              <h3>FocusTube 專注學習影音平台</h3>
-              <p>為學生與自學者設計的專注影音學習環境，減少演算法推薦與社群干擾，讓線上課程與教學影片觀看更有效率。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://focustube-live.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="community">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">社群與資訊網</span>
-                <span class="project-host">wang-wei-hao.github.io/fycd-tc</span>
-              </div>
-              <h3>發一崇德台中道場資訊網</h3>
-              <p>整合台中道場最新訊息與常用連結的資訊入口網站，支援漸進式網頁應用（PWA）快速開啟與行動裝置友善瀏覽體驗。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://wang-wei-hao.github.io/fycd-tc/" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="community automation">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">社群 × 自動化</span>
-                <span class="project-host">jigong-news-live.web.app</span>
-              </div>
-              <h3>濟公報每日推播網站與多通路自動發文系統</h3>
-              <p>建置支援 7 種語言的每日推播網站與後台管理工具，整合 LINE、Facebook 與 Threads 自動發文排程，大幅提升資訊傳遞效率。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://jigong-news-live.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="community automation">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">社群 × 系統</span>
-                <span class="project-host">fycd-tc-shop-ic.web.app</span>
-              </div>
-              <h3>FYCD TC Shop IC 服務平台</h3>
-              <p>為團體與活動打造的線上服務與資訊整合平台，結合雲端表單與後台流程，讓日常登記與查詢更清晰省力。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://fycd-tc-shop-ic.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="automation">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">網頁應用</span>
-                <span class="project-host">hajimeru.web.app</span>
-              </div>
-              <h3>Hajimeru 互動網頁專案</h3>
-              <p>以簡潔介面與流暢互動體驗為核心開發的雲端網頁應用，持續探索 AI 協作與前端體驗的結合。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://hajimeru.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="community">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">服務網站</span>
-                <span class="project-host">anxin-reno.web.app</span>
-              </div>
-              <h3>安心裝修（Anxin Reno）</h3>
-              <p>協助實務需求打造的工程與裝修資訊整合網站，呈現清晰服務項目與便利的聯繫動線。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://anxin-reno.web.app" target="_blank" rel="noopener noreferrer">造訪網站 ↗</a>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="automation">
-            <div>
-              <div class="project-meta">
-                <span class="project-tag">行政減量</span>
-                <span class="project-host">Google Apps Script</span>
-              </div>
-              <h3>非營利活動報名與行政自動化流程</h3>
-              <p>運用雲端自動化工具串接線上報名表單、座位自動安排與通知信件寄送，大幅減輕活動籌辦的人力負擔。</p>
-            </div>
-            <div class="project-footer">
-              <a class="project-link" href="https://github.com/WANG-WEI-HAO" target="_blank" rel="noopener noreferrer">查看 GitHub ↗</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Credentials & Experience -->
-    <section id="credentials" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">Background &amp; Certifications</span>
-          <h2 class="section-title">學經歷與專業認證</h2>
-          <p class="section-subtitle">結合資訊工程底蘊、師資培育訓練與跨齡教學服務經驗。</p>
-        </div>
-        <div class="cred-grid">
-          <div class="panel">
-            <h3>學經歷與教學足跡</h3>
-            <ul class="timeline-list">
-              <li>
-                <span class="timeline-title">國立臺中教育大學｜教育資訊與測驗統計研究所</span>
-                <span class="timeline-sub">碩士班（主修教育資訊與學習分析）</span>
-              </li>
-              <li>
-                <span class="timeline-title">國立臺中教育大學｜中等學校教育學程</span>
-                <span class="timeline-sub">資訊科技專長師資培育</span>
-              </li>
-              <li>
-                <span class="timeline-title">國立勤益科技大學｜資訊工程系 學士</span>
-                <span class="timeline-sub">曾任研究室義工、「機器人控制與感測」課程小老師、電腦檢修社成員與圖書館資訊系統組工讀</span>
-              </li>
-              <li>
-                <span class="timeline-title">跨齡教學與偏鄉教育服務</span>
-                <span class="timeline-sub">曾任新竹縣松林國小魔術社指導老師、Minecraft 資訊培育班助教，並多次投入偏鄉品格教育營隊（山崎國小、南投縣仁愛國小）與大樹學養班教學</span>
-              </li>
-            </ul>
-          </div>
-
-          <div class="panel">
-            <h3>專業認證</h3>
-            <ul class="cert-list">
-              <li>
-                <span class="cert-dot" aria-hidden="true"></span>
-                <span><strong>Google Gemini Certified Faculty</strong>（Google AI 教育認證教師）</span>
-              </li>
-              <li>
-                <span class="cert-dot" aria-hidden="true"></span>
-                <span><strong>NVIDIA 深度學習基礎理論與實踐能力認證</strong>（2025）</span>
-              </li>
-              <li>
-                <span class="cert-dot" aria-hidden="true"></span>
-                <span><strong>Python Language Today</strong> 程式設計認證</span>
-              </li>
-              <li>
-                <span class="cert-dot" aria-hidden="true"></span>
-                <span><strong>中華民國技術士證</strong>｜網頁設計丙級、電腦硬體裝修丙級</span>
-              </li>
-              <li>
-                <span class="cert-dot" aria-hidden="true"></span>
-                <span><strong>IC3 國際資訊素養認證</strong>（Living Online）</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Philosophy -->
-    <section class="section section-alt">
-      <div class="container">
-        <div class="philosophy-box">
-          <h2>教學理念</h2>
-          <p>
-            我相信「喜歡」是最好的老師。從魔術社走進國小教室、從自學剪輯走到實際接案，再到投入 AI 與自動化開發，我期許自己成為學生的引路人——尊重每一份好奇心，陪孩子把喜歡的事一步步做成帶得走的專業能力與自信。
-          </p>
-          <a href="#contact" class="btn btn-primary">預約課程或合作諮詢</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">Contact</span>
-          <h2 class="section-title">聯絡與合作方式</h2>
-          <p class="section-subtitle">歡迎學校課程合作、教師研習工作坊邀約、數位教材製作或自動化系統開發交流。</p>
-        </div>
-
-        <div class="contact-grid">
-          <div class="contact-info-card">
-            <h3 style="margin-top: 0;">合作項目</h3>
-            <ul class="contact-topics">
-              <li>108 課綱資訊科技與 AI 素養課程設計</li>
-              <li>教師研習與行政自動化工作坊講授</li>
-              <li>互動式教學網頁開發與數位影音製作</li>
-            </ul>
-
-            <div class="email-box">
-              <span class="email-text">1999wangweihao@gmail.com</span>
-              <button type="button" id="copy-email-btn" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.85rem;">一鍵複製信箱</button>
-            </div>
-            <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
-
-            <a href="https://github.com/WANG-WEI-HAO" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;">
-              瀏覽 GitHub（WANG-WEI-HAO） ↗
-            </a>
-          </div>
-
-          <form id="contact-form" class="contact-form">
-            <div class="form-row">
-              <label for="sender-name">您的稱呼／學校或單位</label>
-              <input id="sender-name" type="text" placeholder="例如：林老師 / 〇〇國中" required />
-            </div>
-            <div class="form-row">
-              <label for="inquiry-topic">合作或諮詢類型</label>
-              <select id="inquiry-topic">
-                <option value="資訊科技／AI 課程合作">資訊科技／AI 課程合作</option>
-                <option value="教師研習／自動化工作坊">教師研習／自動化工作坊</option>
-                <option value="網站開發／系統建置">網站開發／系統建置</option>
-                <option value="影像拍攝與剪輯合作">影像拍攝與剪輯合作</option>
-                <option value="其他交流">其他交流</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="inquiry-message">想交流的內容</label>
-              <textarea id="inquiry-message" rows="4" placeholder="簡單說明您的需求、預計時間或想法..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">產生寄信草稿並開啟郵件程式</button>
-          </form>
-        </div>
-      </div>
-    </section>
+    <section id="hero-section" class="hero"></section>
+    <section id="about" class="section section-alt"></section>
+    <section id="expertise" class="section"></section>
+    <section id="projects" class="section section-alt"></section>
+    <section id="credentials" class="section"></section>
+    <section id="philosophy-section" class="section section-alt"></section>
+    <section id="contact" class="section"></section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>© 2026 王煒豪 Wei-Hao Wang · Built with care for education &amp; automation.</p>
+      <p>© 2026 王煒豪 Wei-Hao Wang · Built with modular CMS &amp; PWA architecture.</p>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

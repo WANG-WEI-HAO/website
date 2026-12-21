@@ -1,0 +1,24 @@
+{
+  "name": "王煒豪老師｜AI 自動化與資訊科技教師",
+  "short_name": "王煒豪老師",
+  "description": "把興趣變成專業，用科技點燃學習熱情。收錄 AI 自動化網站開發、影像剪輯實戰與《王老師資訊科技園區》等線上作品。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f4",
+  "theme_color": "#1f6b63",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

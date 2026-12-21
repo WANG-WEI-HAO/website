@@ -16,7 +16,18 @@
   - NTCU × NVIDIA 教育 AI 產學研究 / NeMo Automodel 相關內容
   - 《Python 電子帳本》、《校園駭客攻防戰：零信任特務行動》、《電商平台的幽靈刷單集團》等特定教案名稱
 
-## 網站結構與實作規範
-- 靜態網站位於 `public/`（`index.html`、`styles.css`、`script.js`、`assets/`）。
-- 個人形象照位於 `public/assets/avatar.jpg`（可直接替換為真人形象照）。
+## 網站模組化 CMS 與 PWA 架構
+- **前台與後台入口**：
+  - `public/index.html`：對外公開網站（由 `public/js/app.js` 依模組渲染各區塊）
+  - `public/admin.html`：CMS 內容管理後台（由 `public/js/admin.js` 與 `public/js/modules/admin-editor.js` 驅動）
+- **PWA 支援**：
+  - `public/manifest.json`、`public/sw.js`、`public/js/services/pwa-service.js` 與 `public/assets/icon-192.png` / `icon-512.png`
+- **資料與雲端同步**：
+  - `public/js/config/firebase-config.js`：Firebase Web App 設定與管理員信箱白名單（未填入前自動使用本機草稿與 `default-content.js` 降級運作）
+  - `public/js/data/default-content.js`：預設內容與初始種子資料
+  - `public/js/services/firebase-service.js`：封裝 Firebase Auth（Google 登入）與 Firestore（`siteContent/main`）讀寫
+  - `firestore.rules`：公開讀取、僅管理員白名單可寫入之安全規則
+- **版面模組**：`public/js/modules/` 下的 `render-hero.js`、`render-about.js`、`render-expertise.js`、`render-projects.js`、`render-credentials.js`、`render-contact.js`
+- **樣式模組**：`public/css/base.css`、`public/css/public.css`、`public/css/admin.css`
+- **靜態資源**：`public/assets/avatar.jpg`、`public/assets/story-banner.jpg`、`public/assets/icon-192.png`、`public/assets/icon-512.png`
 - 需維持完整 Open Graph（OG Meta）預覽標籤，確保於 LINE 與社群分享時正確顯示 `https://1999-wang.web.app` 預覽卡片。

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS 內容管理後台｜王煒豪老師官網</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b63'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='32'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <div class="admin-title-group">
+        <a href="index.html" class="brand-mark" style="font-weight:700;">王煒豪官網</a>
+        <span class="admin-badge">CMS 內容管理後台</span>
+      </div>
+      <div class="admin-toolbar">
+        <a href="index.html" class="btn btn-secondary btn-sm">返回前台預覽</a>
+        <button id="export-json-btn" type="button" class="btn btn-secondary btn-sm">匯出 JSON</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          匯入 JSON
+          <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="signout-btn" type="button" class="btn btn-danger btn-sm hidden">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div id="admin-status-banner" class="status-banner hidden"></div>
+    <div id="admin-auth-gate" class="auth-card hidden"></div>
+    <div id="admin-workspace" class="hidden"></div>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+import {
+  FIREBASE_CONFIG,
+  ADMIN_EMAILS,
+  FIRESTORE_COLLECTION,
+  FIRESTORE_DOC_ID,
+  isFirebaseConfigured
+} from "../config/firebase-config.js";
+import { DEFAULT_SITE_CONTENT } from "../data/default-content.js";
+
+const LOCAL_STORAGE_KEY = "wang_cms_local_draft";
+
+let firebaseContext = null;
+
+async function getFirebaseContext() {
+  if (!isFirebaseConfigured()) return null;
+  if (firebaseContext) return firebaseContext;
+
+  const [{ initializeApp }, authMod, firestoreMod] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = authMod.getAuth(app);
+  const db = firestoreMod.getFirestore(app);
+
+  firebaseContext = { app, auth, db, authMod, firestoreMod };
+  return firebaseContext;
+}
+
+export function isAdminEmail(email) {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
+/**
+ * 讀取網站資料：
+ * 1. 若已設定 Firebase，優先從 Firestore 讀取 siteContent/main
+ * 2. 若無設定 Firebase 或 Firestore 尚未建立資料，則讀取本機草稿或 DEFAULT_SITE_CONTENT
+ */
+export async function loadSiteContent() {
+  const ctx = await getFirebaseContext();
+  if (ctx) {
+    try {
+      const { doc, getDoc } = ctx.firestoreMod;
+      const snap = await getDoc(doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID));
+      if (snap.exists()) {
+        return { source: "firestore", data: snap.data() };
+      }
+    } catch (err) {
+      console.warn("Firestore 讀取失敗，改用預設資料：", err);
+    }
+  }
+
+  try {
+    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (localRaw) {
+      return { source: "local", data: JSON.parse(localRaw) };
+    }
+  } catch {
+    // ignore invalid localStorage
+  }
+
+  return { source: "default", data: structuredClone(DEFAULT_SITE_CONTENT) };
+}
+
+/**
+ * 儲存網站資料：
+ * 若已設定 Firebase 且已登入管理員，寫入 Firestore；否則存於 localStorage 本機預覽。
+ */
+export async function saveSiteContent(content) {
+  const isoNow = new Date().toISOString();
+  const localPayload = {
+    ...content,
+    updatedAt: isoNow
+  };
+
+  const ctx = await getFirebaseContext();
+  if (ctx) {
+    const user = ctx.auth.currentUser;
+    if (!user || !isAdminEmail(user.email)) {
+      throw new Error("請先以管理員 Google 帳號登入後再發布。");
+    }
+    const { doc, setDoc, serverTimestamp } = ctx.firestoreMod;
+    const firestorePayload = {
+      ...content,
+      updatedAt: serverTimestamp()
+    };
+    await setDoc(doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID), firestorePayload);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
+    return { target: "firestore", updatedAt: isoNow };
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
+  return { target: "local", updatedAt: isoNow };
+}
+
+export function clearLocalDraft() {
+  localStorage.removeItem(LOCAL_STORAGE_KEY);
+}
+
+export async function observeAuth(callback) {
+  const ctx = await getFirebaseContext();
+  if (!ctx) {
+    callback({ configured: false, user: null });
+    return () => {};
+  }
+  return ctx.authMod.onAuthStateChanged(ctx.auth, (user) => {
+    callback({ configured: true, user });
+  });
+}
+
+export async function signInWithGoogle() {
+  const ctx = await getFirebaseContext();
+  if (!ctx) throw new Error("尚未設定 Firebase Config。");
+  const provider = new ctx.authMod.GoogleAuthProvider();
+  return ctx.authMod.signInWithPopup(ctx.auth, provider);
+}
+
+export async function signOutAdmin() {
+  const ctx = await getFirebaseContext();
+  if (!ctx) return;
+  await ctx.authMod.signOut(ctx.auth);
+}
