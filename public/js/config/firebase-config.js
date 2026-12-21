@@ -4,12 +4,12 @@
  * 若尚未填入，網站將自動使用 default-content.js 作為靜態預覽資料，不影響瀏覽。
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "",
+  apiKey: "AIzaSyCzvKQGGOk9iBAYjQ-WuF528voJ0yrZQvY",
   authDomain: "hajimeru.firebaseapp.com",
   projectId: "hajimeru",
   storageBucket: "hajimeru.firebasestorage.app",
-  messagingSenderId: "",
-  appId: ""
+  messagingSenderId: "645484752547",
+  appId: "1:645484752547:web:03d47e17e1cff11fa71916"
 };
 
 /**
