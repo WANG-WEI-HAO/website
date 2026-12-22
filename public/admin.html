@@ -26,7 +26,7 @@
     <div class="ed-top-left">
       <img src="assets/icon-192.png" alt="Logo" class="ed-logo-img" width="34" height="34" />
       <input id="ed-site-name" class="ed-site-title-input" type="text" value="王煒豪" aria-label="網站名稱" title="點擊修改網站名稱" />
-      <span class="ed-version-tag" id="admin-version">v1.6.0</span>
+      <span class="ed-version-tag" id="admin-version">v1.6.1</span>
       <span id="ed-save-status" class="ed-save-status">載入中…</span>
     </div>
 
@@ -84,10 +84,24 @@
           </div>
         </div>
 
+        <div class="field-group" style="margin-bottom:12px;">
+          <label for="pub-note">發佈備註（選填，將記錄於發佈歷史）</label>
+          <input id="pub-note" type="text" maxlength="200" placeholder="例：更新首頁簡介與作品集" />
+        </div>
+
         <div class="ed-pub-actions">
           <button type="button" id="btn-cloud-publish" class="btn btn-primary btn-sm">立即發佈到線上</button>
           <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">開啟公開前台 ↗</a>
         </div>
+
+        <details id="history-details" class="ed-pub-details">
+          <summary>📜 發佈歷史與版本還原（雲端快照）</summary>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span style="font-size:0.78rem; color:#5f6368;">每次發佈自動留存快照，可隨時還原到舊版再重新發佈。</span>
+            <button type="button" id="btn-refresh-history" class="btn btn-secondary btn-sm">重新整理</button>
+          </div>
+          <div id="history-list" class="ed-history-list"></div>
+        </details>
 
         <details class="ed-pub-details">
           <summary>進階選項（同步 / 備份還原）</summary>
@@ -107,6 +121,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=1.6.0"></script>
+  <script type="module" src="js/admin.js?v=1.6.1"></script>
 </body>
 </html>

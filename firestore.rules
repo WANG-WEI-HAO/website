@@ -27,6 +27,15 @@ service cloud.firestore {
     //   - hiddenSections: map (optional, <= 20 keys) - Boolean flags for hidden sections (may be empty)
     //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks (text, image+text, CTA, FAQ, divider)
     //
+    // Collection: siteHistory
+    // Document ID: auto-generated / unique historyId
+    // Fields:
+    //   - note: string (required, <= 200 chars) - Optional publish summary note
+    //   - publishedAt: timestamp (required) - Publish timestamp (must be close to request.time)
+    //   - publishedBy: string (required, == request.auth.uid) - UID of the admin who published
+    //   - publishedByEmail: string (required, <= 254 chars) - Email of the admin who published
+    //   - snapshot: map (required, contains hero, about, expertise, projects, credentials, philosophy, contact) - Immutable CMS content snapshot
+    //
     // ===============================================================
 
     // ===============================================================
@@ -151,6 +160,33 @@ service cloud.firestore {
              isRecentTimestamp(data.updatedAt);
     }
 
+    function isValidSiteHistory(data) {
+      let requiredFields = [
+        'note',
+        'publishedAt',
+        'publishedBy',
+        'publishedByEmail',
+        'snapshot'
+      ];
+      let requiredSnapshotKeys = [
+        'hero',
+        'about',
+        'expertise',
+        'projects',
+        'credentials',
+        'philosophy',
+        'contact'
+      ];
+      return data is map &&
+             hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, requiredFields) &&
+             data.note is string && data.note.size() <= 200 &&
+             isRecentTimestamp(data.publishedAt) &&
+             data.publishedBy is string && data.publishedBy == request.auth.uid &&
+             data.publishedByEmail is string && data.publishedByEmail.size() <= 254 &&
+             data.snapshot is map && data.snapshot.keys().hasAll(requiredSnapshotKeys);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -161,6 +197,13 @@ service cloud.firestore {
       allow create: if isAdmin() && isValidSiteContent(docId, request.resource.data);
       allow update: if isAdmin() && isValidSiteContent(docId, request.resource.data);
       allow delete: if false;
+    }
+
+    // Immutable publish history audit trail; readable and creatable only by verified allowlisted admins
+    match /siteHistory/{historyId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidSiteHistory(request.resource.data);
+      allow update, delete: if false;
     }
 
     // Default deny all other paths

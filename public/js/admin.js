@@ -3,6 +3,7 @@ import { initPwa } from "./services/pwa-service.js";
 import {
   clearLocalDraft,
   isAdminEmail,
+  listPublishHistory,
   loadSiteContent,
   observeAuth,
   saveSiteContent,
@@ -24,18 +25,82 @@ const pubOverlay = document.getElementById("pub-overlay");
 const pubCloseBtn = document.getElementById("pub-close");
 const pubAuthInfo = document.getElementById("pub-auth-info");
 const pubStatusMsg = document.getElementById("pub-status-msg");
+const pubNoteInput = document.getElementById("pub-note");
 const btnCloudPublish = document.getElementById("btn-cloud-publish");
 const btnCloudPull = document.getElementById("btn-cloud-pull");
 const btnModalReset = document.getElementById("btn-modal-reset");
+const historyDetails = document.getElementById("history-details");
+const historyListEl = document.getElementById("history-list");
+const btnRefreshHistory = document.getElementById("btn-refresh-history");
 
 let editorInstance = null;
 let hasUnsavedChanges = false;
+let historyItemsCache = [];
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function renderPublishHistory() {
+  if (!historyListEl) return;
+  historyListEl.innerHTML = `<div style="font-size:0.82rem; color:#64748b; padding:6px 0;">正在讀取發佈歷史…</div>`;
+  try {
+    const items = await listPublishHistory(20);
+    historyItemsCache = items;
+    if (items.length === 0) {
+      historyListEl.innerHTML = `<div style="font-size:0.82rem; color:#64748b; padding:6px 0;">目前尚無歷史快照，點擊「立即發佈到線上」後將自動留存。</div>`;
+      return;
+    }
+    historyListEl.innerHTML = items
+      .map((item, idx) => {
+        const dateStr = item.publishedAt
+          ? new Date(item.publishedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })
+          : "時間未知";
+        const noteLabel = item.note ? escapeHtml(item.note) : "（未填寫備註）";
+        const who = item.publishedByEmail ? ` · ${escapeHtml(item.publishedByEmail)}` : "";
+        return `
+          <div class="ed-history-item">
+            <div class="ed-history-meta">
+              <strong>${noteLabel}</strong>
+              <span>${escapeHtml(dateStr)}${who}</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-restore-idx="${idx}">還原此版本</button>
+          </div>
+        `;
+      })
+      .join("");
+    historyListEl.querySelectorAll("[data-restore-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!editorInstance) return;
+        const item = historyItemsCache[Number(btn.getAttribute("data-restore-idx"))];
+        if (!item) return;
+        editorInstance.setData(item.snapshot);
+        hasUnsavedChanges = true;
+        if (saveStatusEl) saveStatusEl.textContent = "已還原舊版草稿（尚未發佈）";
+        if (pubStatusMsg) pubStatusMsg.textContent = "已還原該版本至編輯器，確認無誤後請按「立即發佈到線上」。";
+        setPubModalOpen(false);
+        showBanner("已還原至所選的歷史快照版本（尚未正式發佈），確認後請點擊「發佈 / 同步」。");
+      });
+    });
+  } catch (err) {
+    historyListEl.innerHTML = `<div style="font-size:0.82rem; color:#cf222e; padding:6px 0;">讀取失敗：${escapeHtml(err.message)}</div>`;
+  }
+}
 
 function setPubModalOpen(open) {
   if (!pubOverlay) return;
   pubOverlay.classList.toggle("hidden", !open);
-  if (open && pubStatusMsg) {
-    pubStatusMsg.textContent = hasUnsavedChanges ? "目前有尚未發佈的編輯變更。" : "目前內容已與最新狀態同步。";
+  if (open) {
+    if (pubStatusMsg) {
+      pubStatusMsg.textContent = hasUnsavedChanges ? "目前有尚未發佈的編輯變更。" : "目前內容已與最新狀態同步。";
+    }
+    if (historyDetails?.open) {
+      renderPublishHistory();
+    }
   }
 }
 
@@ -72,13 +137,18 @@ async function initEditor() {
 
   editorInstance = mountAdminEditor(workspace, data, {
     onSave: async (nextData) => {
-      const res = await saveSiteContent(nextData);
+      const note = pubNoteInput ? pubNoteInput.value.trim() : "";
+      const res = await saveSiteContent(nextData, note);
       hasUnsavedChanges = false;
+      if (pubNoteInput) pubNoteInput.value = "";
       if (pubStatusMsg) {
         pubStatusMsg.textContent =
           res.target === "firestore"
-            ? `已發佈至雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
-            : `已儲存本機草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
+            ? `已發佈至雲端並留存快照（${new Date(res.updatedAt).toLocaleTimeString()}）`
+            : `已儲存本機草稿並留存本機快照（${new Date(res.updatedAt).toLocaleTimeString()}）`;
+      }
+      if (historyDetails?.open) {
+        renderPublishHistory();
       }
       return res;
     },
@@ -215,6 +285,18 @@ function bindGlobalToolbar() {
       } finally {
         btnCloudPublish.disabled = false;
       }
+    });
+  }
+
+  if (historyDetails) {
+    historyDetails.addEventListener("toggle", () => {
+      if (historyDetails.open) renderPublishHistory();
+    });
+  }
+
+  if (btnRefreshHistory) {
+    btnRefreshHistory.addEventListener("click", () => {
+      renderPublishHistory();
     });
   }
 

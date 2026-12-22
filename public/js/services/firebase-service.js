@@ -164,10 +164,37 @@ export async function loadSiteContent() {
  * 儲存網站資料：
  * 若已設定 Firebase 且已登入管理員，寫入 Firestore；否則存於 localStorage 本機預覽。
  */
-export async function saveSiteContent(content) {
+const HISTORY_COLLECTION = "siteHistory";
+const LOCAL_HISTORY_KEY = "wang_cms_local_history";
+
+function cleanSnapshot(content) {
+  const { updatedAt, ...rest } = structuredClone(content || {});
+  return rest;
+}
+
+function saveLocalHistory(snapshot, note = "") {
+  try {
+    const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    list.unshift({
+      id: "local-" + Date.now(),
+      note: String(note || "").slice(0, 200),
+      publishedAt: new Date().toISOString(),
+      publishedByEmail: "本機草稿",
+      snapshot
+    });
+    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list.slice(0, 15)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export async function saveSiteContent(content, note = "") {
   const isoNow = new Date().toISOString();
+  const safeNote = String(note || "").trim().slice(0, 200);
+  const snapshot = cleanSnapshot(content);
   const localPayload = {
-    ...content,
+    ...snapshot,
     updatedAt: isoNow
   };
 
@@ -177,18 +204,72 @@ export async function saveSiteContent(content) {
     if (!user || !isAdminEmail(user.email)) {
       throw new Error("請先以管理員 Google 帳號登入後再發布。");
     }
-    const { doc, setDoc, serverTimestamp } = ctx.firestoreMod;
+    const { doc, setDoc, collection, addDoc, serverTimestamp } = ctx.firestoreMod;
     const firestorePayload = {
-      ...content,
+      ...snapshot,
       updatedAt: serverTimestamp()
     };
     await setDoc(doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID), firestorePayload);
+    try {
+      await addDoc(collection(ctx.db, HISTORY_COLLECTION), {
+        note: safeNote,
+        publishedAt: serverTimestamp(),
+        publishedBy: user.uid,
+        publishedByEmail: user.email || "",
+        snapshot
+      });
+    } catch (histErr) {
+      console.warn("發佈歷史快照寫入失敗（正式站已發佈）：", histErr);
+    }
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
     return { target: "firestore", updatedAt: isoNow };
   }
 
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
+  saveLocalHistory(snapshot, safeNote);
   return { target: "local", updatedAt: isoNow };
+}
+
+export async function listPublishHistory(maxCount = 20) {
+  const ctx = await getFirebaseContext();
+  if (ctx) {
+    const user = ctx.auth.currentUser;
+    if (user && isAdminEmail(user.email)) {
+      try {
+        const { collection, query, orderBy, limit, getDocs } = ctx.firestoreMod;
+        const q = query(
+          collection(ctx.db, HISTORY_COLLECTION),
+          orderBy("publishedAt", "desc"),
+          limit(maxCount)
+        );
+        const snap = await getDocs(q);
+        return snap.docs.map((d) => {
+          const data = d.data() || {};
+          const ts = data.publishedAt?.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt || "";
+          return {
+            id: d.id,
+            note: data.note || "",
+            publishedAt: ts,
+            publishedByEmail: data.publishedByEmail || "",
+            snapshot: mergeWithDefaults(data.snapshot || {})
+          };
+        });
+      } catch (err) {
+        console.warn("讀取雲端發佈歷史失敗：", err);
+        throw err;
+      }
+    }
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return list.slice(0, maxCount).map((item) => ({
+      ...item,
+      snapshot: mergeWithDefaults(item.snapshot || {})
+    }));
+  } catch {
+    return [];
+  }
 }
 
 export function clearLocalDraft() {

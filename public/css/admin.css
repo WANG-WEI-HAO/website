@@ -1010,5 +1010,46 @@
   min-height: 1.2em;
 }
 
+.ed-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.ed-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ed-history-meta {
+  min-width: 0;
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.ed-history-meta strong {
+  display: block;
+  color: #1e293b;
+  font-size: 0.84rem;
+}
+
+/* Preview mode keeps only viewport switcher + back button */
+.ed-preview-mode #btn-undo,
+.ed-preview-mode #btn-redo,
+.ed-preview-mode .ed-top-divider,
+.ed-preview-mode #btn-publish,
+.ed-preview-mode #ed-save-status {
+  display: none;
+}
+
 
 
