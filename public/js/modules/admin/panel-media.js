@@ -56,4 +56,3 @@ export function renderMediaPanel(state) {
     <div class="media-grid">${itemsHtml}</div>
   `;
 }
-}

@@ -67,4 +67,3 @@ export function renderThemePanel(state) {
     </div>
   `;
 }
-}
