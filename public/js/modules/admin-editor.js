@@ -1167,6 +1167,7 @@ export function mountAdminEditor(container, initialData, options) {
   function markDirty() {
     const el = document.getElementById("ed-save-status");
     if (el) el.textContent = "有尚未發佈的變更";
+    options.onDirtyChange?.(true);
   }
 
   async function triggerSave() {
@@ -1184,6 +1185,7 @@ export function mountAdminEditor(container, initialData, options) {
             ? `已發佈至雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
             : `已儲存本機草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
       }
+      options.onDirtyChange?.(false);
       showToast(res.target === "firestore" ? "已成功發佈至雲端" : "已儲存本機草稿");
     } catch (err) {
       if (saveStatus) saveStatus.textContent = "發佈失敗：" + err.message;
@@ -1333,9 +1335,17 @@ export function mountAdminEditor(container, initialData, options) {
 
       frame.addEventListener("dragover", (e) => {
         if (!draggedSectionId) return;
+        const dropEnd = e.target.closest("#canvas-drop-end");
+        if (dropEnd) {
+          e.preventDefault();
+          frame.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+          dropEnd.classList.add("drag-over");
+          return;
+        }
         const targetSec = e.target.closest("section[data-section-id]");
         if (!targetSec || targetSec.getAttribute("data-section-id") === draggedSectionId) return;
         e.preventDefault();
+        frame.querySelector("#canvas-drop-end")?.classList.remove("drag-over");
         frame.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
         targetSec.classList.add("ed-drag-over");
       });
@@ -1343,12 +1353,31 @@ export function mountAdminEditor(container, initialData, options) {
       frame.addEventListener("dragleave", (e) => {
         const targetSec = e.target.closest("section[data-section-id]");
         if (targetSec) targetSec.classList.remove("ed-drag-over");
+        const dropEnd = e.target.closest("#canvas-drop-end");
+        if (dropEnd) dropEnd.classList.remove("drag-over");
       });
 
       frame.addEventListener("drop", (e) => {
         if (!draggedSectionId) return;
-        const targetSec = e.target.closest("section[data-section-id]");
+        const dropEnd = e.target.closest("#canvas-drop-end");
+        frame.querySelector("#canvas-drop-end")?.classList.remove("drag-over");
         frame.querySelectorAll(".ed-drag-over").forEach((el) => el.classList.remove("ed-drag-over"));
+        if (dropEnd) {
+          e.preventDefault();
+          const lastId = state.sectionOrder[state.sectionOrder.length - 1];
+          if (lastId && lastId !== draggedSectionId) {
+            pushSnapshot();
+            const order = state.sectionOrder.filter((id) => id !== draggedSectionId);
+            order.push(draggedSectionId);
+            state.sectionOrder = order;
+            markDirty();
+            render();
+            showToast("已移動至頁面最下方");
+          }
+          draggedSectionId = null;
+          return;
+        }
+        const targetSec = e.target.closest("section[data-section-id]");
         if (!targetSec) return;
         e.preventDefault();
         const targetId = targetSec.getAttribute("data-section-id");
@@ -1358,6 +1387,7 @@ export function mountAdminEditor(container, initialData, options) {
 
       frame.addEventListener("dragend", () => {
         draggedSectionId = null;
+        frame.querySelector("#canvas-drop-end")?.classList.remove("drag-over");
         frame.querySelectorAll(".ed-dragging, .ed-drag-over").forEach((el) => {
           el.classList.remove("ed-dragging", "ed-drag-over");
         });

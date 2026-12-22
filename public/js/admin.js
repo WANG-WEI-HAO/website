@@ -20,8 +20,24 @@ const exportBtn = document.getElementById("export-json-btn");
 const importInput = document.getElementById("import-json-input");
 const topPublishBtn = document.getElementById("btn-publish");
 const saveStatusEl = document.getElementById("ed-save-status");
+const pubOverlay = document.getElementById("pub-overlay");
+const pubCloseBtn = document.getElementById("pub-close");
+const pubAuthInfo = document.getElementById("pub-auth-info");
+const pubStatusMsg = document.getElementById("pub-status-msg");
+const btnCloudPublish = document.getElementById("btn-cloud-publish");
+const btnCloudPull = document.getElementById("btn-cloud-pull");
+const btnModalReset = document.getElementById("btn-modal-reset");
 
 let editorInstance = null;
+let hasUnsavedChanges = false;
+
+function setPubModalOpen(open) {
+  if (!pubOverlay) return;
+  pubOverlay.classList.toggle("hidden", !open);
+  if (open && pubStatusMsg) {
+    pubStatusMsg.textContent = hasUnsavedChanges ? "目前有尚未發佈的編輯變更。" : "目前內容已與最新狀態同步。";
+  }
+}
 
 function showBanner(message, isWarning = false) {
   statusBanner.textContent = message;
@@ -33,6 +49,7 @@ async function initEditor() {
   const { source, data } = await loadSiteContent();
   workspace.classList.remove("hidden");
   authGate.classList.add("hidden");
+  hasUnsavedChanges = false;
 
   if (saveStatusEl) {
     saveStatusEl.textContent =
@@ -54,9 +71,23 @@ async function initEditor() {
   };
 
   editorInstance = mountAdminEditor(workspace, data, {
-    onSave: async (nextData) => saveSiteContent(nextData),
+    onSave: async (nextData) => {
+      const res = await saveSiteContent(nextData);
+      hasUnsavedChanges = false;
+      if (pubStatusMsg) {
+        pubStatusMsg.textContent =
+          res.target === "firestore"
+            ? `已發佈至雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
+            : `已儲存本機草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
+      }
+      return res;
+    },
+    onDirtyChange: (dirty) => {
+      hasUnsavedChanges = Boolean(dirty);
+    },
     onReset: () => {
       clearLocalDraft();
+      hasUnsavedChanges = true;
       return structuredClone(DEFAULT_SITE_CONTENT);
     },
     onHistoryChange: syncHistoryButtons,
@@ -72,6 +103,12 @@ async function initEditor() {
 }
 
 function bindGlobalToolbar() {
+  window.addEventListener("beforeunload", (e) => {
+    if (!hasUnsavedChanges) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
   const siteNameInput = document.getElementById("ed-site-name");
   if (siteNameInput) {
     siteNameInput.addEventListener("input", () => {
@@ -92,6 +129,7 @@ function bindGlobalToolbar() {
       }
     });
   });
+
   const undoBtn = document.getElementById("btn-undo");
   const redoBtn = document.getElementById("btn-redo");
   if (undoBtn) {
@@ -133,7 +171,7 @@ function bindGlobalToolbar() {
     const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("ed-preview-mode");
     document.body.classList.toggle("ed-preview-mode", next);
     if (previewBtn) {
-      previewBtn.textContent = next ? "返回編輯" : "預覽草稿";
+      previewBtn.textContent = next ? "返回編輯" : "預覽";
       previewBtn.classList.toggle("btn-primary", next);
       previewBtn.classList.toggle("btn-secondary", !next);
     }
@@ -144,19 +182,78 @@ function bindGlobalToolbar() {
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.body.classList.contains("ed-preview-mode")) {
-      togglePreviewMode(false);
+    if (e.key === "Escape") {
+      if (pubOverlay && !pubOverlay.classList.contains("hidden")) {
+        setPubModalOpen(false);
+      } else if (document.body.classList.contains("ed-preview-mode")) {
+        togglePreviewMode(false);
+      }
     }
   });
 
   if (topPublishBtn) {
-    topPublishBtn.addEventListener("click", () => {
-      if (editorInstance) editorInstance.save();
+    topPublishBtn.addEventListener("click", () => setPubModalOpen(true));
+  }
+
+  if (pubCloseBtn) {
+    pubCloseBtn.addEventListener("click", () => setPubModalOpen(false));
+  }
+
+  if (pubOverlay) {
+    pubOverlay.addEventListener("click", (e) => {
+      if (e.target === pubOverlay) setPubModalOpen(false);
+    });
+  }
+
+  if (btnCloudPublish) {
+    btnCloudPublish.addEventListener("click", async () => {
+      if (!editorInstance) return;
+      btnCloudPublish.disabled = true;
+      if (pubStatusMsg) pubStatusMsg.textContent = "發佈同步中…";
+      try {
+        await editorInstance.save();
+      } finally {
+        btnCloudPublish.disabled = false;
+      }
+    });
+  }
+
+  if (btnCloudPull) {
+    btnCloudPull.addEventListener("click", async () => {
+      if (!editorInstance) return;
+      btnCloudPull.disabled = true;
+      if (pubStatusMsg) pubStatusMsg.textContent = "正在從雲端重新載入…";
+      try {
+        const { source, data } = await loadSiteContent();
+        editorInstance.setData(data);
+        hasUnsavedChanges = false;
+        if (saveStatusEl) {
+          saveStatusEl.textContent = source === "firestore" ? "已同步雲端資料" : "已載入預設／本機資料";
+        }
+        if (pubStatusMsg) {
+          pubStatusMsg.textContent = source === "firestore" ? "已成功載入雲端最新版本。" : "目前使用本機／預設資料。";
+        }
+      } catch (err) {
+        if (pubStatusMsg) pubStatusMsg.textContent = "重新載入失敗：" + err.message;
+      } finally {
+        btnCloudPull.disabled = false;
+      }
+    });
+  }
+
+  if (btnModalReset) {
+    btnModalReset.addEventListener("click", () => {
+      if (!editorInstance) return;
+      clearLocalDraft();
+      editorInstance.setData(structuredClone(DEFAULT_SITE_CONTENT));
+      hasUnsavedChanges = true;
+      if (pubStatusMsg) pubStatusMsg.textContent = "已重置為預設範本，請記得按「立即發佈到線上」。";
     });
   }
 
   if (signoutBtn) {
     signoutBtn.addEventListener("click", async () => {
+      setPubModalOpen(false);
       await signOutAdmin();
     });
   }
@@ -172,6 +269,7 @@ function bindGlobalToolbar() {
       a.download = "wang-site-content.json";
       a.click();
       URL.revokeObjectURL(url);
+      if (pubStatusMsg) pubStatusMsg.textContent = "已下載 JSON 備份檔（wang-site-content.json）。";
     });
   }
 
@@ -183,8 +281,11 @@ function bindGlobalToolbar() {
         const text = await file.text();
         const parsed = JSON.parse(text);
         editorInstance.setData(parsed);
+        hasUnsavedChanges = true;
+        if (pubStatusMsg) pubStatusMsg.textContent = "已匯入 JSON 內容，請點擊「立即發佈到線上」。";
         showBanner("已匯入 JSON 內容，請記得點擊右上角「發佈 / 同步」。");
       } catch (err) {
+        if (pubStatusMsg) pubStatusMsg.textContent = "JSON 匯入失敗：" + err.message;
         showBanner("JSON 匯入失敗：" + err.message, true);
       }
       e.target.value = "";
@@ -199,6 +300,7 @@ function initAdmin() {
   observeAuth(async ({ configured, user }) => {
     if (!configured) {
       signoutBtn.classList.add("hidden");
+      if (pubAuthInfo) pubAuthInfo.textContent = "本機草稿模式（尚未設定 Firebase）";
       showBanner(
         "目前為「本機草稿預覽模式」：尚未填入 Firebase Config，編輯結果會儲存在瀏覽器本機。",
         true
@@ -231,6 +333,7 @@ function initAdmin() {
     if (!isAdminEmail(user.email)) {
       workspace.classList.add("hidden");
       signoutBtn.classList.remove("hidden");
+      if (pubAuthInfo) pubAuthInfo.textContent = `未授權：${user.email}`;
       authGate.classList.remove("hidden");
       authCard.innerHTML = `
         <h1>帳號未授權</h1>
@@ -240,6 +343,7 @@ function initAdmin() {
     }
 
     signoutBtn.classList.remove("hidden");
+    if (pubAuthInfo) pubAuthInfo.textContent = `已登入（${user.email}）`;
     statusBanner.classList.add("hidden");
     await initEditor();
   });
