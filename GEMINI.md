@@ -17,6 +17,7 @@
   - 《Python 電子帳本》、《校園駭客攻防戰：零信任特務行動》、《電商平台的幽靈刷單集團》等特定教案名稱
 
 ## 網站模組化 CMS 與 PWA 架構
+- **CMS 設計參照基準**：後續更新本專案 CMS（`admin.html`、`admin.js`、`admin-editor.js`、`admin.css`）時，須參照 **GitHub `tcdy-tc` 的 CMS 專案**（若需授權或為私有倉，以使用者提供之該 Repo 為主，並對照目前台中道場 CMS 線上架構 `https://fycd-tc-cms.web.app/` 保持操作與視覺一致性）。
 - **前台與後台入口**：
   - `public/index.html`：對外公開網站（由 `public/js/app.js` 依模組渲染各區塊）
   - `public/admin.html`：CMS 內容管理後台（由 `public/js/admin.js` 與 `public/js/modules/admin-editor.js` 驅動）
