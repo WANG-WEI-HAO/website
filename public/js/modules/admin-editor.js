@@ -127,6 +127,25 @@ export function mountAdminEditor(container, initialData, options) {
   const undoStack = [];
   const redoStack = [];
   let lastInputSnapshotAt = 0;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!msg) return;
+    let el = document.querySelector(".ed-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ed-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.remove();
+      toastTimer = null;
+    }, 2400);
+  }
 
   function notifyHistory() {
     if (typeof options.onHistoryChange === "function") {
@@ -157,6 +176,7 @@ export function mountAdminEditor(container, initialData, options) {
     notifyHistory();
     markDirty();
     render();
+    showToast("已復原上一步");
   }
 
   function redo() {
@@ -166,6 +186,7 @@ export function mountAdminEditor(container, initialData, options) {
     notifyHistory();
     markDirty();
     render();
+    showToast("已重做變更");
   }
 
   function moveSectionOrder(fromId, toId) {
@@ -180,6 +201,7 @@ export function mountAdminEditor(container, initialData, options) {
     state.sectionOrder = order;
     markDirty();
     render();
+    showToast("已調整區塊順序");
   }
 
   function highlightActiveSection() {
@@ -196,18 +218,60 @@ export function mountAdminEditor(container, initialData, options) {
     });
   }
 
+  function injectSectionOverlays() {
+    const frame = container.querySelector("#ed-canvas-frame");
+    if (!frame) return;
+    const customMap = new Map((state.customBlocks || []).map((b) => [b.id, b]));
+    const order = state.sectionOrder || [];
+    order.forEach((secId, idx) => {
+      const meta = SECTION_META[secId];
+      const cb = customMap.get(secId);
+      const previewId = meta ? meta.previewId : secId;
+      const el = container.querySelector(`#${previewId}`);
+      if (!el || (!meta && !cb)) return;
+
+      el.querySelectorAll(":scope > .ed-sec-type-tag, :scope > .ed-sec-toolbar").forEach((n) => n.remove());
+
+      const label = meta ? meta.label : `自訂：${cb.title || cb.type}`;
+      const editTarget = meta ? meta.prop : secId;
+      const isHidden = Boolean(state.hiddenSections[secId]);
+
+      const tag = document.createElement("span");
+      tag.className = "ed-sec-type-tag";
+      tag.textContent = isHidden ? `${label}（已隱藏）` : label;
+
+      const tb = document.createElement("div");
+      tb.className = "ed-sec-toolbar";
+      tb.innerHTML = `
+        <button type="button" class="ed-tb-btn" data-tb-edit="${escapeAttr(editTarget)}" title="編輯此區塊">編輯</button>
+        <button type="button" class="ed-tb-btn" data-tb-up="${idx}" ${idx === 0 ? "disabled" : ""} title="上移">↑</button>
+        <button type="button" class="ed-tb-btn" data-tb-down="${idx}" ${idx === order.length - 1 ? "disabled" : ""} title="下移">↓</button>
+        <button type="button" class="ed-tb-btn" data-tb-toggle="${escapeAttr(secId)}" title="${isHidden ? "重新顯示" : "暫時隱藏"}">${isHidden ? "顯示" : "隱藏"}</button>
+        ${cb ? `<button type="button" class="ed-tb-btn danger" data-tb-del="${escapeAttr(secId)}" title="刪除此自訂區塊">刪除</button>` : ""}
+      `;
+
+      el.appendChild(tag);
+      el.appendChild(tb);
+    });
+  }
+
   function renderPreview() {
     applyTheme(state.theme);
     const frame = container.querySelector("#ed-canvas-frame");
     const customMap = new Map((state.customBlocks || []).map((b) => [b.id, b]));
     if (frame) {
+      const dropEnd = frame.querySelector("#canvas-drop-end");
       let altFlag = false;
       state.sectionOrder.forEach((secId) => {
         const meta = SECTION_META[secId];
         const previewId = meta ? meta.previewId : secId;
         const el = container.querySelector(`#${previewId}`);
         if (!el) return;
-        frame.appendChild(el);
+        if (dropEnd) {
+          frame.insertBefore(el, dropEnd);
+        } else {
+          frame.appendChild(el);
+        }
         const isHidden = Boolean(state.hiddenSections[secId]);
         el.classList.toggle("ed-sec-hidden-preview", isHidden);
         if (secId !== "hero-section") {
@@ -231,6 +295,7 @@ export function mountAdminEditor(container, initialData, options) {
       renderCustomBlock(container.querySelector(`#${id}`), block);
     });
 
+    injectSectionOverlays();
     highlightActiveSection();
   }
 
@@ -1119,8 +1184,10 @@ export function mountAdminEditor(container, initialData, options) {
             ? `已發佈至雲端（${new Date(res.updatedAt).toLocaleTimeString()}）`
             : `已儲存本機草稿（${new Date(res.updatedAt).toLocaleTimeString()}）`;
       }
+      showToast(res.target === "firestore" ? "已成功發佈至雲端" : "已儲存本機草稿");
     } catch (err) {
       if (saveStatus) saveStatus.textContent = "發佈失敗：" + err.message;
+      showToast("發佈失敗：" + err.message);
     } finally {
       if (saveBtn) saveBtn.disabled = false;
       if (topPublishBtn) topPublishBtn.disabled = false;
@@ -1141,6 +1208,66 @@ export function mountAdminEditor(container, initialData, options) {
         (e) => {
           e.preventDefault();
           e.stopPropagation();
+
+          const tbEdit = e.target.closest("[data-tb-edit]");
+          if (tbEdit) {
+            switchTab(tbEdit.getAttribute("data-tb-edit"));
+            options.onSelectSection?.();
+            return;
+          }
+
+          const tbUp = e.target.closest("[data-tb-up]");
+          if (tbUp && !tbUp.disabled) {
+            const idx = Number(tbUp.getAttribute("data-tb-up"));
+            if (idx > 0) {
+              pushSnapshot();
+              const order = state.sectionOrder;
+              [order[idx - 1], order[idx]] = [order[idx], order[idx - 1]];
+              markDirty();
+              render();
+              showToast("已上移區塊");
+            }
+            return;
+          }
+
+          const tbDown = e.target.closest("[data-tb-down]");
+          if (tbDown && !tbDown.disabled) {
+            const idx = Number(tbDown.getAttribute("data-tb-down"));
+            if (idx < state.sectionOrder.length - 1) {
+              pushSnapshot();
+              const order = state.sectionOrder;
+              [order[idx + 1], order[idx]] = [order[idx], order[idx + 1]];
+              markDirty();
+              render();
+              showToast("已下移區塊");
+            }
+            return;
+          }
+
+          const tbToggle = e.target.closest("[data-tb-toggle]");
+          if (tbToggle) {
+            const secId = tbToggle.getAttribute("data-tb-toggle");
+            pushSnapshot();
+            state.hiddenSections[secId] = !state.hiddenSections[secId];
+            markDirty();
+            render();
+            showToast(state.hiddenSections[secId] ? "已隱藏此區塊" : "已重新顯示此區塊");
+            return;
+          }
+
+          const tbDel = e.target.closest("[data-tb-del]");
+          if (tbDel) {
+            const targetId = tbDel.getAttribute("data-tb-del");
+            pushSnapshot();
+            state.customBlocks = (state.customBlocks || []).filter((b) => b.id !== targetId);
+            state.sectionOrder = state.sectionOrder.filter((id) => id !== targetId);
+            if (state.hiddenSections) delete state.hiddenSections[targetId];
+            if (activeSection === targetId) activeSection = "hero";
+            markDirty();
+            render();
+            showToast("已刪除自訂區塊");
+            return;
+          }
 
           if (e.target.closest("#canvas-drop-end")) {
             switchTab("layout");
@@ -1249,6 +1376,7 @@ export function mountAdminEditor(container, initialData, options) {
         state = options.onReset();
         markDirty();
         render();
+        showToast("已重設為預設內容（尚未發佈）");
       });
     }
   }
@@ -1308,6 +1436,7 @@ export function mountAdminEditor(container, initialData, options) {
         activeSection = newId;
         markDirty();
         render();
+        showToast(`已插入「${newBlock.title}」`);
       });
     });
 
@@ -1321,6 +1450,7 @@ export function mountAdminEditor(container, initialData, options) {
         if (activeSection === targetId) activeSection = "hero";
         markDirty();
         render();
+        showToast("已刪除自訂區塊");
       });
     });
 
@@ -1362,6 +1492,7 @@ export function mountAdminEditor(container, initialData, options) {
         state.hiddenSections[secId] = !state.hiddenSections[secId];
         markDirty();
         render();
+        showToast(state.hiddenSections[secId] ? "已隱藏此區塊" : "已重新顯示此區塊");
       });
     });
 
