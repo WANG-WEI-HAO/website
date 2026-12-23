@@ -54,7 +54,6 @@ export function renderHero(container, hero) {
         <div class="fb-profile-row">
           <div class="fb-avatar-frame" role="button" tabindex="0" data-open-digital-card="true" title="點擊開啟數位名片與 QR Code" aria-label="點擊開啟個人數位名片與 QR Code">
             <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
-            <span class="fb-avatar-qr-chip" aria-hidden="true">QR</span>
           </div>
           <div class="fb-identity">
             <h1 class="fb-profile-name">${escapeHtml(hero.portraitName || "王煒豪 Wei-Hao Wang")}</h1>

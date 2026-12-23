@@ -14,8 +14,19 @@ export const DEFAULT_QR_CARD = {
   eyeFrameStyle: "rounded",
   eyeBallStyle: "circle",
   logoMode: "brand",
-  customLogoUrl: ""
+  customLogoUrl: "",
+  logoScale: 0.21,
+  logoPadding: true,
+  ecLevel: "H"
 };
+
+export const QR_COLOR_PRESETS = [
+  { label: "翡翠銅橘（品牌）", fgColor: "#1f6b63", fgColor2: "#c75b39", bgColor: "#ffffff", useGradient: true },
+  { label: "經典極簡黑", fgColor: "#18181b", fgColor2: "#18181b", bgColor: "#ffffff", useGradient: false },
+  { label: "深海科技藍", fgColor: "#1e3a8a", fgColor2: "#0284c7", bgColor: "#ffffff", useGradient: true },
+  { label: "暮光紫紅", fgColor: "#6d28d9", fgColor2: "#db2777", bgColor: "#ffffff", useGradient: true },
+  { label: "暖陽琥珀", fgColor: "#b45309", fgColor2: "#dc2626", bgColor: "#fffbeb", useGradient: true }
+];
 
 function isFinderCell(r, c, count) {
   const inTop = r < 7;
@@ -36,11 +47,23 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawBodyModule(ctx, x, y, cell, style, isDarkNeighbor) {
+function drawLeafPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x, y + radius);
+  ctx.arcTo(x, y, x + radius, y, radius);
+  ctx.closePath();
+}
+
+function drawBodyModule(ctx, x, y, cell, style, n) {
   if (style === "dots") {
-    const r = cell * 0.42;
     ctx.beginPath();
-    ctx.arc(x + cell / 2, y + cell / 2, r, 0, Math.PI * 2);
+    ctx.arc(x + cell / 2, y + cell / 2, cell * 0.42, 0, Math.PI * 2);
     ctx.fill();
     return;
   }
@@ -52,10 +75,34 @@ function drawBodyModule(ctx, x, y, cell, style, isDarkNeighbor) {
     return;
   }
 
+  if (style === "extra-rounded") {
+    const r = cell * 0.48;
+    const tl = !n.top && !n.left ? r : 0;
+    const tr = !n.top && !n.right ? r : 0;
+    const br = !n.bottom && !n.right ? r : 0;
+    const bl = !n.bottom && !n.left ? r : 0;
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.lineTo(x + cell - tr, y);
+    if (tr > 0) ctx.arcTo(x + cell, y, x + cell, y + tr, tr);
+    else ctx.lineTo(x + cell, y);
+    ctx.lineTo(x + cell, y + cell - br);
+    if (br > 0) ctx.arcTo(x + cell, y + cell, x + cell - br, y + cell, br);
+    else ctx.lineTo(x + cell, y + cell);
+    ctx.lineTo(x + bl, y + cell);
+    if (bl > 0) ctx.arcTo(x, y + cell, x, y + cell - bl, bl);
+    else ctx.lineTo(x, y + cell);
+    ctx.lineTo(x, y + tl);
+    if (tl > 0) ctx.arcTo(x, y, x + tl, y, tl);
+    ctx.closePath();
+    ctx.fill();
+    return;
+  }
+
   if (style === "classy") {
     const r = cell * 0.42;
-    const tl = !isDarkNeighbor.top && !isDarkNeighbor.left ? r : 0;
-    const br = !isDarkNeighbor.bottom && !isDarkNeighbor.right ? r : 0;
+    const tl = !n.top && !n.left ? r : 0;
+    const br = !n.bottom && !n.right ? r : 0;
     ctx.beginPath();
     ctx.moveTo(x + tl, y);
     ctx.lineTo(x + cell, y);
@@ -70,7 +117,6 @@ function drawBodyModule(ctx, x, y, cell, style, isDarkNeighbor) {
     return;
   }
 
-  // default square
   ctx.fillRect(x, y, cell + 0.35, cell + 0.35);
 }
 
@@ -87,6 +133,12 @@ function drawFinderEye(ctx, ox, oy, cell, frameStyle, ballStyle, fillStyle, bgCo
     ctx.fillStyle = bgColor;
     ctx.beginPath();
     ctx.arc(ox + outerSize / 2, oy + outerSize / 2, innerCut / 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (frameStyle === "leaf") {
+    drawLeafPath(ctx, ox, oy, outerSize, outerSize, cell * 2.2);
+    ctx.fill();
+    ctx.fillStyle = bgColor;
+    drawLeafPath(ctx, ox + cell, oy + cell, innerCut, innerCut, cell * 1.5);
     ctx.fill();
   } else if (frameStyle === "rounded") {
     drawRoundedRectPath(ctx, ox, oy, outerSize, outerSize, cell * 1.6);
@@ -118,8 +170,8 @@ function drawFinderEye(ctx, ox, oy, cell, frameStyle, ballStyle, fillStyle, bgCo
     ctx.lineTo(cx - hr, cy);
     ctx.closePath();
     ctx.fill();
-  } else if (frameStyle === "rounded") {
-    drawRoundedRectPath(ctx, bx, by, ballSize, ballSize, cell * 0.75);
+  } else if (ballStyle === "rounded" || frameStyle === "rounded" || frameStyle === "leaf") {
+    drawRoundedRectPath(ctx, bx, by, ballSize, ballSize, cell * 0.8);
     ctx.fill();
   } else {
     ctx.fillRect(bx, by, ballSize, ballSize);
@@ -141,8 +193,9 @@ export async function renderQrMonkeyCanvas(canvas, rawOptions = {}, heroData = {
   const opts = { ...DEFAULT_QR_CARD, ...rawOptions };
   const text = (opts.url || "https://weihao-wang.web.app").trim();
   const hasLogo = opts.logoMode && opts.logoMode !== "none";
+  const ec = hasLogo && !opts.ecLevel ? "H" : opts.ecLevel || (hasLogo ? "H" : "M");
 
-  const qr = qrcode(0, hasLogo ? "H" : "M");
+  const qr = qrcode(0, ec);
   qr.addData(text);
   qr.make();
 
@@ -171,7 +224,8 @@ export async function renderQrMonkeyCanvas(canvas, rawOptions = {}, heroData = {
     fillStyle = grad;
   }
 
-  const centerClearRatio = hasLogo ? 0.22 : 0;
+  const logoScale = Math.min(0.27, Math.max(0.14, Number(opts.logoScale) || 0.21));
+  const centerClearRatio = hasLogo ? logoScale + 0.02 : 0;
   const clearHalf = (size * centerClearRatio) / 2;
   const center = size / 2;
 
@@ -200,7 +254,6 @@ export async function renderQrMonkeyCanvas(canvas, rawOptions = {}, heroData = {
     }
   }
 
-  // Draw 3 finder eyes
   const eyePositions = [
     [offset, offset],
     [offset + (count - 7) * cell, offset],
@@ -230,14 +283,16 @@ export async function renderQrMonkeyCanvas(canvas, rawOptions = {}, heroData = {
 
   try {
     const img = await loadImage(logoSrc);
-    const boxSize = size * 0.21;
+    const boxSize = size * logoScale;
     const bx = center - boxSize / 2;
     const by = center - boxSize / 2;
-    const pad = boxSize * 0.1;
+    const pad = opts.logoPadding !== false ? boxSize * 0.1 : 0;
 
-    ctx.fillStyle = opts.bgColor || "#ffffff";
-    drawRoundedRectPath(ctx, bx - pad, by - pad, boxSize + pad * 2, boxSize + pad * 2, boxSize * 0.22);
-    ctx.fill();
+    if (pad > 0) {
+      ctx.fillStyle = opts.bgColor || "#ffffff";
+      drawRoundedRectPath(ctx, bx - pad, by - pad, boxSize + pad * 2, boxSize + pad * 2, boxSize * 0.22);
+      ctx.fill();
+    }
 
     ctx.save();
     drawRoundedRectPath(ctx, bx, by, boxSize, boxSize, boxSize * 0.18);
@@ -247,6 +302,53 @@ export async function renderQrMonkeyCanvas(canvas, rawOptions = {}, heroData = {
   } catch {
     // Logo failed to load; QR remains valid without center image
   }
+}
+
+export function buildQrSvgString(rawOptions = {}) {
+  const opts = { ...DEFAULT_QR_CARD, ...rawOptions };
+  const text = (opts.url || "https://weihao-wang.web.app").trim();
+  const hasLogo = opts.logoMode && opts.logoMode !== "none";
+  const ec = opts.ecLevel || (hasLogo ? "H" : "M");
+
+  const qr = qrcode(0, ec);
+  qr.addData(text);
+  qr.make();
+
+  const count = qr.getModuleCount();
+  const quiet = 3;
+  const total = count + quiet * 2;
+  const size = 1000;
+  const cell = size / total;
+  const fillRef = opts.useGradient ? "url(#qrGrad)" : opts.fgColor || "#1f6b63";
+  const gradDef = opts.useGradient
+    ? opts.gradientType === "radial"
+      ? `<radialGradient id="qrGrad" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="${opts.fgColor || "#1f6b63"}"/><stop offset="100%" stop-color="${opts.fgColor2 || "#c75b39"}"/></radialGradient>`
+      : `<linearGradient id="qrGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${opts.fgColor || "#1f6b63"}"/><stop offset="100%" stop-color="${opts.fgColor2 || "#c75b39"}"/></linearGradient>`
+    : "";
+
+  const shapes = [];
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (!qr.isDark(r, c)) continue;
+      const x = ((quiet + c) * cell).toFixed(2);
+      const y = ((quiet + r) * cell).toFixed(2);
+      if (opts.bodyStyle === "dots" && !isFinderCell(r, c, count)) {
+        const cx = ((quiet + c + 0.5) * cell).toFixed(2);
+        const cy = ((quiet + r + 0.5) * cell).toFixed(2);
+        shapes.push(`<circle cx="${cx}" cy="${cy}" r="${(cell * 0.42).toFixed(2)}" fill="${fillRef}"/>`);
+      } else {
+        const rx = opts.bodyStyle === "rounded" || opts.bodyStyle === "extra-rounded" ? (cell * 0.3).toFixed(2) : "0";
+        shapes.push(`<rect x="${x}" y="${y}" width="${(cell + 0.3).toFixed(2)}" height="${(cell + 0.3).toFixed(2)}" rx="${rx}" fill="${fillRef}"/>`);
+      }
+    }
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+  <defs>${gradDef}</defs>
+  <rect width="${size}" height="${size}" fill="${opts.bgColor || "#ffffff"}"/>
+  ${shapes.join("")}
+</svg>`;
 }
 
 export function buildVCardString(data = {}) {

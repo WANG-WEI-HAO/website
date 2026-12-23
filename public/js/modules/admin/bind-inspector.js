@@ -2,6 +2,7 @@ import { THEME_PRESETS, showToast } from "./constants.js";
 import { setByPath } from "./editor-utils.js";
 import { buildGasCode } from "./gas-template.js";
 import { renderQrMonkeyCanvas, buildVCardString } from "../qr-monkey.js";
+import { openQrStudioModal } from "./qr-studio-modal.js";
 
 export function bindInspectorEvents(ctx) {
   const {
@@ -597,6 +598,36 @@ export function bindInspectorEvents(ctx) {
       }
     });
   }
+
+  const launchQrStudio = () => {
+    openQrStudioModal({
+      state,
+      pushSnapshot,
+      markDirty,
+      onCloseRefresh: () => {
+        refreshQrPreview();
+        const urlInput = panel.querySelector('[data-path="qrCard.url"]');
+        const phoneInput = panel.querySelector('[data-path="qrCard.phone"]');
+        const lineInput = panel.querySelector('[data-path="qrCard.lineId"]');
+        if (urlInput) urlInput.value = state.qrCard?.url || "";
+        if (phoneInput) phoneInput.value = state.qrCard?.phone || "";
+        if (lineInput) lineInput.value = state.qrCard?.lineId || "";
+      }
+    });
+  };
+
+  const qrTrigger = container.querySelector("#btn-qr-canvas-trigger");
+  if (qrTrigger) {
+    qrTrigger.addEventListener("click", launchQrStudio);
+    qrTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        launchQrStudio();
+      }
+    });
+  }
+
+  container.querySelector("#btn-open-qr-studio")?.addEventListener("click", launchQrStudio);
 
   const dlQrBtn = container.querySelector("#btn-cms-qr-download");
   if (dlQrBtn) {

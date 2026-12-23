@@ -1360,23 +1360,6 @@ img {
   outline-offset: 2px;
 }
 
-.fb-avatar-qr-chip {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  background: rgba(20, 16, 13, 0.82);
-  backdrop-filter: blur(4px);
-  color: #ffffff;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-  pointer-events: none;
-}
-
 .dcard-overlay {
   position: fixed;
   inset: 0;
