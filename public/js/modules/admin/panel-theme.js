@@ -1,4 +1,5 @@
 import { THEME_PRESETS, escapeAttr } from "./constants.js";
+import { renderColorPaletteField } from "./color-palette.js";
 import {
   LOADER_STYLE_OPTIONS,
   LOADER_BG_OPTIONS,
@@ -30,22 +31,10 @@ export function renderThemePanel(state) {
       <div class="preset-grid">${presetBtns}</div>
     </div>
     <div class="field-grid">
-      <div class="field-group">
-        <label>主色調（按鈕與重點標記）</label>
-        <input type="color" data-path="theme.primaryColor" value="${escapeAttr(t.primaryColor || "#1f6b63")}" style="height:42px; padding:4px;" />
-      </div>
-      <div class="field-group">
-        <label>強調色（副標與分類標示）</label>
-        <input type="color" data-path="theme.accentColor" value="${escapeAttr(t.accentColor || "#c75b39")}" style="height:42px; padding:4px;" />
-      </div>
-      <div class="field-group">
-        <label>頁面背景底色</label>
-        <input type="color" data-path="theme.pageBgColor" value="${escapeAttr(t.pageBgColor || "#faf8f4")}" style="height:42px; padding:4px;" />
-      </div>
-      <div class="field-group">
-        <label>柔和區塊底色</label>
-        <input type="color" data-path="theme.tintBgColor" value="${escapeAttr(t.tintBgColor || "#eef5f3")}" style="height:42px; padding:4px;" />
-      </div>
+      ${renderColorPaletteField({ id: "theme-primary-color", label: "主色調（按鈕與重點標記）", value: t.primaryColor || "#1f6b63", dataPath: "theme.primaryColor" })}
+      ${renderColorPaletteField({ id: "theme-accent-color", label: "強調色（副標與分類標示）", value: t.accentColor || "#c75b39", dataPath: "theme.accentColor" })}
+      ${renderColorPaletteField({ id: "theme-page-bg-color", label: "頁面背景底色", value: t.pageBgColor || "#faf8f4", dataPath: "theme.pageBgColor" })}
+      ${renderColorPaletteField({ id: "theme-tint-bg-color", label: "柔和區塊底色", value: t.tintBgColor || "#eef5f3", dataPath: "theme.tintBgColor" })}
       <div class="field-group">
         <label>卡片與按鈕圓角風格</label>
         <select data-path="theme.radiusStyle">

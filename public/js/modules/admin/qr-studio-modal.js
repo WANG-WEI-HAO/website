@@ -7,6 +7,7 @@ import {
   buildQrContentPayload
 } from "../qr-monkey.js";
 import { escapeAttr, showToast } from "./constants.js";
+import { renderColorPaletteField, bindColorPaletteFields } from "./color-palette.js";
 
 const CONTENT_TYPES = [
   { id: "url", label: "🔗 網址 URL" },
@@ -300,14 +301,8 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
                 <button type="button" id="qrm-swap-colors" class="btn btn-secondary btn-sm">⇄ 互換雙色</button>
               </div>
               <div class="field-grid">
-                <div class="field-group">
-                  <label>前景色 1</label>
-                  <input type="color" id="qrm-fg1" value="${escapeAttr(q.fgColor)}" style="height:38px; padding:3px;" />
-                </div>
-                <div class="field-group">
-                  <label>前景色 2（漸層）</label>
-                  <input type="color" id="qrm-fg2" value="${escapeAttr(q.fgColor2)}" style="height:38px; padding:3px;" />
-                </div>
+                ${renderColorPaletteField({ id: "qrm-fg1", label: "前景色 1", value: q.fgColor })}
+                ${renderColorPaletteField({ id: "qrm-fg2", label: "前景色 2（漸層）", value: q.fgColor2 })}
                 <div class="field-group">
                   <label>色彩模式</label>
                   <select id="qrm-gradient">
@@ -322,20 +317,11 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
                     <option value="radial" ${q.gradientType === "radial" ? "selected" : ""}>中心放射漸層</option>
                   </select>
                 </div>
-                <div class="field-group">
-                  <label>背景底色</label>
-                  <input type="color" id="qrm-bg" value="${escapeAttr(q.bgColor)}" style="height:38px; padding:3px;" />
-                </div>
+                ${renderColorPaletteField({ id: "qrm-bg", label: "背景底色", value: q.bgColor })}
               </div>
               <div class="field-grid ${q.customEyeColor ? "" : "hidden"}" id="qrm-eye-colors-wrap" style="margin-top:8px;">
-                <div class="field-group">
-                  <label>定位眼外框色</label>
-                  <input type="color" id="qrm-eye-frame-color" value="${escapeAttr(q.eyeFrameColor || q.fgColor)}" style="height:38px; padding:3px;" />
-                </div>
-                <div class="field-group">
-                  <label>定位眼核心色</label>
-                  <input type="color" id="qrm-eye-ball-color" value="${escapeAttr(q.eyeBallColor || q.fgColor2)}" style="height:38px; padding:3px;" />
-                </div>
+                ${renderColorPaletteField({ id: "qrm-eye-frame-color", label: "定位眼外框色", value: q.eyeFrameColor || q.fgColor })}
+                ${renderColorPaletteField({ id: "qrm-eye-ball-color", label: "定位眼核心色", value: q.eyeBallColor || q.fgColor2 })}
               </div>
             </div>
           </details>
@@ -587,15 +573,43 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
     });
   }
 
+  const syncColorField = (id, hex) => {
+    const wrap = overlay.querySelector(`[data-cp-root="${id}"]`);
+    if (!wrap || !hex) return;
+    const norm = hex.toLowerCase();
+    const nativeEl = wrap.querySelector(".cp-native");
+    const hexEl = wrap.querySelector(".cp-hex");
+    if (nativeEl) nativeEl.value = norm;
+    if (hexEl) hexEl.value = norm.toUpperCase();
+    wrap.querySelectorAll("[data-cp-pick]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-cp-pick").toLowerCase() === norm);
+    });
+  };
+
+  const colorKeyMap = {
+    "qrm-fg1": "fgColor",
+    "qrm-fg2": "fgColor2",
+    "qrm-bg": "bgColor",
+    "qrm-eye-frame-color": "eyeFrameColor",
+    "qrm-eye-ball-color": "eyeBallColor"
+  };
+
+  bindColorPaletteFields(overlay, (id, hex) => {
+    const key = colorKeyMap[id];
+    if (!key) return;
+    pushSnapshot(true);
+    state.qrCard[key] = hex;
+    markDirty();
+    refresh();
+  });
+
   overlay.querySelector("#qrm-swap-colors")?.addEventListener("click", () => {
     pushSnapshot();
     const tmp = state.qrCard.fgColor;
     state.qrCard.fgColor = state.qrCard.fgColor2;
     state.qrCard.fgColor2 = tmp;
-    const fg1 = overlay.querySelector("#qrm-fg1");
-    const fg2 = overlay.querySelector("#qrm-fg2");
-    if (fg1) fg1.value = state.qrCard.fgColor;
-    if (fg2) fg2.value = state.qrCard.fgColor2;
+    syncColorField("qrm-fg1", state.qrCard.fgColor);
+    syncColorField("qrm-fg2", state.qrCard.fgColor2);
     markDirty();
     refresh();
   });
@@ -613,21 +627,16 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
       if (preset.eyeFrameColor) state.qrCard.eyeFrameColor = preset.eyeFrameColor;
       if (preset.eyeBallColor) state.qrCard.eyeBallColor = preset.eyeBallColor;
 
-      const fg1 = overlay.querySelector("#qrm-fg1");
-      const fg2 = overlay.querySelector("#qrm-fg2");
-      const bg = overlay.querySelector("#qrm-bg");
+      syncColorField("qrm-fg1", preset.fgColor);
+      syncColorField("qrm-fg2", preset.fgColor2);
+      syncColorField("qrm-bg", preset.bgColor);
       const grad = overlay.querySelector("#qrm-gradient");
       const eyeChk = overlay.querySelector("#qrm-custom-eye-color");
-      const eyeF = overlay.querySelector("#qrm-eye-frame-color");
-      const eyeB = overlay.querySelector("#qrm-eye-ball-color");
-      if (fg1) fg1.value = preset.fgColor;
-      if (fg2) fg2.value = preset.fgColor2;
-      if (bg) bg.value = preset.bgColor;
       if (grad) grad.value = String(preset.useGradient);
       if (eyeChk) eyeChk.checked = Boolean(preset.customEyeColor);
       eyeColorsWrap?.classList.toggle("hidden", !preset.customEyeColor);
-      if (eyeF && preset.eyeFrameColor) eyeF.value = preset.eyeFrameColor;
-      if (eyeB && preset.eyeBallColor) eyeB.value = preset.eyeBallColor;
+      if (preset.eyeFrameColor) syncColorField("qrm-eye-frame-color", preset.eyeFrameColor);
+      if (preset.eyeBallColor) syncColorField("qrm-eye-ball-color", preset.eyeBallColor);
       markDirty();
       refresh();
     });

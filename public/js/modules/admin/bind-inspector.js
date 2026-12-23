@@ -4,6 +4,7 @@ import { buildGasCode } from "./gas-template.js";
 import { renderQrMonkeyCanvas, buildVCardString } from "../qr-monkey.js";
 import { openQrStudioModal } from "./qr-studio-modal.js";
 import { mountSiteLoader } from "../loader.js";
+import { bindColorPaletteFields } from "./color-palette.js";
 
 export function bindInspectorEvents(ctx) {
   const {
@@ -331,6 +332,8 @@ export function bindInspectorEvents(ctx) {
       mountSiteLoader(state, { preview: true });
     });
   }
+
+  bindColorPaletteFields(panel);
 
   const brandPresetSel = container.querySelector("#brand-asset-preset");
   const brandUrlInput = container.querySelector("#brand-asset-url");
