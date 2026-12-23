@@ -13,6 +13,7 @@ function escapeHtml(str = "") {
 export function renderHero(container, hero) {
   if (!container || !hero) return;
   const avatarSrc = resolveImageUrl(hero.avatarUrl, "assets/avatar.jpg");
+  const coverSrc = resolveImageUrl(hero.coverUrl, "assets/philosophy.jpg");
   const socialsHtml = (hero.socialLinks || [])
     .filter((item) => item && item.url)
     .map((item) => {
@@ -35,26 +36,34 @@ export function renderHero(container, hero) {
     .join("");
 
   container.innerHTML = `
-    <div class="container hero-grid">
-      <div>
-        <p class="hero-kicker">${escapeHtml(hero.kicker)}</p>
-        <h1 class="hero-title">${escapeHtml(hero.title)}</h1>
-        <p class="hero-lead">${escapeHtml(hero.lead)}</p>
-        <p class="hero-desc">${escapeHtml(hero.description)}</p>
-        ${servicesHtml ? `<div class="hero-services" aria-label="主要服務項目">${servicesHtml}</div>` : ""}
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>
-          <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "合作與專案諮詢")}</a>
-        </div>
-        ${socialsHtml ? `<div class="hero-socials" aria-label="社群帳號連結">${socialsHtml}</div>` : ""}
+    <div class="fb-hero">
+      <div class="fb-cover">
+        <img src="${escapeHtml(coverSrc)}" alt="王煒豪老師封面橫幅" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/philosophy.jpg';" />
+        <div class="fb-cover-scrim"></div>
+        ${hero.portraitRole ? `<span class="fb-cover-badge">${escapeHtml(hero.portraitRole)}</span>` : ""}
       </div>
-      <div class="hero-portrait-wrap">
-        <div class="hero-portrait-card">
-          <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
-          <div class="portrait-caption">
-            <strong>${escapeHtml(hero.portraitName)}</strong>
-            <span>${escapeHtml(hero.portraitRole)}</span>
+
+      <div class="container">
+        <div class="fb-profile-row">
+          <div class="fb-avatar-frame">
+            <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
           </div>
+          <div class="fb-identity">
+            <p class="fb-profile-name">${escapeHtml(hero.portraitName || "王煒豪 Wei-Hao Wang")}</p>
+            <p class="fb-profile-lead">${escapeHtml(hero.lead || "把興趣變成專業，用科技把想法落地。")}</p>
+          </div>
+        </div>
+
+        <div class="fb-body">
+          <p class="hero-kicker">${escapeHtml(hero.kicker)}</p>
+          <h1 class="hero-title">${escapeHtml(hero.title)}</h1>
+          <p class="hero-desc">${escapeHtml(hero.description)}</p>
+          ${servicesHtml ? `<div class="hero-services" aria-label="主要服務項目">${servicesHtml}</div>` : ""}
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>
+            <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "合作與專案諮詢")}</a>
+          </div>
+          ${socialsHtml ? `<div class="hero-socials" aria-label="社群帳號連結">${socialsHtml}</div>` : ""}
         </div>
       </div>
     </div>

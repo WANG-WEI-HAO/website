@@ -204,26 +204,53 @@
   grid-template-columns: 1fr;
 }
 
-.ed-canvas-frame.vp-tablet .hero-portrait-wrap,
-.ed-canvas-frame.vp-mobile .hero-portrait-wrap {
-  order: -1;
+.ed-canvas-frame.vp-tablet .fb-cover {
+  height: 240px;
 }
 
-.ed-canvas-frame.vp-tablet .hero-portrait-card {
-  max-width: 220px;
-  padding: 10px;
-  margin: 0 auto;
+.ed-canvas-frame.vp-tablet .fb-profile-row {
+  margin-top: -54px;
+  gap: 18px;
 }
 
-.ed-canvas-frame.vp-mobile .hero-portrait-card {
-  max-width: 176px;
-  padding: 10px;
-  margin: 0 auto;
+.ed-canvas-frame.vp-tablet .fb-avatar-frame {
+  width: 124px;
+  height: 124px;
+  border-radius: 18px;
 }
 
-.ed-canvas-frame.vp-mobile .portrait-caption {
-  margin: 8px 2px 2px;
-  font-size: 0.78rem;
+.ed-canvas-frame.vp-tablet .fb-avatar-frame img {
+  border-radius: 13px;
+}
+
+.ed-canvas-frame.vp-mobile .fb-cover {
+  height: 180px;
+}
+
+.ed-canvas-frame.vp-mobile .fb-cover-badge {
+  display: none;
+}
+
+.ed-canvas-frame.vp-mobile .fb-profile-row {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: -46px;
+  gap: 10px;
+}
+
+.ed-canvas-frame.vp-mobile .fb-avatar-frame {
+  width: 98px;
+  height: 98px;
+  padding: 4px;
+  border-radius: 16px;
+}
+
+.ed-canvas-frame.vp-mobile .fb-avatar-frame img {
+  border-radius: 12px;
+}
+
+.ed-canvas-frame.vp-mobile .fb-body {
+  margin-top: 14px;
 }
 
 /* Simulate @media (max-width: 720px) inside mobile preview frame */

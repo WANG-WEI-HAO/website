@@ -180,12 +180,20 @@ export function renderPropsPanel(state, activeSection) {
           <input id="hero-services-input" value="${escapeAttr((h.services || ["🌐 官網與專屬 CMS 建置", "⚡ AI 與行政自動化", "🎬 Adobe Premiere 影像剪輯", "🎓 課程與工作坊邀約"]).join("、"))}" />
         </div>
         <div class="field-group">
+          <label>封面橫幅圖片路徑（FB 風格大橫幅）</label>
+          <input data-path="hero.coverUrl" value="${escapeAttr(h.coverUrl || "assets/philosophy.jpg")}" />
+        </div>
+        <div class="field-group">
           <label>頭像圖片路徑</label>
           <input data-path="hero.avatarUrl" value="${escapeAttr(h.avatarUrl)}" />
         </div>
         <div class="field-group">
-          <label>頭像卡片姓名</label>
+          <label>頭像姓名</label>
           <input data-path="hero.portraitName" value="${escapeAttr(h.portraitName)}" />
+        </div>
+        <div class="field-group">
+          <label>封面角落標籤（Role）</label>
+          <input data-path="hero.portraitRole" value="${escapeAttr(h.portraitRole || "")}" />
         </div>
       </div>
 

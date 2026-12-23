@@ -325,6 +325,18 @@ export function bindInspectorEvents(ctx) {
       state.hero.avatarUrl = item.url || item.fallbackUrl;
       markDirty();
       render();
+      showToast("已套用為首頁大頭貼");
+    });
+  });
+
+  container.querySelectorAll("[data-set-cover]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.mediaLibrary.items[Number(btn.getAttribute("data-set-cover"))];
+      if (!item) return;
+      state.hero.coverUrl = item.url || item.fallbackUrl;
+      markDirty();
+      render();
+      showToast("已套用為首頁封面橫幅");
     });
   });
 

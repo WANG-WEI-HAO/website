@@ -7,6 +7,7 @@ export function renderMediaPanel(state) {
     .map((item, i) => {
       const previewSrc = resolveImageUrl(item.url, item.fallbackUrl || "");
       const isCurrentAvatar = state.hero.avatarUrl === item.url || state.hero.avatarUrl === item.fallbackUrl;
+      const isCurrentCover = (state.hero.coverUrl || "assets/philosophy.jpg") === item.url || (state.hero.coverUrl || "assets/philosophy.jpg") === item.fallbackUrl;
       const isCurrentBanner = state.philosophy.imageUrl === item.url || state.philosophy.imageUrl === item.fallbackUrl;
       return `
         <div class="media-card">
@@ -26,8 +27,11 @@ export function renderMediaPanel(state) {
               <button type="button" class="btn ${isCurrentAvatar ? "btn-primary" : "btn-secondary"} btn-sm" data-set-avatar="${i}">
                 ${isCurrentAvatar ? "✓ 目前大頭貼" : "設為大頭貼"}
               </button>
+              <button type="button" class="btn ${isCurrentCover ? "btn-primary" : "btn-secondary"} btn-sm" data-set-cover="${i}">
+                ${isCurrentCover ? "✓ 目前封面" : "設為首頁封面"}
+              </button>
               <button type="button" class="btn ${isCurrentBanner ? "btn-primary" : "btn-secondary"} btn-sm" data-set-banner="${i}">
-                ${isCurrentBanner ? "✓ 目前橫幅" : "設為理念橫幅"}
+                ${isCurrentBanner ? "✓ 目前理念圖" : "設為理念橫幅"}
               </button>
               <button type="button" class="btn btn-secondary btn-sm" data-set-story="${i}">設為故事圖</button>
               <button type="button" class="btn btn-danger btn-sm" data-delete-media="${i}">刪除</button>

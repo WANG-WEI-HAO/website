@@ -77,6 +77,56 @@ function renderAllSections(data) {
   renderPhilosophy(document.getElementById("philosophy-section"), data.philosophy);
   renderCooperation(document.getElementById("cooperation-section"), data.cooperation);
   renderContact(document.getElementById("contact"), data.contact);
+  applyScrollRevealTargets();
+}
+
+let revealObserver = null;
+
+function applyScrollRevealTargets() {
+  const mainEl = document.getElementById("top");
+  if (!mainEl) return;
+  if (!revealObserver && "IntersectionObserver" in window) {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+  }
+
+  const targets = mainEl.querySelectorAll(
+    "section:not(#hero-section), .expertise-card, .project-card, .video-card, .testimonial-card, .process-step, .story-card, .cred-panel"
+  );
+  targets.forEach((el, idx) => {
+    if (el.dataset.revealBound) return;
+    el.dataset.revealBound = "1";
+    el.classList.add("reveal");
+    if (!el.matches("section")) {
+      el.style.setProperty("--reveal-delay", `${(idx % 3) * 80}ms`);
+    }
+    if (revealObserver) {
+      revealObserver.observe(el);
+    } else {
+      el.classList.add("is-visible");
+    }
+  });
+}
+
+function initScrollProgress() {
+  const bar = document.getElementById("scroll-progress");
+  if (!bar) return;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+    bar.style.width = `${pct}%`;
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
 }
 
 function initBackToTop() {
@@ -142,7 +192,9 @@ function initCopyProtection() {
 }
 
 async function bootstrap() {
+  document.body.classList.add("has-scroll-reveal");
   initMobileNav();
+  initScrollProgress();
   initBackToTop();
   initCopyProtection();
   initPwa();

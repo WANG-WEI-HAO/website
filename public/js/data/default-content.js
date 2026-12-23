@@ -81,6 +81,7 @@ export const DEFAULT_SITE_CONTENT = {
       "🎓 課程與工作坊邀約"
     ],
     avatarUrl: "assets/avatar.jpg",
+    coverUrl: "assets/philosophy.jpg",
     portraitName: "王煒豪 Wei-Hao Wang",
     portraitRole: "跨領域實作 × 自動化",
     socialLinks: [
