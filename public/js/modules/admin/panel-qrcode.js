@@ -5,7 +5,7 @@ export function renderQrCodePanel(state) {
   const q = { ...DEFAULT_QR_CARD, ...(state.qrCard || {}) };
 
   return `
-    <h2>數位名片與 QRCode Monkey 產生器</h2>
+    <h2>數位名片與專屬 QR Code 產生器</h2>
     <p style="margin:0 0 14px; font-size:0.84rem; color:var(--text-secondary);">
       訪客點擊首頁大頭貼即可開啟數位名片與此 QR Code。您或交付客戶皆可自由調整顏色、碼點造型、定位眼與中心 Logo，並下載 1000×1000 高解析圖檔。
     </p>
@@ -35,7 +35,7 @@ export function renderQrCodePanel(state) {
     </div>
 
     <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;" />
-    <strong style="display:block; margin-bottom:10px; font-size:0.9rem;">🎨 色彩與漸層（QRCode Monkey 風格）</strong>
+    <strong style="display:block; margin-bottom:10px; font-size:0.9rem;">🎨 色彩與漸層設定</strong>
 
     <div class="field-grid">
       <div class="field-group">

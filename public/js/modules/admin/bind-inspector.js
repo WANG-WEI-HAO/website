@@ -605,7 +605,7 @@ export function bindInspectorEvents(ctx) {
       await renderQrMonkeyCanvas(hiCanvas, { ...(state.qrCard || {}), size: 1000 }, state.hero);
       const a = document.createElement("a");
       a.href = hiCanvas.toDataURL("image/png");
-      a.download = "custom-qrcode-monkey.png";
+      a.download = "digital-card-qrcode.png";
       a.click();
       showToast("已下載高解析 QR Code（1000×1000 PNG）");
     });
