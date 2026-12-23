@@ -1172,16 +1172,18 @@
   padding: 14px 16px;
   align-self: stretch;
   min-width: 0;
-  overflow: visible;
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .qrm-stage canvas {
-  width: 210px;
-  height: 210px;
+  width: clamp(160px, 22vh, 210px);
+  height: clamp(160px, 22vh, 210px);
   max-width: 100%;
   border-radius: 12px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
   margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .qrm-export-row {
@@ -1389,6 +1391,13 @@
 
 .qrm-acc-body {
   padding: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 781px) {
+  .qrm-acc-body .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .qrm-shape-grid {
