@@ -3,9 +3,20 @@ import {
   QR_COLOR_PRESETS,
   renderQrMonkeyCanvas,
   buildQrSvgString,
-  buildVCardString
+  buildVCardString,
+  buildQrContentPayload
 } from "../qr-monkey.js";
 import { escapeAttr, showToast } from "./constants.js";
+
+const CONTENT_TYPES = [
+  { id: "url", label: "🔗 網址 URL" },
+  { id: "text", label: "📝 文字" },
+  { id: "email", label: "✉️ Email" },
+  { id: "phone", label: "📞 電話" },
+  { id: "sms", label: "💬 簡訊" },
+  { id: "vcard", label: "🪪 名片 vCard" },
+  { id: "wifi", label: "📶 Wi-Fi" }
+];
 
 const BODY_SHAPES = [
   {
@@ -81,6 +92,30 @@ const EYE_BALL_SHAPES = [
   }
 ];
 
+function fileToResizedDataUrl(file, maxSide = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        const c = document.createElement("canvas");
+        c.width = maxSide;
+        c.height = maxSide;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSide, maxSide);
+        resolve(c.toDataURL("image/png"));
+      };
+      img.onerror = () => reject(new Error("無法讀取圖片"));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("讀取檔案失敗"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefresh }) {
   state.qrCard = { ...DEFAULT_QR_CARD, ...(state.qrCard || {}) };
   const q = state.qrCard;
@@ -118,6 +153,11 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
       )
       .join("");
 
+  const activeType = q.contentType || "url";
+  const typeTabsHtml = CONTENT_TYPES.map(
+    (t) => `<button type="button" class="qrm-type-tab ${activeType === t.id ? "active" : ""}" data-qrm-type="${t.id}">${t.label}</button>`
+  ).join("");
+
   overlay.innerHTML = `
     <div class="qrm-modal">
       <div class="ed-modal-head">
@@ -135,6 +175,7 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
           <div class="qrm-export-row">
             <button type="button" id="qrm-dl-png" class="btn btn-primary btn-sm">⬇ 下載 PNG</button>
             <button type="button" id="qrm-dl-svg" class="btn btn-secondary btn-sm">⬇ 下載 SVG</button>
+            <button type="button" id="qrm-copy-png" class="btn btn-secondary btn-sm">📋 複製圖片</button>
             <button type="button" id="qrm-dl-vcf" class="btn btn-secondary btn-sm">📥 .vcf 名片</button>
           </div>
           <div class="qrm-presets-wrap">
@@ -145,20 +186,99 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
 
         <div class="qrm-controls">
           <details class="qrm-accordion" open>
-            <summary><span>🔗</span> 1. 輸入內容與名片資訊</summary>
+            <summary><span>🔗</span> 1. 選擇內容類型與資訊</summary>
             <div class="qrm-acc-body">
-              <div class="field-group" style="margin-bottom:8px;">
-                <label>目標網址或內容（URL / 文字 / Email / 電話）</label>
-                <input id="qrm-url" value="${escapeAttr(q.url)}" placeholder="https://weihao-wang.web.app" />
+              <div class="qrm-type-tabs" role="tablist">${typeTabsHtml}</div>
+
+              <div class="qrm-type-pane ${activeType === "url" ? "" : "hidden"}" data-qrm-pane="url">
+                <div class="field-group" style="margin-bottom:8px;">
+                  <label>目標網址（URL）</label>
+                  <input id="qrm-url" value="${escapeAttr(q.url)}" placeholder="https://weihao-wang.web.app" />
+                </div>
+                <div class="qrm-quick-fills">
+                  <button type="button" class="btn btn-secondary btn-sm" data-qrm-fill="home">帶入官網首頁</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-qrm-fill="mail">帶入聯絡信箱</button>
+                </div>
               </div>
-              <div class="qrm-quick-fills">
-                <button type="button" class="btn btn-secondary btn-sm" data-qrm-fill="home">帶入官網首頁</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-qrm-fill="mail">帶入聯絡信箱</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-qrm-fill="tel">帶入電話撥號</button>
+
+              <div class="qrm-type-pane ${activeType === "text" ? "" : "hidden"}" data-qrm-pane="text">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label>純文字內容</label>
+                  <textarea id="qrm-text-content" rows="3" placeholder="輸入任何想讓對方掃描讀取的文字或活動資訊">${escapeAttr(q.textContent || "")}</textarea>
+                </div>
               </div>
-              <div class="field-grid" style="margin-top:10px;">
+
+              <div class="qrm-type-pane ${activeType === "email" ? "" : "hidden"}" data-qrm-pane="email">
+                <div class="field-grid">
+                  <div class="field-group">
+                    <label>收件人信箱</label>
+                    <input id="qrm-email-to" value="${escapeAttr(q.emailTo || state.contact?.email || "")}" placeholder="1999wangweihao@gmail.com" />
+                  </div>
+                  <div class="field-group">
+                    <label>郵件主旨</label>
+                    <input id="qrm-email-sub" value="${escapeAttr(q.emailSubject || "")}" placeholder="合作洽詢" />
+                  </div>
+                  <div class="field-group full" style="margin-bottom:0;">
+                    <label>預設內文</label>
+                    <input id="qrm-email-body" value="${escapeAttr(q.emailBody || "")}" placeholder="您好，我想詢問..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="qrm-type-pane ${activeType === "phone" ? "" : "hidden"}" data-qrm-pane="phone">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label>撥號電話號碼</label>
+                  <input id="qrm-phone-only" value="${escapeAttr(q.phone || "")}" placeholder="0912-345-678" />
+                </div>
+              </div>
+
+              <div class="qrm-type-pane ${activeType === "sms" ? "" : "hidden"}" data-qrm-pane="sms">
+                <div class="field-grid">
+                  <div class="field-group">
+                    <label>簡訊接收號碼</label>
+                    <input id="qrm-sms-phone" value="${escapeAttr(q.smsPhone || q.phone || "")}" placeholder="0912-345-678" />
+                  </div>
+                  <div class="field-group">
+                    <label>預設簡訊內容</label>
+                    <input id="qrm-sms-body" value="${escapeAttr(q.smsBody || "")}" placeholder="您好，我是..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="qrm-type-pane ${activeType === "vcard" ? "" : "hidden"}" data-qrm-pane="vcard">
+                <p style="font-size:0.78rem; color:#64748b; margin:0 0 8px;">掃描後可直接將您的姓名、職稱、信箱與電話加入手機通訊錄。</p>
+              </div>
+
+              <div class="qrm-type-pane ${activeType === "wifi" ? "" : "hidden"}" data-qrm-pane="wifi">
+                <div class="field-grid">
+                  <div class="field-group">
+                    <label>Wi-Fi 名稱（SSID）</label>
+                    <input id="qrm-wifi-ssid" value="${escapeAttr(q.wifiSsid || "")}" placeholder="Classroom-5G" />
+                  </div>
+                  <div class="field-group">
+                    <label>Wi-Fi 密碼</label>
+                    <input id="qrm-wifi-pass" value="${escapeAttr(q.wifiPass || "")}" placeholder="請輸入密碼" />
+                  </div>
+                  <div class="field-group">
+                    <label>加密類型</label>
+                    <select id="qrm-wifi-auth">
+                      <option value="WPA" ${(q.wifiAuth || "WPA") === "WPA" ? "selected" : ""}>WPA / WPA2 / WPA3</option>
+                      <option value="WEP" ${q.wifiAuth === "WEP" ? "selected" : ""}>WEP</option>
+                      <option value="nopass" ${q.wifiAuth === "nopass" ? "selected" : ""}>無密碼</option>
+                    </select>
+                  </div>
+                  <div class="field-group" style="display:flex; align-items:flex-end;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; padding:8px 0;">
+                      <input type="checkbox" id="qrm-wifi-hidden" ${q.wifiHidden ? "checked" : ""} />
+                      <span>隱藏網路（Hidden）</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-grid" style="margin-top:10px; border-top:1px dashed #e2e8f0; padding-top:10px;">
                 <div class="field-group">
-                  <label>名片電話（寫入 .vcf）</label>
+                  <label>名片電話（同步寫入 .vcf）</label>
                   <input id="qrm-phone" value="${escapeAttr(q.phone || "")}" placeholder="0912-345-678" />
                 </div>
                 <div class="field-group">
@@ -172,7 +292,11 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
           <details class="qrm-accordion" open>
             <summary><span>🎨</span> 2. 設定色彩與漸層</summary>
             <div class="qrm-acc-body">
-              <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+                  <input type="checkbox" id="qrm-custom-eye-color" ${q.customEyeColor ? "checked" : ""} />
+                  <span>自訂定位眼獨立配色</span>
+                </label>
                 <button type="button" id="qrm-swap-colors" class="btn btn-secondary btn-sm">⇄ 互換雙色</button>
               </div>
               <div class="field-grid">
@@ -203,6 +327,16 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
                   <input type="color" id="qrm-bg" value="${escapeAttr(q.bgColor)}" style="height:38px; padding:3px;" />
                 </div>
               </div>
+              <div class="field-grid ${q.customEyeColor ? "" : "hidden"}" id="qrm-eye-colors-wrap" style="margin-top:8px;">
+                <div class="field-group">
+                  <label>定位眼外框色</label>
+                  <input type="color" id="qrm-eye-frame-color" value="${escapeAttr(q.eyeFrameColor || q.fgColor)}" style="height:38px; padding:3px;" />
+                </div>
+                <div class="field-group">
+                  <label>定位眼核心色</label>
+                  <input type="color" id="qrm-eye-ball-color" value="${escapeAttr(q.eyeBallColor || q.fgColor2)}" style="height:38px; padding:3px;" />
+                </div>
+              </div>
             </div>
           </details>
 
@@ -215,7 +349,7 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
                   <select id="qrm-logo-mode">
                     <option value="brand" ${q.logoMode === "brand" ? "selected" : ""}>網站 Q 版 Logo</option>
                     <option value="avatar" ${q.logoMode === "avatar" ? "selected" : ""}>個人大頭貼</option>
-                    <option value="custom" ${q.logoMode === "custom" ? "selected" : ""}>自訂圖片網址</option>
+                    <option value="custom" ${q.logoMode === "custom" ? "selected" : ""}>自訂圖片／本機上傳</option>
                     <option value="none" ${q.logoMode === "none" ? "selected" : ""}>不放 Logo</option>
                   </select>
                 </div>
@@ -226,12 +360,23 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
                     <option value="false" ${q.logoPadding === false ? "selected" : ""}>無白邊</option>
                   </select>
                 </div>
+                <div class="field-group">
+                  <label>Logo 外框形狀</label>
+                  <select id="qrm-logo-shape">
+                    <option value="rounded" ${q.logoShape !== "circle" ? "selected" : ""}>圓角方形</option>
+                    <option value="circle" ${q.logoShape === "circle" ? "selected" : ""}>正圓形</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label>本機上傳 Logo 圖片</label>
+                  <input type="file" id="qrm-logo-upload" accept="image/*" style="padding:5px;" />
+                </div>
                 <div class="field-group full">
                   <label>Logo 比例大小：<span id="qrm-scale-label">${Math.round((Number(q.logoScale) || 0.21) * 100)}%</span></label>
                   <input type="range" id="qrm-logo-scale" min="14" max="26" value="${Math.round((Number(q.logoScale) || 0.21) * 100)}" />
                 </div>
                 <div class="field-group full ${q.logoMode === "custom" ? "" : "hidden"}" id="qrm-custom-logo-wrap">
-                  <label>自訂中心 Logo 網址</label>
+                  <label>自訂中心 Logo 網址（或由上方本機上傳自動填入）</label>
                   <input id="qrm-custom-logo" value="${escapeAttr(q.customLogoUrl || "")}" placeholder="https://... 或 assets/icon-192.png" />
                 </div>
               </div>
@@ -278,7 +423,7 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
 
   const canvas = overlay.querySelector("#qrm-canvas");
   const refresh = () => {
-    renderQrMonkeyCanvas(canvas, { ...state.qrCard, size: 600 }, state.hero);
+    renderQrMonkeyCanvas(canvas, { ...state.qrCard, size: 600 }, state);
     onCloseRefresh?.();
   };
   refresh();
@@ -305,19 +450,44 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
   };
   document.addEventListener("keydown", onEsc);
 
+  overlay.querySelectorAll("[data-qrm-type]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const nextType = tab.getAttribute("data-qrm-type");
+      pushSnapshot();
+      state.qrCard.contentType = nextType;
+      overlay.querySelectorAll("[data-qrm-type]").forEach((t) => t.classList.toggle("active", t === tab));
+      overlay.querySelectorAll("[data-qrm-pane]").forEach((pane) => {
+        pane.classList.toggle("hidden", pane.getAttribute("data-qrm-pane") !== nextType);
+      });
+      markDirty();
+      refresh();
+    });
+  });
+
   const bindVal = (sel, key, transform = (v) => v) => {
     const el = overlay.querySelector(sel);
     if (!el) return;
-    const ev = el.tagName === "SELECT" ? "change" : "input";
+    const ev = el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input";
     el.addEventListener(ev, () => {
       pushSnapshot(true);
-      state.qrCard[key] = transform(el.value);
+      state.qrCard[key] = el.type === "checkbox" ? el.checked : transform(el.value);
       markDirty();
       refresh();
     });
   };
 
   bindVal("#qrm-url", "url");
+  bindVal("#qrm-text-content", "textContent");
+  bindVal("#qrm-email-to", "emailTo");
+  bindVal("#qrm-email-sub", "emailSubject");
+  bindVal("#qrm-email-body", "emailBody");
+  bindVal("#qrm-phone-only", "phone");
+  bindVal("#qrm-sms-phone", "smsPhone");
+  bindVal("#qrm-sms-body", "smsBody");
+  bindVal("#qrm-wifi-ssid", "wifiSsid");
+  bindVal("#qrm-wifi-pass", "wifiPass");
+  bindVal("#qrm-wifi-auth", "wifiAuth");
+  bindVal("#qrm-wifi-hidden", "wifiHidden");
   bindVal("#qrm-phone", "phone");
   bindVal("#qrm-line", "lineId");
   bindVal("#qrm-fg1", "fgColor");
@@ -325,9 +495,24 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
   bindVal("#qrm-gradient", "useGradient", (v) => v === "true");
   bindVal("#qrm-grad-type", "gradientType");
   bindVal("#qrm-bg", "bgColor");
+  bindVal("#qrm-eye-frame-color", "eyeFrameColor");
+  bindVal("#qrm-eye-ball-color", "eyeBallColor");
   bindVal("#qrm-ec", "ecLevel");
   bindVal("#qrm-logo-pad", "logoPadding", (v) => v === "true");
+  bindVal("#qrm-logo-shape", "logoShape");
   bindVal("#qrm-custom-logo", "customLogoUrl");
+
+  const customEyeCheck = overlay.querySelector("#qrm-custom-eye-color");
+  const eyeColorsWrap = overlay.querySelector("#qrm-eye-colors-wrap");
+  if (customEyeCheck) {
+    customEyeCheck.addEventListener("change", () => {
+      pushSnapshot();
+      state.qrCard.customEyeColor = customEyeCheck.checked;
+      eyeColorsWrap?.classList.toggle("hidden", !customEyeCheck.checked);
+      markDirty();
+      refresh();
+    });
+  }
 
   const bindShapeGroup = (attrName, stateKey) => {
     const btns = overlay.querySelectorAll(`[${attrName}]`);
@@ -354,6 +539,29 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
       customLogoWrap?.classList.toggle("hidden", logoModeEl.value !== "custom");
       markDirty();
       refresh();
+    });
+  }
+
+  const logoUploadEl = overlay.querySelector("#qrm-logo-upload");
+  if (logoUploadEl) {
+    logoUploadEl.addEventListener("change", async () => {
+      const file = logoUploadEl.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await fileToResizedDataUrl(file, 256);
+        pushSnapshot();
+        state.qrCard.logoMode = "custom";
+        state.qrCard.customLogoUrl = dataUrl;
+        if (logoModeEl) logoModeEl.value = "custom";
+        customLogoWrap?.classList.remove("hidden");
+        const customInput = overlay.querySelector("#qrm-custom-logo");
+        if (customInput) customInput.value = dataUrl;
+        markDirty();
+        refresh();
+        showToast("已載入本機 Logo 圖片");
+      } catch (err) {
+        showToast("圖片處理失敗：" + err.message);
+      }
     });
   }
 
@@ -401,14 +609,25 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
       state.qrCard.fgColor2 = preset.fgColor2;
       state.qrCard.bgColor = preset.bgColor;
       state.qrCard.useGradient = preset.useGradient;
+      state.qrCard.customEyeColor = Boolean(preset.customEyeColor);
+      if (preset.eyeFrameColor) state.qrCard.eyeFrameColor = preset.eyeFrameColor;
+      if (preset.eyeBallColor) state.qrCard.eyeBallColor = preset.eyeBallColor;
+
       const fg1 = overlay.querySelector("#qrm-fg1");
       const fg2 = overlay.querySelector("#qrm-fg2");
       const bg = overlay.querySelector("#qrm-bg");
       const grad = overlay.querySelector("#qrm-gradient");
+      const eyeChk = overlay.querySelector("#qrm-custom-eye-color");
+      const eyeF = overlay.querySelector("#qrm-eye-frame-color");
+      const eyeB = overlay.querySelector("#qrm-eye-ball-color");
       if (fg1) fg1.value = preset.fgColor;
       if (fg2) fg2.value = preset.fgColor2;
       if (bg) bg.value = preset.bgColor;
       if (grad) grad.value = String(preset.useGradient);
+      if (eyeChk) eyeChk.checked = Boolean(preset.customEyeColor);
+      eyeColorsWrap?.classList.toggle("hidden", !preset.customEyeColor);
+      if (eyeF && preset.eyeFrameColor) eyeF.value = preset.eyeFrameColor;
+      if (eyeB && preset.eyeBallColor) eyeB.value = preset.eyeBallColor;
       markDirty();
       refresh();
     });
@@ -422,7 +641,6 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
       pushSnapshot();
       if (mode === "home") urlEl.value = "https://weihao-wang.web.app";
       else if (mode === "mail") urlEl.value = `mailto:${state.contact?.email || "1999wangweihao@gmail.com"}`;
-      else if (mode === "tel") urlEl.value = `tel:${state.qrCard.phone || "0912345678"}`;
       state.qrCard.url = urlEl.value;
       markDirty();
       refresh();
@@ -431,7 +649,7 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
 
   overlay.querySelector("#qrm-dl-png")?.addEventListener("click", async () => {
     const hiCanvas = document.createElement("canvas");
-    await renderQrMonkeyCanvas(hiCanvas, { ...state.qrCard, size: exportSize }, state.hero);
+    await renderQrMonkeyCanvas(hiCanvas, { ...state.qrCard, size: exportSize }, state);
     const a = document.createElement("a");
     a.href = hiCanvas.toDataURL("image/png");
     a.download = `digital-card-qrcode-${exportSize}px.png`;
@@ -439,8 +657,22 @@ export function openQrStudioModal({ state, pushSnapshot, markDirty, onCloseRefre
     showToast(`已下載 PNG（${exportSize}×${exportSize}）`);
   });
 
+  overlay.querySelector("#qrm-copy-png")?.addEventListener("click", async () => {
+    try {
+      const hiCanvas = document.createElement("canvas");
+      await renderQrMonkeyCanvas(hiCanvas, { ...state.qrCard, size: exportSize }, state);
+      const blob = await new Promise((resolve) => hiCanvas.toBlob(resolve, "image/png"));
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      showToast("已複製高解析度 QR Code 圖片");
+    } catch {
+      const payload = buildQrContentPayload(state.qrCard, state);
+      await navigator.clipboard.writeText(payload).catch(() => {});
+      showToast("瀏覽器不支援直接複製圖片，已改複製 QR 內容文字");
+    }
+  });
+
   overlay.querySelector("#qrm-dl-svg")?.addEventListener("click", () => {
-    const svg = buildQrSvgString(state.qrCard);
+    const svg = buildQrSvgString(state.qrCard, state);
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
