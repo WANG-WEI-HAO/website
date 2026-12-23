@@ -91,15 +91,15 @@
   gap: 8px;
 }
 
-/* Scroll Progress Bar (flush at very top edge) */
+/* Scroll Progress Bar (flush under navbar) */
 .scroll-progress {
-  position: fixed;
-  top: 0;
+  position: absolute;
   left: 0;
+  bottom: 0;
   height: 3px;
   width: 0%;
   background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
-  z-index: 120;
+  z-index: 105;
   pointer-events: none;
   transition: width 0.08s linear;
 }
