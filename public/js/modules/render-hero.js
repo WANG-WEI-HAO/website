@@ -13,7 +13,14 @@ function escapeHtml(str = "") {
 export function renderHero(container, hero) {
   if (!container || !hero) return;
   const avatarSrc = resolveImageUrl(hero.avatarUrl, "assets/avatar.jpg");
-  const coverSrc = resolveImageUrl(hero.coverUrl, "assets/philosophy.jpg");
+  const coverSrc = resolveImageUrl(hero.coverUrl, "assets/cover-banner.jpg");
+  const roleSubtitle = String(hero.title || "AI 自動化開發 × 資訊科技教育者")
+    .replace(/^王煒豪\s*[｜|·\-]\s*/, "")
+    .trim();
+  const cleanDesc = String(hero.description || "")
+    .replace(/影像拍攝與\s*Adobe Premiere\s*剪輯/g, "Adobe Premiere 影像剪輯")
+    .replace(/影像拍攝與/g, "");
+
   const socialsHtml = (hero.socialLinks || [])
     .filter((item) => item && item.url)
     .map((item) => {
@@ -38,7 +45,7 @@ export function renderHero(container, hero) {
   container.innerHTML = `
     <div class="fb-hero">
       <div class="fb-cover">
-        <img src="${escapeHtml(coverSrc)}" alt="王煒豪老師封面橫幅" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/philosophy.jpg';" />
+        <img src="${escapeHtml(coverSrc)}" alt="王煒豪老師封面橫幅" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/cover-banner.jpg';" />
         <div class="fb-cover-scrim"></div>
         ${hero.portraitRole ? `<span class="fb-cover-badge">${escapeHtml(hero.portraitRole)}</span>` : ""}
       </div>
@@ -49,15 +56,14 @@ export function renderHero(container, hero) {
             <img src="${escapeHtml(avatarSrc)}" alt="王煒豪老師形象照" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
           </div>
           <div class="fb-identity">
-            <p class="fb-profile-name">${escapeHtml(hero.portraitName || "王煒豪 Wei-Hao Wang")}</p>
-            <p class="fb-profile-lead">${escapeHtml(hero.lead || "把興趣變成專業，用科技把想法落地。")}</p>
+            <h1 class="fb-profile-name">${escapeHtml(hero.portraitName || "王煒豪 Wei-Hao Wang")}</h1>
+            <p class="fb-profile-role">${escapeHtml(roleSubtitle)}</p>
           </div>
         </div>
 
         <div class="fb-body">
-          <p class="hero-kicker">${escapeHtml(hero.kicker)}</p>
-          <h1 class="hero-title">${escapeHtml(hero.title)}</h1>
-          <p class="hero-desc">${escapeHtml(hero.description)}</p>
+          ${hero.lead ? `<p class="fb-profile-lead">${escapeHtml(hero.lead)}</p>` : ""}
+          <p class="hero-desc">${escapeHtml(cleanDesc)}</p>
           ${servicesHtml ? `<div class="hero-services" aria-label="主要服務項目">${servicesHtml}</div>` : ""}
           <div class="hero-actions">
             <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>

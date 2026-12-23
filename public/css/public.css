@@ -203,45 +203,34 @@
 
 .fb-profile-name {
   margin: 0;
-  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.2;
 }
 
-.fb-profile-lead {
+.fb-profile-role {
   margin: 4px 0 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--brand-accent);
+  font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+  font-weight: 700;
+  color: var(--brand-primary);
 }
 
 .fb-body {
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
-.hero-kicker {
-  font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--brand-primary);
+.fb-profile-lead {
   margin: 0 0 8px;
-}
-
-.hero-title {
-  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  margin: 0 0 12px;
-  font-weight: 800;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--brand-accent);
 }
 
 .hero-desc {
-  font-size: 1rem;
+  font-size: 0.98rem;
   color: var(--text-secondary);
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   max-width: 64ch;
 }
 

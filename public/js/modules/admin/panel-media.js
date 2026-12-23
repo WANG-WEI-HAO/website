@@ -7,7 +7,7 @@ export function renderMediaPanel(state) {
     .map((item, i) => {
       const previewSrc = resolveImageUrl(item.url, item.fallbackUrl || "");
       const isCurrentAvatar = state.hero.avatarUrl === item.url || state.hero.avatarUrl === item.fallbackUrl;
-      const isCurrentCover = (state.hero.coverUrl || "assets/philosophy.jpg") === item.url || (state.hero.coverUrl || "assets/philosophy.jpg") === item.fallbackUrl;
+      const isCurrentCover = (state.hero.coverUrl || "assets/cover-banner.jpg") === item.url || (state.hero.coverUrl || "assets/cover-banner.jpg") === item.fallbackUrl;
       const isCurrentBanner = state.philosophy.imageUrl === item.url || state.philosophy.imageUrl === item.fallbackUrl;
       return `
         <div class="media-card">

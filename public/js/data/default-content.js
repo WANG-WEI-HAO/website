@@ -58,6 +58,13 @@ export const DEFAULT_SITE_CONTENT = {
         fallbackUrl: "assets/philosophy-glasses.jpg"
       },
       {
+        id: "cover-banner",
+        label: "首頁科技感漸層封面（無人物・乾淨版）",
+        role: "cover",
+        url: "assets/cover-banner.jpg",
+        fallbackUrl: "assets/cover-banner.jpg"
+      },
+      {
         id: "story-banner",
         label: "關於我插畫（興趣變專業）",
         role: "story",
@@ -81,7 +88,7 @@ export const DEFAULT_SITE_CONTENT = {
       "🎓 課程與工作坊邀約"
     ],
     avatarUrl: "assets/avatar.jpg",
-    coverUrl: "assets/philosophy.jpg",
+    coverUrl: "assets/cover-banner.jpg",
     portraitName: "王煒豪 Wei-Hao Wang",
     portraitRole: "跨領域實作 × 自動化",
     socialLinks: [

@@ -181,7 +181,7 @@ export function renderPropsPanel(state, activeSection) {
         </div>
         <div class="field-group">
           <label>封面橫幅圖片路徑（FB 風格大橫幅）</label>
-          <input data-path="hero.coverUrl" value="${escapeAttr(h.coverUrl || "assets/philosophy.jpg")}" />
+          <input data-path="hero.coverUrl" value="${escapeAttr(h.coverUrl || "assets/cover-banner.jpg")}" />
         </div>
         <div class="field-group">
           <label>頭像圖片路徑</label>
