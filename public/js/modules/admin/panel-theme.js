@@ -65,5 +65,22 @@ export function renderThemePanel(state) {
         </select>
       </div>
     </div>
+
+    <hr style="border:none; border-top:1px solid var(--border-subtle); margin:18px 0;" />
+    <div class="repeater-item">
+      <div class="repeater-head" style="margin-bottom:8px;">
+        <strong>📱 App 圖示與 LINE 分享縮圖狀態</strong>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <img src="assets/icon-512.png" alt="PWA Logo" width="56" height="56" style="border-radius:12px; border:1px solid var(--border-subtle); flex-shrink:0;" />
+        <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+          目前使用 <strong>Q 版橘色 Logo</strong>（<code>assets/icon-512.png</code>）。<br/>
+          因 LINE 預覽與手機桌面圖示為靜態讀取，若要更換圖片需替換專案圖檔；若 LINE 仍顯示舊圖，可點下方重整快取。
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="https://poker.line.naver.jp/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">重整 LINE 分享快取 ↗</a>
+      </div>
+    </div>
   `;
 }

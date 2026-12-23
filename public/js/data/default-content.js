@@ -80,6 +80,20 @@ export const DEFAULT_SITE_CONTENT = {
         fallbackUrl: "assets/cover-banner.jpg"
       },
       {
+        id: "avatar-art",
+        label: "首頁大頭貼（油畫質感西裝照）",
+        role: "avatar",
+        url: "https://drive.google.com/file/d/1kmYmygY9sTO9XB5fjtUqRphCmtZrjq1_/view",
+        fallbackUrl: "assets/avatar.jpg"
+      },
+      {
+        id: "pwa-chibi-logo",
+        label: "Q 版橘色 Logo（App 圖示與 LINE 分享縮圖）",
+        role: "logo",
+        url: "assets/icon-512.png",
+        fallbackUrl: "assets/icon-512.png"
+      },
+      {
         id: "story-banner",
         label: "關於我插畫（興趣變專業）",
         role: "story",
