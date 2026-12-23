@@ -679,12 +679,34 @@
     order: -1;
   }
 
+  .hero-portrait-card {
+    max-width: 220px;
+    padding: 10px;
+    margin: 0 auto;
+  }
+
   .expertise-grid,
   .projects-grid,
   .videos-grid,
   .testimonials-grid,
   .process-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 40px 0 42px;
+  }
+
+  .hero-portrait-card {
+    max-width: 176px;
+    padding: 10px;
+  }
+
+  .portrait-caption {
+    margin: 8px 2px 2px;
+    font-size: 0.78rem;
   }
 }
 

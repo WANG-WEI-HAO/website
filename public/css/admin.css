@@ -209,9 +209,21 @@
   order: -1;
 }
 
-.ed-canvas-frame.vp-mobile .hero-portrait-card {
-  max-width: 240px;
+.ed-canvas-frame.vp-tablet .hero-portrait-card {
+  max-width: 220px;
+  padding: 10px;
   margin: 0 auto;
+}
+
+.ed-canvas-frame.vp-mobile .hero-portrait-card {
+  max-width: 176px;
+  padding: 10px;
+  margin: 0 auto;
+}
+
+.ed-canvas-frame.vp-mobile .portrait-caption {
+  margin: 8px 2px 2px;
+  font-size: 0.78rem;
 }
 
 /* Simulate @media (max-width: 720px) inside mobile preview frame */
