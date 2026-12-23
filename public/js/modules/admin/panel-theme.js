@@ -69,18 +69,55 @@ export function renderThemePanel(state) {
     <hr style="border:none; border-top:1px solid var(--border-subtle); margin:18px 0;" />
     <div class="repeater-item">
       <div class="repeater-head" style="margin-bottom:8px;">
-        <strong>📱 App 圖示與 LINE 分享縮圖狀態</strong>
+        <strong>📱 App 圖示與 LINE 分享縮圖（GitHub Actions 自動更新）</strong>
       </div>
       <div style="display:flex; gap:12px; align-items:center;">
         <img src="assets/icon-512.png" alt="PWA Logo" width="56" height="56" style="border-radius:12px; border:1px solid var(--border-subtle); flex-shrink:0;" />
         <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
           目前使用 <strong>Q 版橘色 Logo</strong>（<code>assets/icon-512.png</code>）。<br/>
-          因 LINE 預覽與手機桌面圖示為靜態讀取，若要更換圖片需替換專案圖檔；若 LINE 仍顯示舊圖，可點下方重整快取。
+          透過 GitHub Actions 可將新圖片自動裁切為 <code>icon-512 / 192</code>、<code>favicon</code> 與 LINE 縮圖並重新部署（約 30–60 秒生效）。
         </div>
       </div>
-      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-        <a href="https://poker.line.naver.jp/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">重整 LINE 分享快取 ↗</a>
+
+      <div class="field-grid" style="margin-top:12px;">
+        <div class="field-group">
+          <label>快速從媒體庫選擇圖片</label>
+          <select id="brand-asset-preset">
+            <option value="">— 請選擇或於右側自行貼上網址 —</option>
+            ${(state.mediaLibrary?.items || [])
+              .map((m) => `<option value="${escapeAttr(m.url || m.fallbackUrl || "")}">${escapeAttr(m.label || m.id)}</option>`)
+              .join("")}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>更換範圍</label>
+          <select id="brand-asset-target">
+            <option value="both">App 圖示 + LINE 分享縮圖（全部同步）</option>
+            <option value="og_only">僅更換 LINE / 社群分享縮圖</option>
+            <option value="pwa_only">僅更換 PWA App 圖示與 Favicon</option>
+          </select>
+        </div>
       </div>
+      <div class="field-group">
+        <label>新圖片來源網址（HTTPS、Google Drive 分享連結或 <code>assets/...</code>）</label>
+        <input type="text" id="brand-asset-url" placeholder="https://drive.google.com/file/d/... 或 https://..." />
+      </div>
+      <div class="field-grid">
+        <div class="field-group">
+          <label>GitHub 倉庫（owner/repo）</label>
+          <input type="text" id="gh-dispatch-repo" placeholder="WANG-WEI-HAO/website" />
+        </div>
+        <div class="field-group">
+          <label>GitHub Token（僅存於本機瀏覽器，不上傳雲端）</label>
+          <input type="password" id="gh-dispatch-token" placeholder="github_pat_...（需 Actions write 權限）" autocomplete="off" />
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="dispatch-brand-asset-btn">🚀 一鍵更換並自動部署</button>
+        <a href="https://poker.line.naver.jp/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">重整 LINE 分享快取 ↗</a>
+        <a id="gh-actions-link" href="https://github.com/WANG-WEI-HAO/website/actions" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">查看部署進度 ↗</a>
+      </div>
+      <div id="brand-asset-status" style="margin-top:8px; font-size:0.8rem; color:var(--text-secondary);"></div>
     </div>
   `;
 }

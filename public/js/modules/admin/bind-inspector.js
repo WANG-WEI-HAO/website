@@ -314,6 +314,102 @@ export function bindInspectorEvents(ctx) {
     });
   });
 
+  const brandPresetSel = container.querySelector("#brand-asset-preset");
+  const brandUrlInput = container.querySelector("#brand-asset-url");
+  const brandTargetSel = container.querySelector("#brand-asset-target");
+  const ghRepoInput = container.querySelector("#gh-dispatch-repo");
+  const ghTokenInput = container.querySelector("#gh-dispatch-token");
+  const ghActionsLink = container.querySelector("#gh-actions-link");
+  const dispatchBrandBtn = container.querySelector("#dispatch-brand-asset-btn");
+  const brandStatusEl = container.querySelector("#brand-asset-status");
+
+  if (ghRepoInput) {
+    const savedRepo = localStorage.getItem("cms_gh_dispatch_repo") || "WANG-WEI-HAO/website";
+    ghRepoInput.value = savedRepo;
+    if (ghActionsLink) ghActionsLink.href = `https://github.com/${savedRepo}/actions`;
+    ghRepoInput.addEventListener("input", () => {
+      const repo = ghRepoInput.value.trim() || "WANG-WEI-HAO/website";
+      localStorage.setItem("cms_gh_dispatch_repo", repo);
+      if (ghActionsLink) ghActionsLink.href = `https://github.com/${repo}/actions`;
+    });
+  }
+
+  if (ghTokenInput) {
+    ghTokenInput.value = localStorage.getItem("cms_gh_dispatch_token") || "";
+    ghTokenInput.addEventListener("input", () => {
+      localStorage.setItem("cms_gh_dispatch_token", ghTokenInput.value.trim());
+    });
+  }
+
+  if (brandPresetSel && brandUrlInput) {
+    brandPresetSel.addEventListener("change", () => {
+      if (brandPresetSel.value) brandUrlInput.value = brandPresetSel.value;
+    });
+  }
+
+  if (dispatchBrandBtn) {
+    dispatchBrandBtn.addEventListener("click", async () => {
+      const imageUrl = brandUrlInput?.value.trim() || "";
+      const target = brandTargetSel?.value || "both";
+      const repo = ghRepoInput?.value.trim() || "WANG-WEI-HAO/website";
+      const token = ghTokenInput?.value.trim() || "";
+
+      if (!imageUrl) {
+        showToast("請先選擇或輸入新圖片來源網址");
+        return;
+      }
+      if (!token) {
+        showToast("請輸入具備 Actions 權限的 GitHub Token");
+        return;
+      }
+
+      dispatchBrandBtn.disabled = true;
+      dispatchBrandBtn.textContent = "⏳ 正在觸發 GitHub Actions...";
+      if (brandStatusEl) brandStatusEl.textContent = "正在送出工作流程請求...";
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${repo}/actions/workflows/update-brand-assets.yml/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${token}`,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: {
+                image_url: imageUrl,
+                target,
+                site_url: window.location.origin
+              }
+            })
+          }
+        );
+
+        if (res.status === 204) {
+          showToast("已觸發自動更換與部署！約 30–60 秒後生效");
+          if (brandStatusEl) {
+            brandStatusEl.innerHTML = `✅ 已送出至 <code>${repo}</code>！請點「查看部署進度」確認綠勾完成後，再點「重整 LINE 分享快取」。`;
+          }
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          const msg = errData.message || `HTTP ${res.status}`;
+          showToast("觸發失敗：" + msg);
+          if (brandStatusEl) brandStatusEl.textContent = `❌ 失敗：${msg}（請確認 Token 具備 Actions: write 與 Contents: write 權限）`;
+        }
+      } catch (err) {
+        showToast("連線失敗：" + err.message);
+        if (brandStatusEl) brandStatusEl.textContent = `❌ 連線失敗：${err.message}`;
+      } finally {
+        dispatchBrandBtn.disabled = false;
+        dispatchBrandBtn.textContent = "🚀 一鍵更換並自動部署";
+      }
+    });
+  }
+
   const addMediaBtn = container.querySelector("#add-media-btn");
   if (addMediaBtn) {
     addMediaBtn.addEventListener("click", () => {
