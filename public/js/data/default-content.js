@@ -16,6 +16,21 @@ export const DEFAULT_SITE_CONTENT = {
   ],
   hiddenSections: {},
   customBlocks: [],
+  qrCard: {
+    url: "https://weihao-wang.web.app",
+    phone: "",
+    lineId: "",
+    fgColor: "#1f6b63",
+    fgColor2: "#c75b39",
+    useGradient: true,
+    gradientType: "linear",
+    bgColor: "#ffffff",
+    bodyStyle: "rounded",
+    eyeFrameStyle: "rounded",
+    eyeBallStyle: "circle",
+    logoMode: "brand",
+    customLogoUrl: ""
+  },
   theme: {
     preset: "warm-edu",
     primaryColor: "#1f6b63",

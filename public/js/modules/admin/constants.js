@@ -61,7 +61,8 @@ export const TABS = [
   { id: "props", label: "屬性" },
   { id: "layout", label: "區段" },
   { id: "media", label: "媒體" },
-  { id: "theme", label: "主題" }
+  { id: "theme", label: "主題" },
+  { id: "qrcode", label: "名片 QR" }
 ];
 
 export const PROP_SECTIONS = [

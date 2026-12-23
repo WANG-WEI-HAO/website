@@ -182,7 +182,7 @@ export function mountAdminEditor(container, initialData, options) {
 
   function switchTab(nextTarget) {
     if (!nextTarget) return;
-    if (["props", "layout", "media", "theme"].includes(nextTarget)) {
+    if (["props", "layout", "media", "theme", "qrcode"].includes(nextTarget)) {
       activeTab = nextTarget;
     } else {
       activeTab = "props";
@@ -369,6 +369,12 @@ export function mountAdminEditor(container, initialData, options) {
             markDirty();
             render();
             showToast("已刪除自訂區塊");
+            return;
+          }
+
+          if (e.target.closest("[data-open-digital-card]")) {
+            switchTab("qrcode");
+            options.onSelectSection?.();
             return;
           }
 

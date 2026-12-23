@@ -1,6 +1,7 @@
 import { THEME_PRESETS, showToast } from "./constants.js";
 import { setByPath } from "./editor-utils.js";
 import { buildGasCode } from "./gas-template.js";
+import { renderQrMonkeyCanvas, buildVCardString } from "../qr-monkey.js";
 
 export function bindInspectorEvents(ctx) {
   const {
@@ -195,12 +196,23 @@ export function bindInspectorEvents(ctx) {
     });
   }
 
+  const refreshQrPreview = () => {
+    const qrCanvas = panel.querySelector("#cms-qr-preview");
+    if (qrCanvas) {
+      renderQrMonkeyCanvas(qrCanvas, { ...(state.qrCard || {}), size: 520 }, state.hero);
+    }
+  };
+  refreshQrPreview();
+
   container.querySelectorAll("[data-path]").forEach((el) => {
     const eventName = el.tagName === "SELECT" ? "change" : "input";
     el.addEventListener(eventName, () => {
       pushSnapshot(true);
       const path = el.getAttribute("data-path");
-      setByPath(state, path, path === "theme.bannerHeight" ? Number(el.value) : el.value);
+      let val = el.value;
+      if (path === "theme.bannerHeight") val = Number(el.value);
+      if (path === "qrCard.useGradient") val = el.value === "true";
+      setByPath(state, path, val);
 
       const titleMatch = path.match(/^projects\.(\d+)\.title$/);
       if (titleMatch) {
@@ -215,9 +227,15 @@ export function bindInspectorEvents(ctx) {
         state.theme.preset = "custom";
       }
 
-      if (/^hero\.socialLinks\.\d+\.(platform|style)$/.test(path)) {
+      if (/^hero\.socialLinks\.\d+\.(platform|style)$/.test(path) || path === "qrCard.logoMode") {
         markDirty();
         render();
+        return;
+      }
+
+      if (path.startsWith("qrCard.")) {
+        refreshQrPreview();
+        markDirty();
         return;
       }
 
@@ -580,5 +598,32 @@ export function bindInspectorEvents(ctx) {
     });
   }
 
+  const dlQrBtn = container.querySelector("#btn-cms-qr-download");
+  if (dlQrBtn) {
+    dlQrBtn.addEventListener("click", async () => {
+      const hiCanvas = document.createElement("canvas");
+      await renderQrMonkeyCanvas(hiCanvas, { ...(state.qrCard || {}), size: 1000 }, state.hero);
+      const a = document.createElement("a");
+      a.href = hiCanvas.toDataURL("image/png");
+      a.download = "custom-qrcode-monkey.png";
+      a.click();
+      showToast("已下載高解析 QR Code（1000×1000 PNG）");
+    });
+  }
+
+  const dlVcfBtn = container.querySelector("#btn-cms-vcf-download");
+  if (dlVcfBtn) {
+    dlVcfBtn.addEventListener("click", () => {
+      const vcf = buildVCardString(state);
+      const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "digital-card.vcf";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已下載電子名片（digital-card.vcf）");
+    });
+  }
 }
 

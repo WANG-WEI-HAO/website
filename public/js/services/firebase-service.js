@@ -88,7 +88,11 @@ function mergeWithDefaults(saved = {}) {
     hiddenSections:
       saved.hiddenSections && typeof saved.hiddenSections === "object" && !Array.isArray(saved.hiddenSections)
         ? { ...saved.hiddenSections }
-        : {}
+        : {},
+    qrCard:
+      saved.qrCard && typeof saved.qrCard === "object"
+        ? { ...DEFAULT_SITE_CONTENT.qrCard, ...saved.qrCard }
+        : structuredClone(DEFAULT_SITE_CONTENT.qrCard)
   };
 }
 

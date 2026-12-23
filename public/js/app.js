@@ -13,8 +13,12 @@ import { renderCredentials } from "./modules/render-credentials.js";
 import { renderSocialProof, renderCooperation } from "./modules/render-trust.js";
 import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
 import { renderCustomBlock } from "./modules/render-custom-blocks.js";
+import { openDigitalCardModal } from "./modules/render-digital-card.js";
+
+let latestSiteData = null;
 
 function renderAllSections(data) {
+  latestSiteData = data;
   applyTheme(data.theme);
 
   const mainEl = document.getElementById("top");
@@ -191,12 +195,32 @@ function initCopyProtection() {
   });
 }
 
+function initDigitalCardTrigger() {
+  const hero = document.getElementById("hero-section");
+  if (!hero) return;
+  const open = () => {
+    if (latestSiteData) openDigitalCardModal(latestSiteData);
+  };
+  hero.addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-digital-card]")) {
+      open();
+    }
+  });
+  hero.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-open-digital-card]")) {
+      e.preventDefault();
+      open();
+    }
+  });
+}
+
 async function bootstrap() {
   document.body.classList.add("has-scroll-reveal");
   initMobileNav();
   initScrollProgress();
   initBackToTop();
   initCopyProtection();
+  initDigitalCardTrigger();
   initPwa();
 
   const verEl = document.getElementById("app-version");

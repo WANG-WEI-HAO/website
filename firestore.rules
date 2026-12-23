@@ -26,6 +26,7 @@ service cloud.firestore {
     //   - sectionOrder: list (optional, <= 20 items) - Ordered list of section IDs
     //   - hiddenSections: map (optional, <= 20 keys) - Boolean flags for hidden sections (may be empty)
     //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks (text, image+text, CTA, FAQ, divider)
+    //   - qrCard: map (optional, <= 20 keys) - QR code / digital business card settings
     //
     // Collection: siteHistory
     // Document ID: auto-generated / unique historyId
@@ -136,7 +137,8 @@ service cloud.firestore {
         'cooperation',
         'sectionOrder',
         'hiddenSections',
-        'customBlocks'
+        'customBlocks',
+        'qrCard'
       ];
       return docId == 'main' &&
              data is map &&
@@ -157,6 +159,7 @@ service cloud.firestore {
              (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 20)) &&
              (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 20)) &&
              (!('customBlocks' in data) || (data.customBlocks is list && data.customBlocks.size() <= 20)) &&
+             (!('qrCard' in data) || (data.qrCard is map && data.qrCard.keys().size() <= 20)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

@@ -1,4 +1,5 @@
 import { THEME_PRESETS, DEFAULT_SECTION_ORDER } from "./constants.js";
+import { DEFAULT_QR_CARD } from "../qr-monkey.js";
 
 export function setByPath(obj, path, value) {
   const keys = path.split(".");
@@ -20,6 +21,10 @@ export function normalizeEditorState(initialData) {
       bannerScrim: "medium"
     };
   }
+  state.qrCard = {
+    ...DEFAULT_QR_CARD,
+    ...(state.qrCard || {})
+  };
   if (!state.mediaLibrary) {
     state.mediaLibrary = { driveFolderUrl: "", items: [] };
   }
