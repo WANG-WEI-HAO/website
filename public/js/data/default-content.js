@@ -39,7 +39,16 @@ export const DEFAULT_SITE_CONTENT = {
     tintBgColor: "#eef5f3",
     radiusStyle: "rounded",
     bannerHeight: 440,
-    bannerScrim: "medium"
+    bannerScrim: "medium",
+    loader: {
+      enabled: true,
+      style: "orbit",
+      bgMode: "brand-dark",
+      title: "王煒豪 Wei-Hao Wang",
+      subtitle: "把興趣變成專業 · AI × 資訊科技",
+      duration: "normal",
+      showLogo: true
+    }
   },
   mediaLibrary: {
     driveFolderUrl: "https://drive.google.com/drive/folders/1vRrVfX6aLUnfnOXZe42u6V20dBMgic_E",

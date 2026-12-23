@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.8.7";
+const APP_VERSION = "v1.8.8";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   "/js/services/firebase-service.js",
   "/js/services/pwa-service.js",
   "/js/modules/apply-theme.js",
+  "/js/modules/loader.js",
   "/js/modules/media-utils.js",
   "/js/modules/social-icons.js",
   "/js/modules/render-hero.js",

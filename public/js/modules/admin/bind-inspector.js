@@ -3,6 +3,7 @@ import { setByPath } from "./editor-utils.js";
 import { buildGasCode } from "./gas-template.js";
 import { renderQrMonkeyCanvas, buildVCardString } from "../qr-monkey.js";
 import { openQrStudioModal } from "./qr-studio-modal.js";
+import { mountSiteLoader } from "../loader.js";
 
 export function bindInspectorEvents(ctx) {
   const {
@@ -313,6 +314,23 @@ export function bindInspectorEvents(ctx) {
       render();
     });
   });
+
+  const loaderShowLogoEl = container.querySelector("#loader-show-logo");
+  if (loaderShowLogoEl) {
+    loaderShowLogoEl.addEventListener("change", () => {
+      state.theme = state.theme || {};
+      state.theme.loader = state.theme.loader || {};
+      state.theme.loader.showLogo = loaderShowLogoEl.checked;
+      markDirty();
+    });
+  }
+
+  const previewLoaderBtn = container.querySelector("#preview-loader-btn");
+  if (previewLoaderBtn) {
+    previewLoaderBtn.addEventListener("click", () => {
+      mountSiteLoader(state, { preview: true });
+    });
+  }
 
   const brandPresetSel = container.querySelector("#brand-asset-preset");
   const brandUrlInput = container.querySelector("#brand-asset-url");

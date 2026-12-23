@@ -14,6 +14,7 @@ import { renderSocialProof, renderCooperation } from "./modules/render-trust.js"
 import { renderPhilosophy, renderContact } from "./modules/render-contact.js";
 import { renderCustomBlock } from "./modules/render-custom-blocks.js";
 import { openDigitalCardModal } from "./modules/render-digital-card.js";
+import { mountSiteLoader } from "./modules/loader.js";
 
 let latestSiteData = null;
 
@@ -227,7 +228,9 @@ async function bootstrap() {
   if (verEl) verEl.textContent = APP_VERSION;
 
   const initial = getCachedOrDefaultSiteContent();
+  const loader = mountSiteLoader(initial.data);
   renderAllSections(initial.data);
+  loader.finish();
 
   const remote = await fetchPublicSiteContent();
   if (remote && JSON.stringify(remote.data) !== JSON.stringify(initial.data)) {

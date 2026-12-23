@@ -69,6 +69,16 @@
   <link rel="stylesheet" href="css/public.css" />
 </head>
 <body>
+  <div id="site-loader" class="site-loader loader-style-orbit loader-bg-brand-dark" aria-hidden="true"></div>
+  <script>
+    try {
+      var d = JSON.parse(localStorage.getItem("wang_cms_local_draft") || "null");
+      var ld = d && d.theme && d.theme.loader;
+      if (ld && (ld.enabled === false || ld.style === "none")) {
+        document.getElementById("site-loader").remove();
+      }
+    } catch (e) {}
+  </script>
   <div id="pwa-banner" class="pwa-banner hidden" role="region" aria-label="安裝應用程式">
     <div class="container pwa-banner-inner">
       <span>將「王煒豪老師官網」加入主畫面，隨時快速開啟與離線瀏覽。</span>
@@ -114,10 +124,10 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>© 2026 王煒豪 Wei-Hao Wang · <span id="app-version">v1.8.7</span></p>
+      <p>© 2026 王煒豪 Wei-Hao Wang · <span id="app-version">v1.8.8</span></p>
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=1.8.7"></script>
+  <script type="module" src="js/app.js?v=1.8.8"></script>
 </body>
 </html>

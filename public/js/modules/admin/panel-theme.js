@@ -1,7 +1,13 @@
 import { THEME_PRESETS, escapeAttr } from "./constants.js";
+import {
+  LOADER_STYLE_OPTIONS,
+  LOADER_BG_OPTIONS,
+  LOADER_DURATION_OPTIONS
+} from "../loader.js";
 
 export function renderThemePanel(state) {
   const t = state.theme;
+  const ld = t.loader || {};
   const presetBtns = Object.entries(THEME_PRESETS)
     .map(
       ([key, p]) => `
@@ -63,6 +69,57 @@ export function renderThemePanel(state) {
           <option value="medium" ${t.bannerScrim === "medium" || !t.bannerScrim ? "selected" : ""}>適中（預設）</option>
           <option value="dark" ${t.bannerScrim === "dark" ? "selected" : ""}>高對比深色</option>
         </select>
+      </div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border-subtle); margin:18px 0;" />
+    <div class="repeater-item">
+      <div class="repeater-head" style="margin-bottom:8px;">
+        <strong>✨ 網站載入動畫（Preloader）設計</strong>
+      </div>
+      <div class="field-grid">
+        <div class="field-group">
+          <label>動畫樣式</label>
+          <select data-path="theme.loader.style">
+            ${LOADER_STYLE_OPTIONS.map(
+              (o) => `<option value="${o.value}" ${(ld.style || "orbit") === o.value ? "selected" : ""}>${o.label}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>背景配色</label>
+          <select data-path="theme.loader.bgMode">
+            ${LOADER_BG_OPTIONS.map(
+              (o) => `<option value="${o.value}" ${(ld.bgMode || "brand-dark") === o.value ? "selected" : ""}>${o.label}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>動畫展示時長</label>
+          <select data-path="theme.loader.duration">
+            ${LOADER_DURATION_OPTIONS.map(
+              (o) => `<option value="${o.value}" ${(ld.duration || "normal") === o.value ? "selected" : ""}>${o.label}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="field-group" style="display:flex; align-items:flex-end;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:10px 0;">
+            <input type="checkbox" id="loader-show-logo" ${ld.showLogo !== false ? "checked" : ""} />
+            <span>中央顯示 Q 版品牌 Logo</span>
+          </label>
+        </div>
+        <div class="field-group">
+          <label>主標題文字</label>
+          <input type="text" data-path="theme.loader.title" value="${escapeAttr(ld.title || "王煒豪 Wei-Hao Wang")}" placeholder="王煒豪 Wei-Hao Wang" />
+        </div>
+        <div class="field-group">
+          <label>副標 / 載入標語</label>
+          <input type="text" data-path="theme.loader.subtitle" value="${escapeAttr(ld.subtitle || "把興趣變成專業 · AI × 資訊科技")}" placeholder="把興趣變成專業 · AI × 資訊科技" />
+        </div>
+      </div>
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="preview-loader-btn">✨ 立即預覽載入動畫</button>
+        <span style="font-size:0.78rem; color:var(--text-secondary);">切換樣式或文字後可直接點擊預覽效果</span>
       </div>
     </div>
 
