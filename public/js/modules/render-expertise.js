@@ -7,19 +7,22 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
-export function renderExpertise(container, expertise) {
+export function renderExpertise(container, expertise, hiddenSub = {}) {
   if (!container || !expertise) return;
-  const cardsHtml = (expertise.items || [])
-    .map(
-      (item) => `
+  const showCards = !hiddenSub["expertise.cards"];
+  const cardsHtml = showCards
+    ? (expertise.items || [])
+        .map(
+          (item) => `
       <article class="expertise-card">
         <div class="expertise-num">${escapeHtml(item.code)}</div>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.description)}</p>
       </article>
     `
-    )
-    .join("");
+        )
+        .join("")
+    : "";
 
   container.innerHTML = `
     <div class="container">
@@ -28,7 +31,7 @@ export function renderExpertise(container, expertise) {
         <h2 class="section-title">${escapeHtml(expertise.title)}</h2>
         <p class="section-subtitle">${escapeHtml(expertise.subtitle)}</p>
       </div>
-      <div class="expertise-grid">${cardsHtml}</div>
+      ${showCards ? `<div class="expertise-grid">${cardsHtml}</div>` : ""}
     </div>
   `;
 }

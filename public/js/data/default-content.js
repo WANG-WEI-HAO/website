@@ -15,6 +15,7 @@ export const DEFAULT_SITE_CONTENT = {
     "contact"
   ],
   hiddenSections: {},
+  hiddenSubBlocks: {},
   customBlocks: [],
   qrCard: {
     url: "https://weihao-wang.web.app",

@@ -162,15 +162,16 @@ export function mountAdminEditor(container, initialData, options) {
       });
     }
 
-    renderHero(container.querySelector("#preview-hero"), state.hero);
-    renderAbout(container.querySelector("#preview-about"), state.about);
-    renderExpertise(container.querySelector("#preview-expertise"), state.expertise);
-    renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos);
-    renderSocialProof(container.querySelector("#preview-trust"), state.socialProof);
-    renderCredentials(container.querySelector("#preview-credentials"), state.credentials);
+    const hiddenSub = state.hiddenSubBlocks || {};
+    renderHero(container.querySelector("#preview-hero"), state.hero, hiddenSub);
+    renderAbout(container.querySelector("#preview-about"), state.about, hiddenSub);
+    renderExpertise(container.querySelector("#preview-expertise"), state.expertise, hiddenSub);
+    renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos, hiddenSub);
+    renderSocialProof(container.querySelector("#preview-trust"), state.socialProof, hiddenSub);
+    renderCredentials(container.querySelector("#preview-credentials"), state.credentials, hiddenSub);
     renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
-    renderCooperation(container.querySelector("#preview-cooperation"), state.cooperation);
-    renderContact(container.querySelector("#preview-contact"), state.contact);
+    renderCooperation(container.querySelector("#preview-cooperation"), state.cooperation, hiddenSub);
+    renderContact(container.querySelector("#preview-contact"), state.contact, hiddenSub);
 
     customMap.forEach((block, id) => {
       renderCustomBlock(container.querySelector(`#${id}`), block);

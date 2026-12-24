@@ -32,12 +32,16 @@ function getEmbedUrl(url = "") {
   return null;
 }
 
-export function renderProjects(container, projects = [], videos = []) {
+export function renderProjects(container, projects = [], videos = [], hiddenSub = {}) {
   if (!container) return;
+  const showFilter = !hiddenSub["projects.filter"];
+  const showCards = !hiddenSub["projects.cards"];
+  const showVideos = !hiddenSub["projects.videos"];
 
-  const cardsHtml = projects
-    .map(
-      (project) => `
+  const cardsHtml = showCards
+    ? projects
+        .map(
+          (project) => `
       <article class="project-card" data-category="${escapeHtml(project.category || "all")}">
         <div>
           <div class="project-meta">
@@ -54,18 +58,20 @@ export function renderProjects(container, projects = [], videos = []) {
         </div>
       </article>
     `
-    )
-    .join("");
+        )
+        .join("")
+    : "";
 
-  const videosHtml = (videos || [])
-    .map((v) => {
-      const rawUrl = String(v.url || "").trim();
-      const directVideo = isDirectVideoUrl(rawUrl);
-      const embedUrl = directVideo ? null : getEmbedUrl(rawUrl);
+  const videosHtml = showVideos
+    ? (videos || [])
+        .map((v) => {
+          const rawUrl = String(v.url || "").trim();
+          const directVideo = isDirectVideoUrl(rawUrl);
+          const embedUrl = directVideo ? null : getEmbedUrl(rawUrl);
 
-      let mediaHtml = `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 MP4 直連 / YouTube / Vimeo")}</small></div>`;
-      if (directVideo) {
-        mediaHtml = `
+          let mediaHtml = `<div class="video-placeholder"><span>${escapeHtml(v.category || "影像作品")}</span><small>${escapeHtml(v.duration || "支援 MP4 直連 / YouTube / Vimeo")}</small></div>`;
+          if (directVideo) {
+            mediaHtml = `
           <div class="video-frame custom-video-box">
             <video src="${escapeHtml(rawUrl)}" playsinline preload="metadata" oncontextmenu="return false;"></video>
             <div class="cv-controls">
@@ -75,11 +81,11 @@ export function renderProjects(container, projects = [], videos = []) {
               <button type="button" class="cv-btn cv-fs" aria-label="放大或縮小全螢幕">⛶</button>
             </div>
           </div>`;
-      } else if (embedUrl) {
-        mediaHtml = `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-      }
+          } else if (embedUrl) {
+            mediaHtml = `<div class="video-frame"><iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+          }
 
-      return `
+          return `
         <article class="video-card">
           ${mediaHtml}
           <div class="video-body">
@@ -92,8 +98,9 @@ export function renderProjects(container, projects = [], videos = []) {
           </div>
         </article>
       `;
-    })
-    .join("");
+        })
+        .join("")
+    : "";
 
   container.innerHTML = `
     <div class="container">
@@ -103,14 +110,19 @@ export function renderProjects(container, projects = [], videos = []) {
         <p class="section-subtitle">結合實際成效與系統運作架構，展示已上線維運的自動化工具、教學平台與服務網站。</p>
       </div>
 
+      ${
+        showFilter && showCards
+          ? `
       <div class="filter-bar" role="group" aria-label="作品分類篩選">
         <button type="button" class="filter-btn active" data-filter="all">全部作品</button>
         <button type="button" class="filter-btn" data-filter="edu">教學與學習</button>
         <button type="button" class="filter-btn" data-filter="community">社群與資訊網</button>
         <button type="button" class="filter-btn" data-filter="automation">自動化與系統</button>
-      </div>
+      </div>`
+          : ""
+      }
 
-      <div class="projects-grid">${cardsHtml}</div>
+      ${showCards ? `<div class="projects-grid">${cardsHtml}</div>` : ""}
 
       ${
         videosHtml

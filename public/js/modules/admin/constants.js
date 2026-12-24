@@ -98,3 +98,67 @@ export const CUSTOM_BLOCK_TYPES = [
   { type: "faq", label: "問答清單", icon: "❓" },
   { type: "divider", label: "分隔線", icon: "➖" }
 ];
+
+export const SECTION_VISIBILITY_META = {
+  hero: {
+    sections: [{ id: "hero-section", label: "顯示整個「首頁 Hero」區塊" }],
+    subBlocks: [
+      { key: "hero.cover", label: "頂部封面橫幅" },
+      { key: "hero.services", label: "服務標籤列" },
+      { key: "hero.actions", label: "主要行動按鈕" },
+      { key: "hero.socialLinks", label: "社群帳號方塊" }
+    ]
+  },
+  about: {
+    sections: [{ id: "about", label: "顯示整個「關於我」區塊" }],
+    subBlocks: [
+      { key: "about.banner", label: "故事插畫橫幅" },
+      { key: "about.items", label: "個人亮點清單" }
+    ]
+  },
+  expertise: {
+    sections: [{ id: "expertise", label: "顯示整個「教學專長」區塊" }],
+    subBlocks: [{ key: "expertise.cards", label: "專長卡片列表" }]
+  },
+  projects: {
+    sections: [{ id: "projects", label: "顯示整個「作品與影音」區塊" }],
+    subBlocks: [
+      { key: "projects.filter", label: "作品分類篩選" },
+      { key: "projects.cards", label: "網站作品卡片" },
+      { key: "projects.videos", label: "影音剪輯作品區" }
+    ]
+  },
+  videos: {
+    sections: [{ id: "projects", label: "顯示整個「作品與影音」區塊" }],
+    subBlocks: [{ key: "projects.videos", label: "影音剪輯作品區" }]
+  },
+  trust: {
+    sections: [
+      { id: "trust-section", label: "顯示「合作足跡與回饋」" },
+      { id: "cooperation-section", label: "顯示「合作流程與 FAQ」" }
+    ],
+    subBlocks: [
+      { key: "trust.partners", label: "合作單位徽章" },
+      { key: "trust.testimonials", label: "師長與業主回饋" },
+      { key: "cooperation.steps", label: "合作流程步驟" },
+      { key: "cooperation.faq", label: "常見問題 FAQ" }
+    ]
+  },
+  credentials: {
+    sections: [{ id: "credentials", label: "顯示整個「學經歷與認證」區塊" }],
+    subBlocks: [
+      { key: "credentials.experiences", label: "學經歷背景" },
+      { key: "credentials.certifications", label: "專業認證清單" }
+    ]
+  },
+  contact: {
+    sections: [
+      { id: "contact", label: "顯示「聯絡合作」區塊" },
+      { id: "philosophy-section", label: "顯示「教學理念橫幅」" }
+    ],
+    subBlocks: [
+      { key: "contact.info", label: "左側合作項目與信箱卡片" },
+      { key: "contact.form", label: "右側聯絡諮詢表單" }
+    ]
+  }
+};

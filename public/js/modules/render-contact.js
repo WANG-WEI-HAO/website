@@ -28,23 +28,19 @@ export function renderPhilosophy(container, philosophy) {
   `;
 }
 
-export function renderContact(container, contact) {
+export function renderContact(container, contact, hiddenSub = {}) {
   if (!container || !contact) return;
+  const showInfo = !hiddenSub["contact.info"];
+  const showForm = !hiddenSub["contact.form"];
+  const singleCol = (showInfo && !showForm) || (!showInfo && showForm);
 
   const emailAddress = contact.email || "1999wangweihao@gmail.com";
   const topicsHtml = (contact.topics || [])
     .map((topic) => `<li>${escapeHtml(topic)}</li>`)
     .join("");
 
-  container.innerHTML = `
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label">Contact</span>
-        <h2 class="section-title">${escapeHtml(contact.title || "聯絡與合作方式")}</h2>
-        <p class="section-subtitle">${escapeHtml(contact.subtitle)}</p>
-      </div>
-
-      <div class="contact-grid">
+  const infoHtml = showInfo
+    ? `
         <div class="contact-info-card">
           <h3 style="margin-top: 0;">合作項目</h3>
           <ul class="contact-topics">${topicsHtml}</ul>
@@ -58,8 +54,11 @@ export function renderContact(container, contact) {
           <a href="${escapeHtml(contact.githubUrl || "https://github.com/WANG-WEI-HAO")}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;">
             瀏覽 GitHub（WANG-WEI-HAO） ↗
           </a>
-        </div>
+        </div>`
+    : "";
 
+  const formHtml = showForm
+    ? `
         <form id="contact-form" class="contact-form">
           <div class="form-row">
             <label for="sender-name">您的稱呼／學校或單位</label>
@@ -87,8 +86,25 @@ export function renderContact(container, contact) {
             ${contact.formEndpoint ? "送出合作諮詢" : "送出諮詢並開啟郵件草稿"}
           </button>
           <div id="contact-form-status" class="form-feedback" aria-live="polite"></div>
-        </form>
+        </form>`
+    : "";
+
+  container.innerHTML = `
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Contact</span>
+        <h2 class="section-title">${escapeHtml(contact.title || "聯絡與合作方式")}</h2>
+        <p class="section-subtitle">${escapeHtml(contact.subtitle)}</p>
       </div>
+
+      ${
+        showInfo || showForm
+          ? `<div class="contact-grid" ${singleCol ? 'style="grid-template-columns:1fr;"' : ""}>
+              ${infoHtml}
+              ${formHtml}
+            </div>`
+          : ""
+      }
     </div>
   `;
 

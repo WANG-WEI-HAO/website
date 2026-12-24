@@ -18,15 +18,16 @@ service cloud.firestore {
     //   - philosophy: map (required, 1..20 keys) - Educational philosophy & quotes
     //   - contact: map (required, 1..20 keys) - Public contact channels & inquiry settings
     //   - updatedAt: timestamp (required) - Last publish timestamp (must be close to request.time)
-    //   - theme: map (optional, <= 20 keys) - Visual theme & appearance settings
+    //   - theme: map (optional, <= 30 keys) - Visual theme & appearance settings
     //   - mediaLibrary: map (optional, <= 10 keys) - Media library assets & configuration
     //   - videos: list (optional, <= 20 items) - Featured video entries
     //   - socialProof: map (optional, <= 10 keys) - Social proof metrics & testimonials
     //   - cooperation: map (optional, <= 10 keys) - Cooperation & partnership details
     //   - sectionOrder: list (optional, <= 20 items) - Ordered list of section IDs
-    //   - hiddenSections: map (optional, <= 20 keys) - Boolean flags for hidden sections (may be empty)
+    //   - hiddenSections: map (optional, <= 30 keys) - Boolean flags for hidden sections (may be empty)
+    //   - hiddenSubBlocks: map (optional, <= 50 keys) - Boolean flags for hidden sub-blocks (may be empty)
     //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks (text, image+text, CTA, FAQ, divider)
-    //   - qrCard: map (optional, <= 20 keys) - QR code / digital business card settings
+    //   - qrCard: map (optional, <= 50 keys) - QR code / digital business card settings
     //
     // Collection: siteHistory
     // Document ID: auto-generated / unique historyId
@@ -137,6 +138,7 @@ service cloud.firestore {
         'cooperation',
         'sectionOrder',
         'hiddenSections',
+        'hiddenSubBlocks',
         'customBlocks',
         'qrCard'
       ];
@@ -151,15 +153,16 @@ service cloud.firestore {
              isValidSectionMapOrList(data.credentials, 30, 50) &&
              isValidSectionMap(data.philosophy, 20) &&
              isValidSectionMap(data.contact, 20) &&
-             (!('theme' in data) || (data.theme is map && data.theme.size() <= 20)) &&
+             (!('theme' in data) || (data.theme is map && data.theme.size() <= 30)) &&
              (!('mediaLibrary' in data) || (data.mediaLibrary is map && data.mediaLibrary.size() <= 10)) &&
              (!('videos' in data) || (data.videos is list && data.videos.size() <= 20)) &&
              (!('socialProof' in data) || (data.socialProof is map && data.socialProof.size() <= 10)) &&
              (!('cooperation' in data) || (data.cooperation is map && data.cooperation.size() <= 10)) &&
              (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 20)) &&
-             (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 20)) &&
+             (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 30)) &&
+             (!('hiddenSubBlocks' in data) || (data.hiddenSubBlocks is map && data.hiddenSubBlocks.keys().size() <= 50)) &&
              (!('customBlocks' in data) || (data.customBlocks is list && data.customBlocks.size() <= 20)) &&
-             (!('qrCard' in data) || (data.qrCard is map && data.qrCard.keys().size() <= 20)) &&
+             (!('qrCard' in data) || (data.qrCard is map && data.qrCard.keys().size() <= 50)) &&
              isRecentTimestamp(data.updatedAt);
     }
 

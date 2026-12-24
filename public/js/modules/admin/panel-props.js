@@ -1,8 +1,11 @@
 import { SOCIAL_PLATFORMS, SOCIAL_STYLES, getSocialTileInlineStyle } from "../social-icons.js";
-import { PROP_SECTIONS, CUSTOM_BLOCK_TYPES, escapeAttr } from "./constants.js";
+import { PROP_SECTIONS, CUSTOM_BLOCK_TYPES, SECTION_VISIBILITY_META, escapeAttr } from "./constants.js";
 
 export function renderPropsPanel(state, activeSection) {
   const sec = activeSection;
+  const hiddenSec = state.hiddenSections || {};
+  const hiddenSub = state.hiddenSubBlocks || {};
+
   const customOptions = (state.customBlocks || [])
     .map(
       (b) =>
@@ -19,6 +22,48 @@ export function renderPropsPanel(state, activeSection) {
       <select id="prop-section-select">${switcherOptions}</select>
     </div>
   `;
+
+  const visMeta = sec.startsWith("custom-")
+    ? { sections: [{ id: sec, label: "顯示此自訂區塊" }], subBlocks: [] }
+    : SECTION_VISIBILITY_META[sec];
+
+  const visibilityBarHtml = visMeta
+    ? `
+      <div class="repeater-item" style="margin-bottom:14px; padding:10px 12px;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom:8px;">👁️ 顯示與隱藏設定（整區／小元件）</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px 14px;">
+          ${(visMeta.sections || [])
+            .map(
+              (s) => `
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">
+                <input type="checkbox" data-toggle-sec-vis="${escapeAttr(s.id)}" ${!hiddenSec[s.id] ? "checked" : ""} />
+                <span>${escapeAttr(s.label)}</span>
+              </label>
+            `
+            )
+            .join("")}
+        </div>
+        ${
+          visMeta.subBlocks?.length
+            ? `
+          <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-subtle);">
+            ${visMeta.subBlocks
+              .map(
+                (sb) => `
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; color:var(--text-secondary); cursor:pointer;">
+                  <input type="checkbox" data-toggle-sub-vis="${escapeAttr(sb.key)}" ${!hiddenSub[sb.key] ? "checked" : ""} />
+                  <span>${escapeAttr(sb.label)}</span>
+                </label>
+              `
+              )
+              .join("")}
+          </div>
+        `
+            : ""
+        }
+      </div>
+    `
+    : "";
 
   const renderSectionProps = () => {
   if (sec.startsWith("custom-")) {
@@ -612,5 +657,5 @@ export function renderPropsPanel(state, activeSection) {
   `;
   };
 
-  return switcherHtml + renderSectionProps();
+  return switcherHtml + visibilityBarHtml + renderSectionProps();
 }

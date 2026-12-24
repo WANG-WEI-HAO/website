@@ -7,30 +7,37 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
-export function renderCredentials(container, credentials) {
+export function renderCredentials(container, credentials, hiddenSub = {}) {
   if (!container || !credentials) return;
+  const showExp = !hiddenSub["credentials.experiences"];
+  const showCert = !hiddenSub["credentials.certifications"];
+  const singleCol = (showExp && !showCert) || (!showExp && showCert);
 
-  const expHtml = (credentials.experiences || [])
-    .map(
-      (item) => `
+  const expHtml = showExp
+    ? (credentials.experiences || [])
+        .map(
+          (item) => `
       <li>
         <span class="timeline-title">${escapeHtml(item.title)}</span>
         <span class="timeline-sub">${escapeHtml(item.subtitle)}</span>
       </li>
     `
-    )
-    .join("");
+        )
+        .join("")
+    : "";
 
-  const certHtml = (credentials.certifications || [])
-    .map(
-      (cert) => `
+  const certHtml = showCert
+    ? (credentials.certifications || [])
+        .map(
+          (cert) => `
       <li>
         <span class="cert-dot" aria-hidden="true"></span>
         <span><strong>${escapeHtml(cert.name)}</strong>${escapeHtml(cert.detail || "")}</span>
       </li>
     `
-    )
-    .join("");
+        )
+        .join("")
+    : "";
 
   container.innerHTML = `
     <div class="container">
@@ -39,16 +46,14 @@ export function renderCredentials(container, credentials) {
         <h2 class="section-title">學經歷與專業認證</h2>
         <p class="section-subtitle">結合資訊工程底蘊、師資培育訓練與跨齡教學服務經驗。</p>
       </div>
-      <div class="cred-grid">
-        <div class="panel">
-          <h3>學經歷與教學足跡</h3>
-          <ul class="timeline-list">${expHtml}</ul>
-        </div>
-        <div class="panel">
-          <h3>專業認證</h3>
-          <ul class="cert-list">${certHtml}</ul>
-        </div>
-      </div>
+      ${
+        showExp || showCert
+          ? `<div class="cred-grid" ${singleCol ? 'style="grid-template-columns:1fr;"' : ""}>
+              ${showExp ? `<div class="panel"><h3>學經歷與教學足跡</h3><ul class="timeline-list">${expHtml}</ul></div>` : ""}
+              ${showCert ? `<div class="panel"><h3>專業認證</h3><ul class="cert-list">${certHtml}</ul></div>` : ""}
+            </div>`
+          : ""
+      }
     </div>
   `;
 }

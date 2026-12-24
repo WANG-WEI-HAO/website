@@ -30,6 +30,38 @@ export function bindInspectorEvents(ctx) {
     });
   }
 
+  panel.querySelectorAll("[data-toggle-sec-vis]").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      const secId = chk.getAttribute("data-toggle-sec-vis");
+      if (!secId) return;
+      pushSnapshot();
+      state.hiddenSections = state.hiddenSections || {};
+      if (chk.checked) {
+        delete state.hiddenSections[secId];
+      } else {
+        state.hiddenSections[secId] = true;
+      }
+      markDirty();
+      renderPreview();
+    });
+  });
+
+  panel.querySelectorAll("[data-toggle-sub-vis]").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      const subKey = chk.getAttribute("data-toggle-sub-vis");
+      if (!subKey) return;
+      pushSnapshot();
+      state.hiddenSubBlocks = state.hiddenSubBlocks || {};
+      if (chk.checked) {
+        delete state.hiddenSubBlocks[subKey];
+      } else {
+        state.hiddenSubBlocks[subKey] = true;
+      }
+      markDirty();
+      renderPreview();
+    });
+  });
+
   const heroServicesInput = panel.querySelector("#hero-services-input");
   if (heroServicesInput) {
     heroServicesInput.addEventListener("input", () => {
