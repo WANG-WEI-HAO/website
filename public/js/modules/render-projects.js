@@ -32,11 +32,15 @@ function getEmbedUrl(url = "") {
   return null;
 }
 
-export function renderProjects(container, projects = [], videos = [], hiddenSub = {}) {
+export function renderProjects(container, projects = [], videos = [], hiddenSub = {}, sectionTitles = {}) {
   if (!container) return;
   const showFilter = !hiddenSub["projects.filter"];
   const showCards = !hiddenSub["projects.cards"];
   const showVideos = !hiddenSub["projects.videos"];
+  const projTitle = sectionTitles.projectsTitle || "線上作品與系統實績";
+  const projSub = sectionTitles.projectsSubtitle || "結合實際成效與系統運作架構，展示已上線維運的自動化工具、教學平台與服務網站。";
+  const vidTitle = sectionTitles.videosTitle || "Adobe Premiere 影像剪輯作品";
+  const vidSub = sectionTitles.videosSubtitle || "從企劃分鏡到 Adobe Premiere 節奏剪輯與後製調色。";
 
   const cardsHtml = showCards
     ? projects
@@ -106,8 +110,8 @@ export function renderProjects(container, projects = [], videos = [], hiddenSub 
     <div class="container">
       <div class="section-header">
         <span class="section-label">Websites &amp; Projects</span>
-        <h2 class="section-title">線上作品與系統實績</h2>
-        <p class="section-subtitle">結合實際成效與系統運作架構，展示已上線維運的自動化工具、教學平台與服務網站。</p>
+        <h2 class="section-title">${escapeHtml(projTitle)}</h2>
+        <p class="section-subtitle">${escapeHtml(projSub)}</p>
       </div>
 
       ${
@@ -130,8 +134,8 @@ export function renderProjects(container, projects = [], videos = [], hiddenSub 
         <div class="videos-block">
           <div class="section-header" style="margin-bottom:24px;">
             <span class="section-label">Video &amp; Premiere Showreel</span>
-            <h3 class="section-title" style="font-size:1.45rem;">Adobe Premiere 影像剪輯作品</h3>
-            <p class="section-subtitle">從企劃分鏡到 Adobe Premiere 節奏剪輯與後製調色。</p>
+            <h3 class="section-title" style="font-size:1.45rem;">${escapeHtml(vidTitle)}</h3>
+            <p class="section-subtitle">${escapeHtml(vidSub)}</p>
           </div>
           <div class="videos-grid">${videosHtml}</div>
         </div>

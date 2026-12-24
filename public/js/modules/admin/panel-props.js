@@ -65,6 +65,11 @@ export function renderPropsPanel(state, activeSection) {
     `
     : "";
 
+  const moveBtns = (arrPath, idx, len) => `
+    <button type="button" class="btn btn-secondary btn-sm" data-move-item="${arrPath}:${idx}:-1" ${idx === 0 ? "disabled" : ""} title="上移">↑</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-move-item="${arrPath}:${idx}:1" ${idx === len - 1 ? "disabled" : ""} title="下移">↓</button>
+  `;
+
   const renderSectionProps = () => {
   if (sec.startsWith("custom-")) {
     const cIdx = (state.customBlocks || []).findIndex((b) => b.id === sec);
@@ -88,7 +93,10 @@ export function renderPropsPanel(state, activeSection) {
             <div class="repeater-item">
               <div class="repeater-head">
                 <strong>Q${qIdx + 1}</strong>
-                <button type="button" class="btn btn-danger btn-sm" data-del-custom-faq="${cIdx}:${qIdx}">刪除</button>
+                <div class="repeater-actions">
+                  ${moveBtns(`customBlocks.${cIdx}.items`, qIdx, (b.items || []).length)}
+                  <button type="button" class="btn btn-danger btn-sm" data-del-custom-faq="${cIdx}:${qIdx}">刪除</button>
+                </div>
               </div>
               <div class="field-group">
                 <label>問題</label>
@@ -260,11 +268,15 @@ export function renderPropsPanel(state, activeSection) {
 
   if (sec === "about") {
     const a = state.about;
-    const itemsHtml = (a.items || [])
+    const items = a.items || [];
+    const itemsHtml = items
       .map(
         (item, i) => `
         <div class="repeater-item">
-          <div class="repeater-head"><strong>故事段落 #${i + 1}</strong></div>
+          <div class="repeater-head">
+            <strong>故事段落 #${i + 1}</strong>
+            <div class="repeater-actions">${moveBtns("about.items", i, items.length)}</div>
+          </div>
           <div class="field-group">
             <label>標題</label>
             <input data-path="about.items.${i}.title" value="${escapeAttr(item.title)}" />
@@ -294,11 +306,15 @@ export function renderPropsPanel(state, activeSection) {
 
   if (sec === "expertise") {
     const e = state.expertise;
-    const itemsHtml = (e.items || [])
+    const items = e.items || [];
+    const itemsHtml = items
       .map(
         (item, i) => `
         <div class="repeater-item">
-          <div class="repeater-head"><strong>專長卡片 #${i + 1}</strong></div>
+          <div class="repeater-head">
+            <strong>專長卡片 #${i + 1}</strong>
+            <div class="repeater-actions">${moveBtns("expertise.items", i, items.length)}</div>
+          </div>
           <div class="field-grid">
             <div class="field-group">
               <label>英文標籤</label>
@@ -320,6 +336,14 @@ export function renderPropsPanel(state, activeSection) {
 
     return `
       <h2>教學專長與實務亮點</h2>
+      <div class="field-group">
+        <label>區塊標題</label>
+        <input data-path="expertise.title" value="${escapeAttr(e.title || "教學與實務專長")}" />
+      </div>
+      <div class="field-group">
+        <label>區塊副標</label>
+        <textarea rows="2" data-path="expertise.subtitle">${escapeAttr(e.subtitle || "")}</textarea>
+      </div>
       <div class="repeater-list">${itemsHtml}</div>
     `;
   }
@@ -380,10 +404,19 @@ export function renderPropsPanel(state, activeSection) {
       )
       .join("");
 
+    const st = state.theme?.sectionTitles || {};
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
         <h2 style="margin:0;">線上作品與網站管理（共 ${state.projects.length} 項）</h2>
         <button type="button" id="add-project-btn" class="btn btn-primary btn-sm">＋ 新增作品網站</button>
+      </div>
+      <div class="field-group">
+        <label>區塊主標題</label>
+        <input data-path="theme.sectionTitles.projectsTitle" value="${escapeAttr(st.projectsTitle || "線上作品與系統實績")}" />
+      </div>
+      <div class="field-group">
+        <label>區塊副標說明</label>
+        <textarea rows="2" data-path="theme.sectionTitles.projectsSubtitle">${escapeAttr(st.projectsSubtitle || "結合實際成效與系統運作架構，展示已上線維運的自動化工具、教學平台與服務網站。")}</textarea>
       </div>
       <div class="repeater-list">${cardsHtml}</div>
     `;
@@ -391,13 +424,17 @@ export function renderPropsPanel(state, activeSection) {
 
   if (sec === "videos") {
     const videos = state.videos || [];
+    const st = state.theme?.sectionTitles || {};
     const videosHtml = videos
       .map(
         (v, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>影音作品 #${i + 1} ${escapeAttr(v.title)}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-video="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("videos", i, videos.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-video="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field-group">
@@ -434,6 +471,14 @@ export function renderPropsPanel(state, activeSection) {
         </div>
         <button type="button" id="add-video-btn" class="btn btn-primary btn-sm">＋ 新增影音作品</button>
       </div>
+      <div class="field-group">
+        <label>影音區標題</label>
+        <input data-path="theme.sectionTitles.videosTitle" value="${escapeAttr(st.videosTitle || "Adobe Premiere 影像剪輯作品")}" />
+      </div>
+      <div class="field-group">
+        <label>影音區副標說明</label>
+        <input data-path="theme.sectionTitles.videosSubtitle" value="${escapeAttr(st.videosSubtitle || "從企劃分鏡到 Adobe Premiere 節奏剪輯與後製調色。")}" />
+      </div>
       <div class="repeater-list">${videosHtml}</div>
     `;
   }
@@ -441,14 +486,20 @@ export function renderPropsPanel(state, activeSection) {
   if (sec === "trust") {
     const sp = state.socialProof || { partners: [], testimonials: [] };
     const coop = state.cooperation || { steps: [], faqs: [] };
+    const tList = sp.testimonials || [];
+    const sList = coop.steps || [];
+    const fList = coop.faqs || [];
 
-    const testimonialsHtml = (sp.testimonials || [])
+    const testimonialsHtml = tList
       .map(
         (t, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>夥伴見證 #${i + 1}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-testimonial="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("socialProof.testimonials", i, tList.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-testimonial="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field-group">
@@ -469,13 +520,16 @@ export function renderPropsPanel(state, activeSection) {
       )
       .join("");
 
-    const stepsHtml = (coop.steps || [])
+    const stepsHtml = sList
       .map(
         (s, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>合作步驟 #${i + 1}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-step="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("cooperation.steps", i, sList.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-step="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field-group">
@@ -496,13 +550,16 @@ export function renderPropsPanel(state, activeSection) {
       )
       .join("");
 
-    const faqsHtml = (coop.faqs || [])
+    const faqsHtml = fList
       .map(
         (f, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>常見問題 #${i + 1}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-faq="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("cooperation.faqs", i, fList.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-faq="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field-group full">
@@ -521,25 +578,43 @@ export function renderPropsPanel(state, activeSection) {
 
     return `
       <h2>合作足跡、見證與流程管理</h2>
+      <div class="field-grid">
+        <div class="field-group">
+          <label>見證區標題</label>
+          <input data-path="socialProof.title" value="${escapeAttr(sp.title || "合作足跡與夥伴回饋")}" />
+        </div>
+        <div class="field-group">
+          <label>流程與問答區標題</label>
+          <input data-path="cooperation.title" value="${escapeAttr(coop.title || "合作流程與常見問題")}" />
+        </div>
+        <div class="field-group full">
+          <label>見證區副標</label>
+          <input data-path="socialProof.subtitle" value="${escapeAttr(sp.subtitle || "")}" />
+        </div>
+        <div class="field-group full">
+          <label>流程與問答區副標</label>
+          <input data-path="cooperation.subtitle" value="${escapeAttr(coop.subtitle || "")}" />
+        </div>
+      </div>
       <div class="field-group">
         <label>合作與服務單位標籤（以全形或半形逗號分隔）</label>
         <input id="partners-csv-input" value="${escapeAttr((sp.partners || []).join("、"))}" placeholder="臺中教育大學、發一崇德台中道場、安心裝修 Anxin Reno" />
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
-        <strong>合作夥伴回饋（${(sp.testimonials || []).length} 則）</strong>
+        <strong>合作夥伴回饋（${tList.length} 則）</strong>
         <button type="button" id="add-testimonial-btn" class="btn btn-secondary btn-sm">＋ 新增見證</button>
       </div>
       <div class="repeater-list" style="margin-bottom:24px;">${testimonialsHtml}</div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
-        <strong>合作流程步驟（${(coop.steps || []).length} 步）</strong>
+        <strong>合作流程步驟（${sList.length} 步）</strong>
         <button type="button" id="add-step-btn" class="btn btn-secondary btn-sm">＋ 新增步驟</button>
       </div>
       <div class="repeater-list" style="margin-bottom:24px;">${stepsHtml}</div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 12px;">
-        <strong>常見問題 FAQ（${(coop.faqs || []).length} 題）</strong>
+        <strong>常見問題 FAQ（${fList.length} 題）</strong>
         <button type="button" id="add-faq-btn" class="btn btn-secondary btn-sm">＋ 新增問題</button>
       </div>
       <div class="repeater-list">${faqsHtml}</div>
@@ -547,13 +622,18 @@ export function renderPropsPanel(state, activeSection) {
   }
 
   if (sec === "credentials") {
-    const exps = (state.credentials.experiences || [])
+    const expList = state.credentials.experiences || [];
+    const certList = state.credentials.certifications || [];
+    const exps = expList
       .map(
         (exp, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>學經歷 #${i + 1}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-exp="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("credentials.experiences", i, expList.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-exp="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-group">
             <label>標題</label>
@@ -568,13 +648,16 @@ export function renderPropsPanel(state, activeSection) {
       )
       .join("");
 
-    const certs = (state.credentials.certifications || [])
+    const certs = certList
       .map(
         (cert, i) => `
         <div class="repeater-item">
           <div class="repeater-head">
             <strong>認證 #${i + 1}</strong>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-cert="${i}">刪除</button>
+            <div class="repeater-actions">
+              ${moveBtns("credentials.certifications", i, certList.length)}
+              <button type="button" class="btn btn-danger btn-sm" data-delete-cert="${i}">刪除</button>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field-group">
@@ -593,7 +676,26 @@ export function renderPropsPanel(state, activeSection) {
 
     return `
       <h2>學經歷與專業認證</h2>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="field-grid">
+        <div class="field-group">
+          <label>區塊主標題</label>
+          <input data-path="credentials.title" value="${escapeAttr(state.credentials.title || "學經歷與專業認證")}" />
+        </div>
+        <div class="field-group">
+          <label>區塊副標說明</label>
+          <input data-path="credentials.subtitle" value="${escapeAttr(state.credentials.subtitle || "結合資訊工程底蘊、師資培育訓練與跨齡教學服務經驗。")}" />
+        </div>
+        <div class="field-group">
+          <label>左欄標題（學經歷）</label>
+          <input data-path="credentials.experiencesTitle" value="${escapeAttr(state.credentials.experiencesTitle || "學經歷與教學足跡")}" />
+        </div>
+        <div class="field-group">
+          <label>右欄標題（認證）</label>
+          <input data-path="credentials.certificationsTitle" value="${escapeAttr(state.credentials.certificationsTitle || "專業認證")}" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0;">
         <strong>學經歷項目</strong>
         <button type="button" id="add-exp-btn" class="btn btn-secondary btn-sm">＋ 新增學經歷</button>
       </div>
@@ -610,6 +712,16 @@ export function renderPropsPanel(state, activeSection) {
   // contact & philosophy
   return `
     <h2>教學理念與聯絡資訊</h2>
+    <div class="field-grid">
+      <div class="field-group">
+        <label>教學理念標題</label>
+        <input data-path="philosophy.title" value="${escapeAttr(state.philosophy.title || "教學與實作理念")}" />
+      </div>
+      <div class="field-group">
+        <label>理念橫幅按鈕文字</label>
+        <input data-path="philosophy.ctaText" value="${escapeAttr(state.philosophy.ctaText || "預約課程或合作諮詢")}" />
+      </div>
+    </div>
     <div class="field-group">
       <label>教學理念內文</label>
       <textarea rows="3" data-path="philosophy.body">${escapeAttr(state.philosophy.body)}</textarea>
@@ -619,6 +731,18 @@ export function renderPropsPanel(state, activeSection) {
       <input data-path="philosophy.imageUrl" value="${escapeAttr(state.philosophy.imageUrl || "assets/philosophy.jpg")}" />
     </div>
     <div class="field-grid">
+      <div class="field-group">
+        <label>聯絡區主標題</label>
+        <input data-path="contact.title" value="${escapeAttr(state.contact.title || "聯絡與合作方式")}" />
+      </div>
+      <div class="field-group">
+        <label>左側合作卡片標題</label>
+        <input data-path="contact.infoTitle" value="${escapeAttr(state.contact.infoTitle || "合作項目")}" />
+      </div>
+      <div class="field-group full">
+        <label>聯絡區副標說明</label>
+        <input data-path="contact.subtitle" value="${escapeAttr(state.contact.subtitle || "")}" />
+      </div>
       <div class="field-group">
         <label>對外聯絡信箱</label>
         <input data-path="contact.email" value="${escapeAttr(state.contact.email)}" />

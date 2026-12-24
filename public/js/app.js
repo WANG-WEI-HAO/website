@@ -77,7 +77,7 @@ function renderAllSections(data) {
   renderHero(document.getElementById("hero-section"), data.hero, hiddenSub);
   renderAbout(document.getElementById("about"), data.about, hiddenSub);
   renderExpertise(document.getElementById("expertise"), data.expertise, hiddenSub);
-  renderProjects(document.getElementById("projects"), data.projects, data.videos, hiddenSub);
+  renderProjects(document.getElementById("projects"), data.projects, data.videos, hiddenSub, data.theme?.sectionTitles || {});
   renderSocialProof(document.getElementById("trust-section"), data.socialProof, hiddenSub);
   renderCredentials(document.getElementById("credentials"), data.credentials, hiddenSub);
   renderPhilosophy(document.getElementById("philosophy-section"), data.philosophy);

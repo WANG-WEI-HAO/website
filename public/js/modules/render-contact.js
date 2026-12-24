@@ -42,7 +42,7 @@ export function renderContact(container, contact, hiddenSub = {}) {
   const infoHtml = showInfo
     ? `
         <div class="contact-info-card">
-          <h3 style="margin-top: 0;">合作項目</h3>
+          <h3 style="margin-top: 0;">${escapeHtml(contact.infoTitle || "合作項目")}</h3>
           <ul class="contact-topics">${topicsHtml}</ul>
 
           <div class="email-box">

@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.9.3";
+const APP_VERSION = "v1.9.4";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",

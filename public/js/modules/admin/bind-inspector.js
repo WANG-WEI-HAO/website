@@ -62,6 +62,29 @@ export function bindInspectorEvents(ctx) {
     });
   });
 
+  panel.querySelectorAll("[data-move-item]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const raw = btn.getAttribute("data-move-item") || "";
+      const parts = raw.split(":");
+      if (parts.length !== 3) return;
+      const [arrPath, idxStr, deltaStr] = parts;
+      const idx = Number(idxStr);
+      const delta = Number(deltaStr);
+      let target = state;
+      for (const seg of arrPath.split(".")) {
+        if (!target) break;
+        target = target[seg];
+      }
+      if (!Array.isArray(target)) return;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= target.length) return;
+      pushSnapshot();
+      [target[idx], target[nextIdx]] = [target[nextIdx], target[idx]];
+      markDirty();
+      render();
+    });
+  });
+
   const heroServicesInput = panel.querySelector("#hero-services-input");
   if (heroServicesInput) {
     heroServicesInput.addEventListener("input", () => {

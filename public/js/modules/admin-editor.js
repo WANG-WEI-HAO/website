@@ -166,7 +166,7 @@ export function mountAdminEditor(container, initialData, options) {
     renderHero(container.querySelector("#preview-hero"), state.hero, hiddenSub);
     renderAbout(container.querySelector("#preview-about"), state.about, hiddenSub);
     renderExpertise(container.querySelector("#preview-expertise"), state.expertise, hiddenSub);
-    renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos, hiddenSub);
+    renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos, hiddenSub, state.theme?.sectionTitles || {});
     renderSocialProof(container.querySelector("#preview-trust"), state.socialProof, hiddenSub);
     renderCredentials(container.querySelector("#preview-credentials"), state.credentials, hiddenSub);
     renderPhilosophy(container.querySelector("#preview-philosophy"), state.philosophy);
