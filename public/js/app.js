@@ -216,8 +216,34 @@ function initDigitalCardTrigger() {
   });
 }
 
+function isSearchCrawlerOrReducedMotion() {
+  const ua = navigator.userAgent || "";
+  const isBot =
+    /bot|googlebot|google-inspectiontool|adsbot|bingbot|crawler|spider|slurp|duckduckbot|baiduspider|yandex|facebookexternalhit|twitterbot|line-poker|linkedinbot|lighthouse|pagespeed|chrome-lighthouse/i.test(
+      ua
+    );
+  const reducedMotion = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  return isBot || reducedMotion;
+}
+
+function getPrerenderedSiteData() {
+  try {
+    const el = document.getElementById("prerendered-site-data");
+    if (!el || !el.textContent) return null;
+    const parsed = JSON.parse(el.textContent);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 async function bootstrap() {
-  document.body.classList.add("has-scroll-reveal");
+  const skipAnimations = isSearchCrawlerOrReducedMotion();
+  if (!skipAnimations) {
+    document.body.classList.add("has-scroll-reveal");
+  }
   initMobileNav();
   initScrollProgress();
   initBackToTop();
@@ -229,12 +255,22 @@ async function bootstrap() {
   if (verEl) verEl.textContent = APP_VERSION;
 
   const initial = getCachedOrDefaultSiteContent();
-  const loader = mountSiteLoader(initial.data);
-  renderAllSections(initial.data);
-  loader.finish();
+  const prerendered = getPrerenderedSiteData();
+  const bootData = initial.source === "default" && prerendered ? prerendered : initial.data;
+
+  let loader = null;
+  if (skipAnimations) {
+    const loaderEl = document.getElementById("site-loader");
+    if (loaderEl) loaderEl.remove();
+  } else {
+    loader = mountSiteLoader(bootData);
+  }
+
+  renderAllSections(bootData);
+  if (loader) loader.finish();
 
   const remote = await fetchPublicSiteContent();
-  if (remote && JSON.stringify(remote.data) !== JSON.stringify(initial.data)) {
+  if (remote && JSON.stringify(remote.data) !== JSON.stringify(bootData)) {
     renderAllSections(remote.data);
   }
 }

@@ -8,7 +8,11 @@ on:
       - "public/**"
       - "firebase.json"
       - ".firebaserc"
+      - ".github/scripts/prerender-seo.mjs"
       - ".github/workflows/deploy-hosting.yml"
+  schedule:
+    # 每日台北時間凌晨 04:00 自動同步 Firestore CMS 最新內容並重新預渲染 SEO 快照
+    - cron: "0 20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +24,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Pre-render SEO snapshot from Firestore
+        run: node .github/scripts/prerender-seo.mjs
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
