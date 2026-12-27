@@ -211,6 +211,7 @@ export function mountAdminEditor(container, initialData, options) {
       bindInspectorEvents();
     }
     highlightActiveSection();
+    options.onTabChange?.(activeTab);
   }
 
   function render() {
@@ -537,7 +538,13 @@ export function mountAdminEditor(container, initialData, options) {
       const panel = container.querySelector("#editor-panel");
       if (panel) {
         analyticsCleanup = mountAnalyticsPanel(panel, {
-          onInstallPwa: options?.onInstallPwa
+          onBackToEdit: () => {
+            if (typeof options?.onExitAnalytics === "function") {
+              options.onExitAnalytics();
+            } else {
+              switchTab("props");
+            }
+          }
         });
       }
       return;
@@ -574,6 +581,7 @@ export function mountAdminEditor(container, initialData, options) {
     undo,
     redo,
     switchTab,
+    getActiveTab: () => activeTab,
     setSiteName: (name) => {
       pushSnapshot(true);
       state.hero = state.hero || {};

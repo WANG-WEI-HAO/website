@@ -51,7 +51,10 @@ export function renderAnalyticsPanel() {
         <h2 style="margin:0;">網站即時分析</h2>
         <p class="an-sub">區分「不重複人數（獨立裝置）」與「瀏覽人次（總次數）」，掌握真實造訪狀況。</p>
       </div>
-      <button type="button" id="btn-an-refresh" class="btn btn-secondary btn-sm">↻ 重新整理</button>
+      <div class="an-header-actions">
+        <button type="button" id="btn-an-refresh" class="btn btn-secondary btn-sm">↻ 更新</button>
+        <button type="button" id="btn-an-back" class="btn btn-secondary btn-sm">← 返回編輯</button>
+      </div>
     </div>
 
     <div class="an-live-card" id="an-live-card">
@@ -73,11 +76,9 @@ export function renderAnalyticsPanel() {
 
     <div class="an-card an-tools-card">
       <div class="an-card-head">
-        <h3>📲 行動管理與外部工具</h3>
+        <h3>🔗 外部工具與快速測試</h3>
       </div>
-      <p class="an-card-desc">將「王煒豪官網 CMS」安裝到手機主畫面（PWA），隨時一鍵開啟看即時在線人數與編輯網站。</p>
       <div class="an-tools-actions">
-        <button type="button" id="btn-an-install-pwa" class="btn btn-primary btn-sm">📲 安裝 CMS 為手機 App</button>
         <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Google Search Console ↗</a>
         <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">前往前台測試 ↗</a>
       </div>
@@ -301,16 +302,10 @@ export function mountAnalyticsPanel(rootEl, options = {}) {
   const liveVisitorsEl = rootEl.querySelector("#an-live-visitors");
   const summaryBodyEl = rootEl.querySelector("#an-summary-body");
   const refreshBtn = rootEl.querySelector("#btn-an-refresh");
-  const installPwaBtn = rootEl.querySelector("#btn-an-install-pwa");
+  const backBtn = rootEl.querySelector("#btn-an-back");
 
-  const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
-  if (installPwaBtn && isStandalone) {
-    installPwaBtn.textContent = "✅ 已安裝為獨立 App";
-    installPwaBtn.disabled = true;
-  } else if (installPwaBtn && typeof options.onInstallPwa === "function") {
-    installPwaBtn.addEventListener("click", () => options.onInstallPwa());
+  if (backBtn && typeof options.onBackToEdit === "function") {
+    backBtn.addEventListener("click", () => options.onBackToEdit());
   }
 
   const renderPresence = (p) => {

@@ -356,7 +356,7 @@
 
 .ed-inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: #ffffff;
   border-bottom: 1px solid #e3e6eb;
   padding: 0;
@@ -2136,4 +2136,21 @@
   font-weight: 500;
   color: #64748b;
   font-size: 0.74rem;
+}
+
+.ed-live-pill.active {
+  background: var(--brand-primary, #1f6b63);
+  border-color: var(--brand-primary, #1f6b63);
+  color: #ffffff;
+}
+
+.ed-live-sep {
+  opacity: 0.5;
+}
+
+.an-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }

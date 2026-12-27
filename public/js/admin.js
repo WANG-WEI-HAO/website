@@ -35,15 +35,11 @@ const historyListEl = document.getElementById("history-list");
 const btnRefreshHistory = document.getElementById("btn-refresh-history");
 const liveBadgeBtn = document.getElementById("ed-live-badge");
 const liveBadgeText = document.getElementById("ed-live-pill-text");
-const installPwaBtn = document.getElementById("btn-install-cms-pwa");
-const pwaGuideOverlay = document.getElementById("pwa-guide-overlay");
-const pwaGuideCloseBtn = document.getElementById("pwa-guide-close");
 
 let editorInstance = null;
 let hasUnsavedChanges = false;
 let historyItemsCache = [];
 let topbarPresenceUnsub = null;
-let deferredPwaPrompt = null;
 
 function escapeHtml(str = "") {
   return String(str)
@@ -149,9 +145,25 @@ async function initEditor() {
     ? requestedTab
     : "props";
 
+  const syncAnalyticsTopBtn = (tab) => {
+    if (liveBadgeBtn) {
+      liveBadgeBtn.classList.toggle("active", tab === "analytics");
+    }
+  };
+
   editorInstance = mountAdminEditor(workspace, data, {
     initialTab,
-    onInstallPwa: triggerCmsPwaInstall,
+    onTabChange: syncAnalyticsTopBtn,
+    onExitAnalytics: () => {
+      if (!editorInstance) return;
+      editorInstance.switchTab("props");
+      if (window.innerWidth <= 1024) {
+        document.body.classList.remove("ed-mob-view-inspector");
+        document.querySelectorAll(".ed-mob-tab").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-mview") === "canvas");
+        });
+      }
+    },
     onSave: async (nextData) => {
       const note = pubNoteInput ? pubNoteInput.value.trim() : "";
       const res = await saveSiteContent(nextData, note);
@@ -187,11 +199,10 @@ async function initEditor() {
     }
   });
 
+  syncAnalyticsTopBtn(initialTab);
   if (initialTab === "analytics" && window.innerWidth <= 1024) {
     document.body.classList.add("ed-mob-view-inspector");
-    document.querySelectorAll(".ed-mob-tab").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-mview") === "analytics");
-    });
+    document.querySelectorAll(".ed-mob-tab").forEach((b) => b.classList.remove("active"));
   }
 }
 
@@ -398,64 +409,6 @@ function bindGlobalToolbar() {
   }
 }
 
-function isStandalonePwa() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true
-  );
-}
-
-function setPwaGuideOpen(open) {
-  if (!pwaGuideOverlay) return;
-  pwaGuideOverlay.classList.toggle("hidden", !open);
-}
-
-async function triggerCmsPwaInstall() {
-  if (isStandalonePwa()) return;
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    try {
-      const choice = await deferredPwaPrompt.userChoice;
-      if (choice?.outcome === "accepted") {
-        deferredPwaPrompt = null;
-        if (installPwaBtn) installPwaBtn.classList.add("hidden");
-      }
-    } catch {
-      // ignore
-    }
-    return;
-  }
-  setPwaGuideOpen(true);
-}
-
-function initCmsPwaInstallUi() {
-  if (pwaGuideCloseBtn) {
-    pwaGuideCloseBtn.addEventListener("click", () => setPwaGuideOpen(false));
-  }
-  if (pwaGuideOverlay) {
-    pwaGuideOverlay.addEventListener("click", (e) => {
-      if (e.target === pwaGuideOverlay) setPwaGuideOpen(false);
-    });
-  }
-  if (installPwaBtn) {
-    installPwaBtn.addEventListener("click", triggerCmsPwaInstall);
-    if (!isStandalonePwa()) {
-      installPwaBtn.classList.remove("hidden");
-    }
-  }
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredPwaPrompt = event;
-    if (installPwaBtn && !isStandalonePwa()) {
-      installPwaBtn.classList.remove("hidden");
-    }
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredPwaPrompt = null;
-    if (installPwaBtn) installPwaBtn.classList.add("hidden");
-  });
-}
-
 function stopTopbarPresence() {
   if (typeof topbarPresenceUnsub === "function") {
     topbarPresenceUnsub();
@@ -469,7 +422,7 @@ function startTopbarPresence() {
   if (!liveBadgeBtn || !liveBadgeText) return;
   subscribeLivePresence((p) => {
     liveBadgeBtn.classList.remove("hidden");
-    liveBadgeText.textContent = `${p.onlineCount} 人在線`;
+    liveBadgeText.textContent = `${p.onlineCount} 人`;
     liveBadgeBtn.classList.toggle("has-visitors", p.onlineCount > 0);
   }).then((unsub) => {
     topbarPresenceUnsub = unsub;
@@ -479,17 +432,29 @@ function startTopbarPresence() {
 function initAdmin() {
   initPwa();
   bindGlobalToolbar();
-  initCmsPwaInstallUi();
 
   if (liveBadgeBtn) {
     liveBadgeBtn.addEventListener("click", () => {
       if (!editorInstance) return;
+      const isAlreadyAnalytics =
+        editorInstance.getActiveTab() === "analytics" &&
+        (window.innerWidth > 1024 || document.body.classList.contains("ed-mob-view-inspector"));
+
+      if (isAlreadyAnalytics) {
+        editorInstance.switchTab("props");
+        if (window.innerWidth <= 1024) {
+          document.body.classList.remove("ed-mob-view-inspector");
+          document.querySelectorAll(".ed-mob-tab").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-mview") === "canvas");
+          });
+        }
+        return;
+      }
+
       editorInstance.switchTab("analytics");
       if (window.innerWidth <= 1024) {
         document.body.classList.add("ed-mob-view-inspector");
-        document.querySelectorAll(".ed-mob-tab").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-mview") === "analytics");
-        });
+        document.querySelectorAll(".ed-mob-tab").forEach((b) => b.classList.remove("active"));
       }
     });
   }
