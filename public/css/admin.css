@@ -2154,3 +2154,162 @@
   gap: 6px;
   flex-shrink: 0;
 }
+
+/* =====================================================================
+ * 手機版 CMS 頂部工具列與工作區精簡排版（雙列不折行、不佔高度）
+ * ===================================================================== */
+@media (max-width: 1024px) {
+  .ed-body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .ed-topbar {
+    flex-shrink: 0;
+  }
+
+  .ed-workspace {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    padding-bottom: 58px;
+  }
+
+  .ed-preview-mode .ed-workspace {
+    height: auto;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .ed-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left center"
+      "right right";
+    align-items: center;
+    gap: 8px 6px;
+    padding: 8px 12px;
+    min-height: auto;
+  }
+
+  .ed-top-left {
+    grid-area: left;
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .ed-logo-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+
+  .ed-site-title-input {
+    width: 72px;
+    min-width: 56px;
+    padding: 2px 4px;
+    font-size: 0.92rem;
+  }
+
+  .ed-version-tag {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    flex-shrink: 0;
+  }
+
+  .ed-save-status {
+    display: none;
+  }
+
+  .ed-top-center {
+    grid-area: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .ed-top-center .ed-top-divider,
+  .ed-top-center .ed-vp-btn[data-vp] {
+    display: none;
+  }
+
+  .ed-top-center #btn-undo,
+  .ed-top-center #btn-redo {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .ed-top-right {
+    grid-area: right;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .ed-top-right .ed-live-pill,
+  .ed-top-right .btn {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .ed-top-right .ed-live-pill {
+    width: 100%;
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .ed-top-right .ed-live-pill.hidden {
+    display: none;
+  }
+
+  .ed-top-right:has(.ed-live-pill.hidden) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ed-canvas-scroll {
+    padding: 10px;
+  }
+
+  .ed-inspector-tabs {
+    display: none;
+  }
+
+  .ed-inspector-body {
+    padding: 14px 12px 24px;
+  }
+
+  .an-header-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .an-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .an-header-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
