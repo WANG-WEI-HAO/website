@@ -386,8 +386,13 @@ export async function fetchAnalyticsSummary(days = 14) {
 
   const allUids = new Set();
   const todayUids = new Set();
-  const sourceCounts = {};
-  const deviceCounts = { mobile: 0, tablet: 0, desktop: 0 };
+  const yesterdayUids = new Set();
+  const lastNDaysUids = new Set();
+  const qrUids = new Set();
+
+  const sourceStats = {};
+  const deviceViewCounts = { mobile: 0, tablet: 0, desktop: 0 };
+  const deviceUidSets = { mobile: new Set(), tablet: new Set(), desktop: new Set() };
   const projectClicks = new Map();
   const recentEvents = [];
 
@@ -413,20 +418,31 @@ export async function fetchAnalyticsSummary(days = 14) {
     if (type === "pageview") {
       totalPageviews += 1;
       if (uid) allUids.add(uid);
-      sourceCounts[source] = (sourceCounts[source] || 0) + 1;
-      deviceCounts[device] = (deviceCounts[device] || 0) + 1;
+
+      if (!sourceStats[source]) {
+        sourceStats[source] = { views: 0, uidSet: new Set() };
+      }
+      sourceStats[source].views += 1;
+      if (uid) sourceStats[source].uidSet.add(uid);
+
+      deviceViewCounts[device] = (deviceViewCounts[device] || 0) + 1;
+      if (uid) deviceUidSets[device].add(uid);
 
       if (dateKey === todayKey) {
         todayPageviews += 1;
         if (uid) todayUids.add(uid);
       } else if (dateKey === yesterdayKey) {
         yesterdayPageviews += 1;
+        if (uid) yesterdayUids.add(uid);
       }
 
       const bucket = dailyMap.get(dateKey);
       if (bucket) {
         bucket.views += 1;
-        if (uid) bucket.uidSet.add(uid);
+        if (uid) {
+          bucket.uidSet.add(uid);
+          lastNDaysUids.add(uid);
+        }
         lastNDaysPageviews += 1;
       }
     } else if (type === "project_click") {
@@ -434,13 +450,16 @@ export async function fetchAnalyticsSummary(days = 14) {
       const prev = projectClicks.get(key) || {
         id: key,
         label: ev.targetLabel || key,
-        clicks: 0
+        clicks: 0,
+        uidSet: new Set()
       };
       prev.clicks += 1;
+      if (uid) prev.uidSet.add(uid);
       if (ev.targetLabel) prev.label = ev.targetLabel;
       projectClicks.set(key, prev);
     } else if (type === "qr_open") {
       qrOpenCount += 1;
+      if (uid) qrUids.add(uid);
     } else if (type === "social_click") {
       socialClickCount += 1;
     } else if (type === "contact_click") {
@@ -459,25 +478,51 @@ export async function fetchAnalyticsSummary(days = 14) {
     };
   });
 
-  const sourceTotal = Object.values(sourceCounts).reduce((a, b) => a + b, 0) || 1;
-  const sourceBreakdown = Object.entries(sourceCounts)
-    .map(([key, count]) => ({
+  const sourceViewTotal = Object.values(sourceStats).reduce((acc, s) => acc + s.views, 0) || 1;
+  const sourceUniqueTotal = Object.values(sourceStats).reduce((acc, s) => acc + s.uidSet.size, 0) || 1;
+  const sourceBreakdown = Object.entries(sourceStats)
+    .map(([key, stat]) => ({
       key,
       label: SOURCE_LABELS[key] || key,
-      count,
-      pct: Math.round((count / sourceTotal) * 100)
+      views: stat.views,
+      viewPct: Math.round((stat.views / sourceViewTotal) * 100),
+      uniques: stat.uidSet.size,
+      uniquePct: Math.round((stat.uidSet.size / sourceUniqueTotal) * 100)
     }))
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => b.uniques - a.uniques || b.views - a.views);
 
-  const deviceTotal = deviceCounts.mobile + deviceCounts.tablet + deviceCounts.desktop || 1;
+  const uniqueMobile = deviceUidSets.mobile.size;
+  const uniqueDesktop = deviceUidSets.desktop.size;
+  const uniqueTablet = deviceUidSets.tablet.size;
+  const deviceUniqueTotal = uniqueMobile + uniqueDesktop + uniqueTablet;
+  const deviceUniqueDenom = deviceUniqueTotal || 1;
+
+  const deviceViewTotal = deviceViewCounts.mobile + deviceViewCounts.desktop + deviceViewCounts.tablet;
+  const deviceViewDenom = deviceViewTotal || 1;
+
   const deviceBreakdown = {
-    mobile: { count: deviceCounts.mobile, pct: Math.round((deviceCounts.mobile / deviceTotal) * 100) },
-    desktop: { count: deviceCounts.desktop, pct: Math.round((deviceCounts.desktop / deviceTotal) * 100) },
-    tablet: { count: deviceCounts.tablet, pct: Math.round((deviceCounts.tablet / deviceTotal) * 100) }
+    byUnique: {
+      total: deviceUniqueTotal,
+      mobile: { count: uniqueMobile, pct: Math.round((uniqueMobile / deviceUniqueDenom) * 100) },
+      desktop: { count: uniqueDesktop, pct: Math.round((uniqueDesktop / deviceUniqueDenom) * 100) },
+      tablet: { count: uniqueTablet, pct: Math.round((uniqueTablet / deviceUniqueDenom) * 100) }
+    },
+    byViews: {
+      total: deviceViewTotal,
+      mobile: { count: deviceViewCounts.mobile, pct: Math.round((deviceViewCounts.mobile / deviceViewDenom) * 100) },
+      desktop: { count: deviceViewCounts.desktop, pct: Math.round((deviceViewCounts.desktop / deviceViewDenom) * 100) },
+      tablet: { count: deviceViewCounts.tablet, pct: Math.round((deviceViewCounts.tablet / deviceViewDenom) * 100) }
+    }
   };
 
   const topProjects = Array.from(projectClicks.values())
-    .sort((a, b) => b.clicks - a.clicks)
+    .map((p) => ({
+      id: p.id,
+      label: p.label,
+      clicks: p.clicks,
+      uniques: p.uidSet.size
+    }))
+    .sort((a, b) => b.clicks - a.clicks || b.uniques - a.uniques)
     .slice(0, 8);
 
   return {
@@ -488,13 +533,16 @@ export async function fetchAnalyticsSummary(days = 14) {
     todayPageviews,
     todayUniques: todayUids.size,
     yesterdayPageviews,
+    yesterdayUniques: yesterdayUids.size,
     lastNDaysPageviews,
+    lastNDaysUniques: lastNDaysUids.size,
     days,
     dailySeries,
     sourceBreakdown,
     deviceBreakdown,
     topProjects,
     qrOpenCount,
+    qrOpenUniques: qrUids.size,
     socialClickCount,
     contactClickCount,
     recentEvents,

@@ -2034,3 +2034,106 @@
     font-size: 0.74rem;
   }
 }
+
+/* 人次 vs 不重複人數（裝置）區分樣式 */
+.an-legend-note {
+  font-size: 0.76rem;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+
+.an-kpi.is-highlight {
+  border-color: rgba(31, 107, 99, 0.35);
+  background: linear-gradient(180deg, #f6fbfa 0%, #ffffff 100%);
+}
+
+.an-kpi-unit {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-left: 3px;
+}
+
+.an-mini-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.an-mini-strip strong {
+  color: var(--text-primary);
+}
+
+.an-seg-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.an-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.an-seg-btn.active {
+  background: #ffffff;
+  color: var(--brand-primary, #1f6b63);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.an-bar-fill.is-views-mode {
+  background: #3b82f6;
+}
+
+.an-bar-col.is-today .an-bar-fill.is-views-mode {
+  background: var(--brand-accent, #c75b39);
+}
+
+.an-dev-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.an-dev-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.an-dev-group-head strong {
+  color: var(--text-primary);
+}
+
+.an-dev-divider {
+  height: 1px;
+  background: #eef2f6;
+  margin: 12px 0;
+}
+
+.an-muted-inline {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 0.74rem;
+}
