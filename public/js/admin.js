@@ -1,8 +1,6 @@
-import { DEFAULT_SITE_CONTENT } from "./data/default-content.js";
 import { initPwa } from "./services/pwa-service.js";
 import { subscribeLivePresence } from "./services/analytics-service.js";
 import {
-  clearLocalDraft,
   isAdminEmail,
   listPublishHistory,
   loadSiteContent,
@@ -29,7 +27,6 @@ const pubStatusMsg = document.getElementById("pub-status-msg");
 const pubNoteInput = document.getElementById("pub-note");
 const btnCloudPublish = document.getElementById("btn-cloud-publish");
 const btnCloudPull = document.getElementById("btn-cloud-pull");
-const btnModalReset = document.getElementById("btn-modal-reset");
 const historyDetails = document.getElementById("history-details");
 const historyListEl = document.getElementById("history-list");
 const btnRefreshHistory = document.getElementById("btn-refresh-history");
@@ -182,11 +179,6 @@ async function initEditor() {
     },
     onDirtyChange: (dirty) => {
       hasUnsavedChanges = Boolean(dirty);
-    },
-    onReset: () => {
-      clearLocalDraft();
-      hasUnsavedChanges = true;
-      return structuredClone(DEFAULT_SITE_CONTENT);
     },
     onHistoryChange: syncHistoryButtons,
     onSelectSection: () => {
@@ -354,16 +346,6 @@ function bindGlobalToolbar() {
       } finally {
         btnCloudPull.disabled = false;
       }
-    });
-  }
-
-  if (btnModalReset) {
-    btnModalReset.addEventListener("click", () => {
-      if (!editorInstance) return;
-      clearLocalDraft();
-      editorInstance.setData(structuredClone(DEFAULT_SITE_CONTENT));
-      hasUnsavedChanges = true;
-      if (pubStatusMsg) pubStatusMsg.textContent = "已重置為預設範本，請記得按「立即發佈到線上」。";
     });
   }
 

@@ -262,10 +262,6 @@ export function mountAdminEditor(container, initialData, options) {
       <aside class="ed-inspector" aria-label="CMS 編輯面板">
         <div class="ed-inspector-tabs">${tabsHtml}</div>
         <div class="ed-inspector-body" id="editor-panel">${renderTabBody(state, activeTab, activeSection)}</div>
-        <div class="ed-inspector-footer">
-          <button type="button" id="reset-default-btn" class="btn btn-secondary btn-sm">重設為預設內容</button>
-          <button type="button" id="save-publish-btn" class="btn btn-primary btn-sm">儲存並發佈</button>
-        </div>
       </aside>
     `;
 
@@ -512,22 +508,6 @@ export function mountAdminEditor(container, initialData, options) {
         frame.querySelectorAll(".ed-dragging, .ed-drag-over").forEach((el) => {
           el.classList.remove("ed-dragging", "ed-drag-over");
         });
-      });
-    }
-
-    const saveBtn = container.querySelector("#save-publish-btn");
-    if (saveBtn) {
-      saveBtn.addEventListener("click", triggerSave);
-    }
-
-    const resetBtn = container.querySelector("#reset-default-btn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        pushSnapshot();
-        state = options.onReset();
-        markDirty();
-        render();
-        showToast("已重設為預設內容（尚未發佈）");
       });
     }
   }
