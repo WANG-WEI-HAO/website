@@ -4,11 +4,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Assumed Data Model
+    // Assumed Data Model & Access Matrix
     // ===============================================================
     //
     // Collection: siteContent
     // Document ID: 'main' (singleton document for the personal website CMS)
+    // Access Matrix: get: public only for docId == 'main' (intentional public site); list: isAdmin(); create/update: isAdmin(); delete: false
     // Fields:
     //   - hero: map (required, 1..20 keys) - Hero section title, subtitle, CTA, avatar
     //   - about: map (required, 1..20 keys) - Teacher bio, background, highlights
@@ -17,26 +18,51 @@ service cloud.firestore {
     //   - credentials: map or list (required, 1..30 keys / <= 50 items) - Certifications & awards
     //   - philosophy: map (required, 1..20 keys) - Educational philosophy & quotes
     //   - contact: map (required, 1..20 keys) - Public contact channels & inquiry settings
-    //   - updatedAt: timestamp (required) - Last publish timestamp (must be close to request.time)
+    //   - updatedAt: timestamp (required, == request.time) - Server publish timestamp
     //   - theme: map (optional, <= 30 keys) - Visual theme & appearance settings
     //   - mediaLibrary: map (optional, <= 10 keys) - Media library assets & configuration
     //   - videos: list (optional, <= 20 items) - Featured video entries
     //   - socialProof: map (optional, <= 10 keys) - Social proof metrics & testimonials
     //   - cooperation: map (optional, <= 10 keys) - Cooperation & partnership details
     //   - sectionOrder: list (optional, <= 20 items) - Ordered list of section IDs
-    //   - hiddenSections: map (optional, <= 30 keys) - Boolean flags for hidden sections (may be empty)
-    //   - hiddenSubBlocks: map (optional, <= 50 keys) - Boolean flags for hidden sub-blocks (may be empty)
-    //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks (text, image+text, CTA, FAQ, divider)
+    //   - hiddenSections: map (optional, <= 30 keys) - Boolean flags for hidden sections
+    //   - hiddenSubBlocks: map (optional, <= 50 keys) - Boolean flags for hidden sub-blocks
+    //   - customBlocks: list (optional, <= 20 items) - User-inserted custom content blocks
     //   - qrCard: map (optional, <= 50 keys) - QR code / digital business card settings
     //
     // Collection: siteHistory
     // Document ID: auto-generated / unique historyId
+    // Access Matrix: get/list: isAdmin(); create: isAdmin(); update/delete: false
     // Fields:
-    //   - note: string (required, <= 200 chars) - Optional publish summary note
-    //   - publishedAt: timestamp (required) - Publish timestamp (must be close to request.time)
-    //   - publishedBy: string (required, == request.auth.uid) - UID of the admin who published
-    //   - publishedByEmail: string (required, <= 254 chars) - Email of the admin who published
-    //   - snapshot: map (required, contains hero, about, expertise, projects, credentials, philosophy, contact) - Immutable CMS content snapshot
+    //   - note: string (required, <= 200 chars)
+    //   - publishedAt: timestamp (required, == request.time)
+    //   - publishedBy: string (required, == request.auth.uid)
+    //   - publishedByEmail: string (required, == request.auth.token.email, <= 254 chars)
+    //   - snapshot: map (required, strict allowed CMS keys & size bounds)
+    //
+    // Collection: sitePresence
+    // Document ID: {userId} (must match request.auth.uid; supports Firebase Anonymous Auth visitors)
+    // Access Matrix: get/list: isAdmin(); create/update: isOwner(userId) with strict schema; delete: isOwner(userId) || isAdmin()
+    // Fields:
+    //   - uid: string (required, immutable, == userId == request.auth.uid)
+    //   - device: string (required, enum: mobile | tablet | desktop)
+    //   - source: string (required, enum: direct | google | line | facebook | instagram | threads | github | other)
+    //   - referrerHost: string (required, <= 100 chars)
+    //   - section: string (required, <= 40 chars)
+    //   - lastSeen: timestamp (required, == request.time)
+    //
+    // Collection: siteAnalyticsEvents
+    // Document ID: auto-generated eventId (immutable append-only analytics log)
+    // Access Matrix: get/list: isAdmin(); create: isAuthenticated() with uid == request.auth.uid; update: false; delete: isAdmin()
+    // Fields:
+    //   - uid: string (required, == request.auth.uid)
+    //   - type: string (required, enum: pageview | project_click | qr_open | social_click | contact_click)
+    //   - targetId: string (required, <= 80 chars)
+    //   - targetLabel: string (required, <= 120 chars)
+    //   - device: string (required, enum: mobile | tablet | desktop)
+    //   - source: string (required, enum: direct | google | line | facebook | instagram | threads | github | other)
+    //   - referrerHost: string (required, <= 100 chars)
+    //   - createdAt: timestamp (required, == request.time)
     //
     // ===============================================================
 
@@ -44,67 +70,80 @@ service cloud.firestore {
     // Helper Functions
     // ===============================================================
 
-    // Check if the user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Check if the user is a verified admin in the explicit allowlist
     function isAdmin() {
       return isAuthenticated() &&
-             request.auth.token.email_verified == true &&
-             request.auth.token.email in [
-               '1999.wang.weihao@gmail.com',
-               '1999wangweihao@gmail.com',
-               'wayne0909133601@gmail.com'
-             ];
+             request.auth.token.get('email_verified', false) == true &&
+             request.auth.token.get('email', '') == 'wayne0909133601@gmail.com';
     }
 
-    // Check if user owns the resource (standard helper)
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Verify UID hasn't been tampered with on create (standard helper)
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-             request.resource.data.uid == request.auth.uid;
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
-    // Ensure UID field is not modified on update (standard helper)
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-             request.resource.data.uid == resource.data.uid;
-    }
-
-    // Validate required fields exist
     function hasRequiredFields(data, fields) {
       return data.keys().hasAll(fields);
     }
 
-    // Validate that the document contains only the allowed fields
     function hasOnlyAllowedFields(data, fields) {
       return data.keys().hasOnly(fields);
     }
 
-    // Validate that a timestamp is within 5 minutes of server request.time
-    function isRecentTimestamp(time) {
-      return time is timestamp &&
-             time >= request.time - duration.value(5, 'm') &&
-             time <= request.time + duration.value(5, 'm');
+    function isServerTimestamp(time) {
+      return time is timestamp && time == request.time;
     }
 
-    // Validate a non-empty bounded map section
     function isValidSectionMap(section, maxKeys) {
       return section is map &&
              section.keys().size() > 0 &&
              section.keys().size() <= maxKeys;
     }
 
-    // Validate a bounded map or list section
     function isValidSectionMapOrList(section, maxMapKeys, maxListSize) {
       return (section is map && section.keys().size() > 0 && section.keys().size() <= maxMapKeys) ||
              (section is list && section.size() <= maxListSize);
+    }
+
+    function isValidDevice(device) {
+      return device is string && device in ['mobile', 'tablet', 'desktop'];
+    }
+
+    function isValidTrafficSource(source) {
+      return source is string &&
+             source in ['direct', 'google', 'line', 'facebook', 'instagram', 'threads', 'github', 'other'];
+    }
+
+    function isValidContentPayload(data) {
+      return isValidSectionMap(data.hero, 20) &&
+             (!('title' in data.hero) || (data.hero.title is string && data.hero.title.size() <= 200)) &&
+             (!('description' in data.hero) || (data.hero.description is string && data.hero.description.size() <= 1500)) &&
+             isValidSectionMap(data.about, 20) &&
+             (!('title' in data.about) || (data.about.title is string && data.about.title.size() <= 200)) &&
+             (!('subtitle' in data.about) || (data.about.subtitle is string && data.about.subtitle.size() <= 1500)) &&
+             isValidSectionMapOrList(data.expertise, 30, 30) &&
+             isValidSectionMapOrList(data.projects, 30, 50) &&
+             isValidSectionMapOrList(data.credentials, 30, 50) &&
+             isValidSectionMap(data.philosophy, 20) &&
+             (!('body' in data.philosophy) || (data.philosophy.body is string && data.philosophy.body.size() <= 2000)) &&
+             isValidSectionMap(data.contact, 20) &&
+             (!('email' in data.contact) || (data.contact.email is string && data.contact.email.size() <= 254)) &&
+             (!('theme' in data) || (data.theme is map && data.theme.keys().size() <= 30)) &&
+             (!('mediaLibrary' in data) || (data.mediaLibrary is map && data.mediaLibrary.keys().size() <= 10)) &&
+             (!('videos' in data) || (data.videos is list && data.videos.size() <= 20)) &&
+             (!('socialProof' in data) || (data.socialProof is map && data.socialProof.keys().size() <= 10)) &&
+             (!('cooperation' in data) || (data.cooperation is map && data.cooperation.keys().size() <= 10)) &&
+             (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 20)) &&
+             (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 30)) &&
+             (!('hiddenSubBlocks' in data) || (data.hiddenSubBlocks is map && data.hiddenSubBlocks.keys().size() <= 50)) &&
+             (!('customBlocks' in data) || (data.customBlocks is list && data.customBlocks.size() <= 20)) &&
+             (!('qrCard' in data) || (data.qrCard is map && data.qrCard.keys().size() <= 50));
     }
 
     // ===============================================================
@@ -146,24 +185,8 @@ service cloud.firestore {
              data is map &&
              hasRequiredFields(data, requiredSections) &&
              hasOnlyAllowedFields(data, allowedSections) &&
-             isValidSectionMap(data.hero, 20) &&
-             isValidSectionMap(data.about, 20) &&
-             isValidSectionMapOrList(data.expertise, 30, 30) &&
-             isValidSectionMapOrList(data.projects, 30, 50) &&
-             isValidSectionMapOrList(data.credentials, 30, 50) &&
-             isValidSectionMap(data.philosophy, 20) &&
-             isValidSectionMap(data.contact, 20) &&
-             (!('theme' in data) || (data.theme is map && data.theme.size() <= 30)) &&
-             (!('mediaLibrary' in data) || (data.mediaLibrary is map && data.mediaLibrary.size() <= 10)) &&
-             (!('videos' in data) || (data.videos is list && data.videos.size() <= 20)) &&
-             (!('socialProof' in data) || (data.socialProof is map && data.socialProof.size() <= 10)) &&
-             (!('cooperation' in data) || (data.cooperation is map && data.cooperation.size() <= 10)) &&
-             (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 20)) &&
-             (!('hiddenSections' in data) || (data.hiddenSections is map && data.hiddenSections.keys().size() <= 30)) &&
-             (!('hiddenSubBlocks' in data) || (data.hiddenSubBlocks is map && data.hiddenSubBlocks.keys().size() <= 50)) &&
-             (!('customBlocks' in data) || (data.customBlocks is list && data.customBlocks.size() <= 20)) &&
-             (!('qrCard' in data) || (data.qrCard is map && data.qrCard.keys().size() <= 50)) &&
-             isRecentTimestamp(data.updatedAt);
+             isValidContentPayload(data) &&
+             isServerTimestamp(data.updatedAt);
     }
 
     function isValidSiteHistory(data) {
@@ -183,33 +206,124 @@ service cloud.firestore {
         'philosophy',
         'contact'
       ];
+      let allowedSnapshotKeys = [
+        'hero',
+        'about',
+        'expertise',
+        'projects',
+        'credentials',
+        'philosophy',
+        'contact',
+        'theme',
+        'mediaLibrary',
+        'videos',
+        'socialProof',
+        'cooperation',
+        'sectionOrder',
+        'hiddenSections',
+        'hiddenSubBlocks',
+        'customBlocks',
+        'qrCard'
+      ];
       return data is map &&
              hasRequiredFields(data, requiredFields) &&
              hasOnlyAllowedFields(data, requiredFields) &&
              data.note is string && data.note.size() <= 200 &&
-             isRecentTimestamp(data.publishedAt) &&
+             isServerTimestamp(data.publishedAt) &&
              data.publishedBy is string && data.publishedBy == request.auth.uid &&
-             data.publishedByEmail is string && data.publishedByEmail.size() <= 254 &&
-             data.snapshot is map && data.snapshot.keys().hasAll(requiredSnapshotKeys);
+             data.publishedByEmail is string &&
+             data.publishedByEmail.size() <= 254 &&
+             data.publishedByEmail == request.auth.token.get('email', '') &&
+             data.snapshot is map &&
+             hasRequiredFields(data.snapshot, requiredSnapshotKeys) &&
+             hasOnlyAllowedFields(data.snapshot, allowedSnapshotKeys) &&
+             isValidContentPayload(data.snapshot);
+    }
+
+    function isValidPresence(data, userId) {
+      let requiredFields = [
+        'uid',
+        'device',
+        'source',
+        'referrerHost',
+        'section',
+        'lastSeen'
+      ];
+      return data is map &&
+             hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, requiredFields) &&
+             data.uid is string &&
+             data.uid == userId &&
+             data.uid == request.auth.uid &&
+             isValidDevice(data.device) &&
+             isValidTrafficSource(data.source) &&
+             data.referrerHost is string && data.referrerHost.size() <= 100 &&
+             data.section is string && data.section.size() <= 40 &&
+             isServerTimestamp(data.lastSeen);
+    }
+
+    function isValidAnalyticsEvent(data) {
+      let requiredFields = [
+        'uid',
+        'type',
+        'targetId',
+        'targetLabel',
+        'device',
+        'source',
+        'referrerHost',
+        'createdAt'
+      ];
+      return data is map &&
+             hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, requiredFields) &&
+             data.uid is string &&
+             data.uid == request.auth.uid &&
+             data.type is string &&
+             data.type in ['pageview', 'project_click', 'qr_open', 'social_click', 'contact_click'] &&
+             data.targetId is string && data.targetId.size() <= 80 &&
+             data.targetLabel is string && data.targetLabel.size() <= 120 &&
+             isValidDevice(data.device) &&
+             isValidTrafficSource(data.source) &&
+             data.referrerHost is string && data.referrerHost.size() <= 100 &&
+             isServerTimestamp(data.createdAt);
     }
 
     // ===============================================================
     // Collection Rules
     // ===============================================================
 
-    // Publicly readable CMS content; writable only by verified allowlisted admins
+    // Public singleton CMS content document; writable only by the verified admin
     match /siteContent/{docId} {
-      allow read: if true;
+      allow get: if docId == 'main';
+      allow list: if isAdmin();
       allow create: if isAdmin() && isValidSiteContent(docId, request.resource.data);
       allow update: if isAdmin() && isValidSiteContent(docId, request.resource.data);
       allow delete: if false;
     }
 
-    // Immutable publish history audit trail; readable and creatable only by verified allowlisted admins
+    // Immutable publish history audit trail; readable and creatable only by the verified admin
     match /siteHistory/{historyId} {
       allow get, list: if isAdmin();
       allow create: if isAdmin() && isValidSiteHistory(request.resource.data);
       allow update, delete: if false;
+    }
+
+    // Real-time visitor presence heartbeat; visitors can only manage their own UID doc, admin reads live count
+    match /sitePresence/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isOwner(userId) && isValidPresence(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+                       isValidPresence(request.resource.data, userId) &&
+                       areImmutableFieldsUnchanged(['uid']);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Append-only visitor analytics events; authenticated visitors (incl. anonymous) can create own events, admin reads/prunes
+    match /siteAnalyticsEvents/{eventId} {
+      allow get, list: if isAdmin();
+      allow create: if isAuthenticated() && isValidAnalyticsEvent(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Default deny all other paths

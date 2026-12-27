@@ -1,5 +1,6 @@
 import { DEFAULT_SITE_CONTENT } from "./data/default-content.js";
 import { initPwa } from "./services/pwa-service.js";
+import { subscribeLivePresence } from "./services/analytics-service.js";
 import {
   clearLocalDraft,
   isAdminEmail,
@@ -32,10 +33,17 @@ const btnModalReset = document.getElementById("btn-modal-reset");
 const historyDetails = document.getElementById("history-details");
 const historyListEl = document.getElementById("history-list");
 const btnRefreshHistory = document.getElementById("btn-refresh-history");
+const liveBadgeBtn = document.getElementById("ed-live-badge");
+const liveBadgeText = document.getElementById("ed-live-pill-text");
+const installPwaBtn = document.getElementById("btn-install-cms-pwa");
+const pwaGuideOverlay = document.getElementById("pwa-guide-overlay");
+const pwaGuideCloseBtn = document.getElementById("pwa-guide-close");
 
 let editorInstance = null;
 let hasUnsavedChanges = false;
 let historyItemsCache = [];
+let topbarPresenceUnsub = null;
+let deferredPwaPrompt = null;
 
 function escapeHtml(str = "") {
   return String(str)
@@ -135,7 +143,15 @@ async function initEditor() {
     if (redoBtn) redoBtn.disabled = !canRedo;
   };
 
+  const urlParams = new URLSearchParams(window.location.search || "");
+  const requestedTab = urlParams.get("tab") || "";
+  const initialTab = ["props", "layout", "media", "theme", "qrcode", "analytics"].includes(requestedTab)
+    ? requestedTab
+    : "props";
+
   editorInstance = mountAdminEditor(workspace, data, {
+    initialTab,
+    onInstallPwa: triggerCmsPwaInstall,
     onSave: async (nextData) => {
       const note = pubNoteInput ? pubNoteInput.value.trim() : "";
       const res = await saveSiteContent(nextData, note);
@@ -170,6 +186,13 @@ async function initEditor() {
       }
     }
   });
+
+  if (initialTab === "analytics" && window.innerWidth <= 1024) {
+    document.body.classList.add("ed-mob-view-inspector");
+    document.querySelectorAll(".ed-mob-tab").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-mview") === "analytics");
+    });
+  }
 }
 
 function bindGlobalToolbar() {
@@ -375,12 +398,105 @@ function bindGlobalToolbar() {
   }
 }
 
+function isStandalonePwa() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function setPwaGuideOpen(open) {
+  if (!pwaGuideOverlay) return;
+  pwaGuideOverlay.classList.toggle("hidden", !open);
+}
+
+async function triggerCmsPwaInstall() {
+  if (isStandalonePwa()) return;
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    try {
+      const choice = await deferredPwaPrompt.userChoice;
+      if (choice?.outcome === "accepted") {
+        deferredPwaPrompt = null;
+        if (installPwaBtn) installPwaBtn.classList.add("hidden");
+      }
+    } catch {
+      // ignore
+    }
+    return;
+  }
+  setPwaGuideOpen(true);
+}
+
+function initCmsPwaInstallUi() {
+  if (pwaGuideCloseBtn) {
+    pwaGuideCloseBtn.addEventListener("click", () => setPwaGuideOpen(false));
+  }
+  if (pwaGuideOverlay) {
+    pwaGuideOverlay.addEventListener("click", (e) => {
+      if (e.target === pwaGuideOverlay) setPwaGuideOpen(false);
+    });
+  }
+  if (installPwaBtn) {
+    installPwaBtn.addEventListener("click", triggerCmsPwaInstall);
+    if (!isStandalonePwa()) {
+      installPwaBtn.classList.remove("hidden");
+    }
+  }
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPwaPrompt = event;
+    if (installPwaBtn && !isStandalonePwa()) {
+      installPwaBtn.classList.remove("hidden");
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPwaPrompt = null;
+    if (installPwaBtn) installPwaBtn.classList.add("hidden");
+  });
+}
+
+function stopTopbarPresence() {
+  if (typeof topbarPresenceUnsub === "function") {
+    topbarPresenceUnsub();
+    topbarPresenceUnsub = null;
+  }
+  if (liveBadgeBtn) liveBadgeBtn.classList.add("hidden");
+}
+
+function startTopbarPresence() {
+  stopTopbarPresence();
+  if (!liveBadgeBtn || !liveBadgeText) return;
+  subscribeLivePresence((p) => {
+    liveBadgeBtn.classList.remove("hidden");
+    liveBadgeText.textContent = `${p.onlineCount} 人在線`;
+    liveBadgeBtn.classList.toggle("has-visitors", p.onlineCount > 0);
+  }).then((unsub) => {
+    topbarPresenceUnsub = unsub;
+  });
+}
+
 function initAdmin() {
   initPwa();
   bindGlobalToolbar();
+  initCmsPwaInstallUi();
+
+  if (liveBadgeBtn) {
+    liveBadgeBtn.addEventListener("click", () => {
+      if (!editorInstance) return;
+      editorInstance.switchTab("analytics");
+      if (window.innerWidth <= 1024) {
+        document.body.classList.add("ed-mob-view-inspector");
+        document.querySelectorAll(".ed-mob-tab").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-mview") === "analytics");
+        });
+      }
+    });
+  }
 
   observeAuth(async ({ configured, user }) => {
     if (!configured) {
+      stopTopbarPresence();
       signoutBtn.classList.add("hidden");
       if (pubAuthInfo) pubAuthInfo.textContent = "本機草稿模式（尚未設定 Firebase）";
       showBanner(
@@ -391,7 +507,8 @@ function initAdmin() {
       return;
     }
 
-    if (!user) {
+    if (!user || user.isAnonymous) {
+      stopTopbarPresence();
       workspace.classList.add("hidden");
       signoutBtn.classList.add("hidden");
       statusBanner.classList.add("hidden");
@@ -399,7 +516,7 @@ function initAdmin() {
       authCard.innerHTML = `
         <img src="assets/icon-192.png" alt="Logo" width="64" height="64" style="border-radius:14px; margin:0 auto;" />
         <h1>王煒豪官網 CMS 登入</h1>
-        <p>請使用授權的 Google 帳號（1999.wang.weihao@gmail.com）登入，即可即時預覽並發佈網站。</p>
+        <p>請使用授權的 Google 帳號（1999.wang.weihao@gmail.com）登入，即可查看即時網站分析並發佈網站。</p>
         <button id="google-signin-btn" type="button" class="btn btn-primary" style="width:100%;">使用 Google 帳號登入</button>
       `;
       document.getElementById("google-signin-btn").addEventListener("click", async () => {
@@ -413,14 +530,19 @@ function initAdmin() {
     }
 
     if (!isAdminEmail(user.email)) {
+      stopTopbarPresence();
       workspace.classList.add("hidden");
       signoutBtn.classList.remove("hidden");
       if (pubAuthInfo) pubAuthInfo.textContent = `未授權：${user.email}`;
       authGate.classList.remove("hidden");
       authCard.innerHTML = `
         <h1>帳號未授權</h1>
-        <p>目前登入帳號（${user.email}）不在管理員白名單內，請改用授權帳號登入。</p>
+        <p>目前登入帳號（${escapeHtml(user.email || "")}）不在管理員白名單內，請改用授權帳號登入。</p>
+        <button id="switch-account-btn" type="button" class="btn btn-secondary" style="width:100%;">登出並切換 Google 帳號</button>
       `;
+      document.getElementById("switch-account-btn")?.addEventListener("click", async () => {
+        await signOutAdmin();
+      });
       return;
     }
 
@@ -428,6 +550,7 @@ function initAdmin() {
     if (pubAuthInfo) pubAuthInfo.textContent = `已登入（${user.email}）`;
     statusBanner.classList.add("hidden");
     await initEditor();
+    startTopbarPresence();
   });
 }
 

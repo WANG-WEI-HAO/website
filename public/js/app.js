@@ -3,6 +3,10 @@ import {
   fetchPublicSiteContent
 } from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
+import {
+  initPublicAnalytics,
+  trackAnalyticsEvent
+} from "./services/analytics-service.js";
 import { APP_VERSION } from "./config/version.js";
 import { applyTheme } from "./modules/apply-theme.js";
 import { renderHero } from "./modules/render-hero.js";
@@ -201,7 +205,10 @@ function initDigitalCardTrigger() {
   const hero = document.getElementById("hero-section");
   if (!hero) return;
   const open = () => {
-    if (latestSiteData) openDigitalCardModal(latestSiteData);
+    if (latestSiteData) {
+      openDigitalCardModal(latestSiteData);
+      trackAnalyticsEvent("qr_open", "digital_card", "數位名片 QR");
+    }
   };
   hero.addEventListener("click", (e) => {
     if (e.target.closest("[data-open-digital-card]")) {
@@ -212,6 +219,38 @@ function initDigitalCardTrigger() {
     if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-open-digital-card]")) {
       e.preventDefault();
       open();
+    }
+  });
+}
+
+function initAnalyticsClickTracking() {
+  const mainEl = document.getElementById("top");
+  if (!mainEl) return;
+  mainEl.addEventListener("click", (e) => {
+    const projectLink = e.target.closest(".project-card .project-link");
+    if (projectLink) {
+      const card = projectLink.closest(".project-card");
+      const title = card?.querySelector("h3")?.textContent?.trim() || projectLink.getAttribute("href") || "作品連結";
+      const id = (projectLink.getAttribute("href") || title).slice(0, 80);
+      trackAnalyticsEvent("project_click", id, title);
+      return;
+    }
+
+    const socialTile = e.target.closest(".social-tile");
+    if (socialTile) {
+      const label = socialTile.getAttribute("aria-label") || socialTile.getAttribute("title") || "社群連結";
+      trackAnalyticsEvent("social_click", label, label);
+      return;
+    }
+
+    if (e.target.closest("#copy-email-btn")) {
+      trackAnalyticsEvent("contact_click", "copy_email", "複製聯絡信箱");
+    }
+  });
+
+  mainEl.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "contact-form") {
+      trackAnalyticsEvent("contact_click", "contact_form", "送出合作諮詢表單");
     }
   });
 }
@@ -249,6 +288,7 @@ async function bootstrap() {
   initBackToTop();
   initCopyProtection();
   initDigitalCardTrigger();
+  initAnalyticsClickTracking();
   initPwa();
 
   const verEl = document.getElementById("app-version");
@@ -273,6 +313,9 @@ async function bootstrap() {
   if (remote && JSON.stringify(remote.data) !== JSON.stringify(bootData)) {
     renderAllSections(remote.data);
   }
+
+  // 非阻塞啟動訪客在線心跳與瀏覽統計
+  initPublicAnalytics().catch(() => {});
 }
 
 if (document.readyState === "loading") {

@@ -15,14 +15,18 @@ import {
 } from "./admin/constants.js";
 import { normalizeEditorState } from "./admin/editor-utils.js";
 import { renderTabBody } from "./admin/render-panels.js";
+import { mountAnalyticsPanel } from "./admin/panel-analytics.js";
 import { bindInspectorEvents as bindInspectorModule } from "./admin/bind-inspector.js";
 
 export function mountAdminEditor(container, initialData, options) {
   let state = normalizeEditorState(initialData);
 
-  let activeTab = "props";
+  let activeTab = ["props", "layout", "media", "theme", "qrcode", "analytics"].includes(options?.initialTab)
+    ? options.initialTab
+    : "props";
   let activeSection = "hero";
   let currentViewport = "desktop";
+  let analyticsCleanup = null;
 
   const undoStack = [];
   const redoStack = [];
@@ -181,9 +185,16 @@ export function mountAdminEditor(container, initialData, options) {
     highlightActiveSection();
   }
 
+  function cleanupAnalytics() {
+    if (typeof analyticsCleanup === "function") {
+      analyticsCleanup();
+      analyticsCleanup = null;
+    }
+  }
+
   function switchTab(nextTarget) {
     if (!nextTarget) return;
-    if (["props", "layout", "media", "theme", "qrcode"].includes(nextTarget)) {
+    if (["props", "layout", "media", "theme", "qrcode", "analytics"].includes(nextTarget)) {
       activeTab = nextTarget;
     } else {
       activeTab = "props";
@@ -194,6 +205,7 @@ export function mountAdminEditor(container, initialData, options) {
     });
     const panel = container.querySelector("#editor-panel");
     if (panel) {
+      cleanupAnalytics();
       panel.innerHTML = renderTabBody(state, activeTab, activeSection);
       panel.scrollTop = 0;
       bindInspectorEvents();
@@ -520,6 +532,16 @@ export function mountAdminEditor(container, initialData, options) {
   }
 
   function bindInspectorEvents() {
+    cleanupAnalytics();
+    if (activeTab === "analytics") {
+      const panel = container.querySelector("#editor-panel");
+      if (panel) {
+        analyticsCleanup = mountAnalyticsPanel(panel, {
+          onInstallPwa: options?.onInstallPwa
+        });
+      }
+      return;
+    }
     bindInspectorModule({
       container,
       state,

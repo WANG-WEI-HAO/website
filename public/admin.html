@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>王煒豪個人官網 — 視覺化即時 CMS</title>
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1f6b63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="官網 CMS" />
+  <link rel="manifest" href="admin-manifest.json" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -26,7 +32,11 @@
     <div class="ed-top-left">
       <img src="assets/icon-192.png" alt="Logo" class="ed-logo-img" width="34" height="34" />
       <input id="ed-site-name" class="ed-site-title-input" type="text" value="王煒豪" aria-label="網站名稱" title="點擊修改網站名稱" />
-      <span class="ed-version-tag" id="admin-version">v1.9.5</span>
+      <span class="ed-version-tag" id="admin-version">v1.9.6</span>
+      <button type="button" id="ed-live-badge" class="ed-live-pill hidden" title="點擊查看網站即時分析">
+        <span class="an-pulse-dot" aria-hidden="true"></span>
+        <span id="ed-live-pill-text">0 人在線</span>
+      </button>
       <span id="ed-save-status" class="ed-save-status">載入中…</span>
     </div>
 
@@ -40,6 +50,7 @@
     </div>
 
     <div class="ed-top-right">
+      <button id="btn-install-cms-pwa" type="button" class="btn btn-secondary btn-sm hidden" title="將 CMS 安裝到主畫面成為 App">📲 安裝 App</button>
       <button id="btn-preview" type="button" class="btn btn-secondary btn-sm">預覽</button>
       <button id="btn-publish" type="button" class="btn btn-primary btn-sm">發佈 / 同步</button>
     </div>
@@ -68,7 +79,10 @@
       <span aria-hidden="true">🎨</span><span>主題</span>
     </button>
     <button type="button" class="ed-mob-tab" data-mview="qrcode">
-      <span aria-hidden="true">📱</span><span>名片QR</span>
+      <span aria-hidden="true">📱</span><span>名片</span>
+    </button>
+    <button type="button" class="ed-mob-tab" data-mview="analytics">
+      <span aria-hidden="true">📊</span><span>分析</span>
     </button>
   </nav>
 
@@ -124,6 +138,29 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=1.9.5"></script>
+  <!-- CMS PWA 安裝指引彈窗（iOS Safari / 手動安裝用） -->
+  <div id="pwa-guide-overlay" class="ed-modal-overlay hidden" role="dialog" aria-modal="true" aria-label="將 CMS 加入主畫面">
+    <div class="ed-modal" style="max-width:440px;">
+      <div class="ed-modal-head">
+        <h3>📲 將「官網 CMS」安裝到主畫面</h3>
+        <button type="button" id="pwa-guide-close" class="ed-modal-close" aria-label="關閉">×</button>
+      </div>
+      <div class="ed-modal-body" id="pwa-guide-body">
+        <p style="margin:0 0 12px; font-size:0.88rem; color:var(--text-secondary); line-height:1.6;">
+          安裝後就能像手機 App 一樣，從桌面一鍵打開查看<strong>即時在線人數</strong>與編輯官網內容。
+        </p>
+        <div class="an-guide-step">
+          <strong>iPhone / iPad（Safari）</strong>
+          <p>點擊瀏覽器下方「<strong>分享（□↑）</strong>」按鈕 → 往下滑選「<strong>加入主畫面</strong>」→ 按右上角「<strong>新增</strong>」。</p>
+        </div>
+        <div class="an-guide-step">
+          <strong>Android（Chrome）或電腦版 Chrome / Edge</strong>
+          <p>點擊網址列右側的「<strong>安裝</strong>」圖示，或右上角「<strong>⋮</strong>」選單 → 選擇「<strong>安裝應用程式 / 加到主畫面</strong>」。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js?v=1.9.6"></script>
 </body>
 </html>

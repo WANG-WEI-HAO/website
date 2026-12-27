@@ -11,7 +11,7 @@ const LOCAL_STORAGE_KEY = "wang_cms_local_draft";
 
 let firebaseContext = null;
 
-async function getFirebaseContext() {
+export async function getFirebaseContext() {
   if (!isFirebaseConfigured()) return null;
   if (firebaseContext) return firebaseContext;
 

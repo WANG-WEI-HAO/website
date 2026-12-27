@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.9.5";
+const APP_VERSION = "v1.9.6";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   "/favicon.ico",
   "/assets/favicon-48.png",
   "/manifest.json",
+  "/admin-manifest.json",
   "/css/base.css",
   "/css/public.css",
   "/css/admin.css",
@@ -16,6 +17,7 @@ const CORE_ASSETS = [
   "/js/config/firebase-config.js",
   "/js/data/default-content.js",
   "/js/services/firebase-service.js",
+  "/js/services/analytics-service.js",
   "/js/services/pwa-service.js",
   "/js/modules/apply-theme.js",
   "/js/modules/loader.js",
@@ -30,6 +32,7 @@ const CORE_ASSETS = [
   "/js/modules/render-credentials.js",
   "/js/modules/render-contact.js",
   "/js/modules/admin-editor.js",
+  "/js/modules/admin/panel-analytics.js",
   "/assets/avatar.jpg",
   "/assets/avatar-glasses.jpg",
   "/assets/story-banner.jpg",
