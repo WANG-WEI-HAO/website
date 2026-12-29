@@ -4,7 +4,7 @@
  *   不再快取任何 HTML / JS / CSS，確保所有訪客永遠直接讀取線上最新版本。
  */
 const APP_VERSION = "v2.2.0";
-const BUILD_ID = "v2.2.0-738f705";
+const BUILD_ID = "v2.2.0-01a556b";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -222,6 +222,19 @@ export const DEFAULT_SITE_CONTENT = {
         "免登入即可體驗的企業級形象官網與視覺化 CMS 沙盒，支援 6 套企業色系與自由選色諧和配色、畫布直接點選打字編輯、滿版橫幅輪播與不重複裝置數據分析。"
     },
     {
+      id: "cutflow-studio",
+      title: "CutFlow Studio 雙模式線上影片剪輯軟體",
+      category: "automation edu",
+      tag: "影音剪輯 × PWA",
+      host: "cutflow-studio-app.web.app",
+      url: "https://cutflow-studio-app.web.app",
+      linkText: "立即體驗 ↗",
+      impact: "已上線維運｜簡單／專業雙介面切換，支援跨剪輯軟體專案檔雙向匯入匯出",
+      archFlow: "瀏覽器端多軌剪輯 → 關鍵影格與調色效果庫 → 跨軟體專案轉換與匯出",
+      description:
+        "免安裝、打開瀏覽器即可剪輯的雙模式 PWA 影片剪輯軟體，支援「簡單模式」與「專業模式」自由切換，內建關鍵影格、轉場調色、螢幕錄製、硬體效能自適應與跨軟體專案檔匯入匯出（Premiere / DaVinci / Final Cut / 剪映）。"
+    },
+    {
       id: "jigong-news",
       title: "濟公報每日推播網站與多通路自動發文系統",
       category: "community automation",
