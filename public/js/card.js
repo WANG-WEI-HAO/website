@@ -1,6 +1,7 @@
 import {
-  getCachedOrDefaultSiteContent,
-  fetchPublicSiteContent
+  pickFreshestBootContent,
+  fetchPublicSiteContent,
+  subscribePublicContentUpdates
 } from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
 import {
@@ -245,14 +246,21 @@ async function bootstrapCardPage() {
     trackAnalyticsEvent("qr_open", "card_download_qr", "名片頁下載 QR PNG");
   });
 
-  const initial = getCachedOrDefaultSiteContent();
   const prerendered = getPrerenderedSiteData();
-  const bootData = initial.source === "default" && prerendered ? prerendered : initial.data;
+  const bootData = pickFreshestBootContent(prerendered);
   await renderCardPage(bootData);
+
+  const liveSync = subscribePublicContentUpdates(
+    (nextData) => {
+      renderCardPage(nextData);
+    },
+    () => activeData
+  );
 
   const remote = await fetchPublicSiteContent();
   if (remote && JSON.stringify(remote.data) !== JSON.stringify(bootData)) {
     await renderCardPage(remote.data);
+    liveSync.syncBaseline(remote.data);
   }
 
   initPublicAnalytics().catch(() => {});

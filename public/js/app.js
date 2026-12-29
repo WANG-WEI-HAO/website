@@ -1,6 +1,7 @@
 import {
-  getCachedOrDefaultSiteContent,
-  fetchPublicSiteContent
+  pickFreshestBootContent,
+  fetchPublicSiteContent,
+  subscribePublicContentUpdates
 } from "./services/firebase-service.js";
 import { initPwa } from "./services/pwa-service.js";
 import {
@@ -303,9 +304,8 @@ async function bootstrap() {
   const verEl = document.getElementById("app-version");
   if (verEl) verEl.textContent = APP_VERSION;
 
-  const initial = getCachedOrDefaultSiteContent();
   const prerendered = getPrerenderedSiteData();
-  const bootData = initial.source === "default" && prerendered ? prerendered : initial.data;
+  const bootData = pickFreshestBootContent(prerendered);
 
   let loader = null;
   if (skipAnimations) {
@@ -318,9 +318,17 @@ async function bootstrap() {
   renderAllSections(bootData);
   if (loader) loader.finish();
 
+  const liveSync = subscribePublicContentUpdates(
+    (nextData) => {
+      renderAllSections(nextData);
+    },
+    () => latestSiteData
+  );
+
   const remote = await fetchPublicSiteContent();
   if (remote && JSON.stringify(remote.data) !== JSON.stringify(bootData)) {
     renderAllSections(remote.data);
+    liveSync.syncBaseline(remote.data);
   }
 
   // 非阻塞啟動訪客在線心跳與瀏覽統計

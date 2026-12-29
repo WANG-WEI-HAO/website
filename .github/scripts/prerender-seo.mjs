@@ -12,8 +12,10 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { APP_VERSION } from "../../public/js/config/version.js";
 import { DEFAULT_SITE_CONTENT } from "../../public/js/data/default-content.js";
 import {
   FIREBASE_CONFIG,
@@ -32,8 +34,51 @@ import { renderCustomBlock } from "../../public/js/modules/render-custom-blocks.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const INDEX_HTML_PATH = path.join(REPO_ROOT, "public/index.html");
+const ADMIN_HTML_PATH = path.join(REPO_ROOT, "public/admin.html");
+const CARD_HTML_PATH = path.join(REPO_ROOT, "public/card.html");
+const SW_JS_PATH = path.join(REPO_ROOT, "public/sw.js");
+const VERSION_JSON_PATH = path.join(REPO_ROOT, "public/version.json");
 const SITEMAP_XML_PATH = path.join(REPO_ROOT, "public/sitemap.xml");
 const SITE_ORIGIN = "https://weihao-wang.web.app";
+
+function resolveBuildId() {
+  const envSha = (process.env.GITHUB_SHA || "").trim().slice(0, 7);
+  const envRun = (process.env.GITHUB_RUN_NUMBER || "").trim();
+  if (envSha && envRun) {
+    return `${APP_VERSION}-${envSha}-r${envRun}`;
+  }
+  try {
+    const localSha = execSync("git rev-parse --short HEAD", { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+    if (localSha) return `${APP_VERSION}-${localSha}`;
+  } catch {
+    // ignore
+  }
+  return APP_VERSION;
+}
+
+function stampHtmlBuildAssets(html, buildId) {
+  let out = html;
+  if (/<meta\s+name="app-build"\s+content="[^"]*"\s*\/?>/.test(out)) {
+    out = out.replace(
+      /<meta\s+name="app-build"\s+content="[^"]*"\s*\/?>/,
+      `<meta name="app-build" content="${buildId}" />`
+    );
+  } else {
+    out = out.replace(
+      /<meta\s+name="viewport"[^>]*>/,
+      (m) => `${m}\n  <meta name="app-build" content="${buildId}" />`
+    );
+  }
+  out = out.replace(
+    /href="(css\/(?:base|public|card|admin)\.css)(?:\?v=[^"]*)?"/g,
+    `href="$1?v=${buildId}"`
+  );
+  out = out.replace(
+    /src="(js\/(?:app|card|admin)\.js)(?:\?v=[^"]*)?"/g,
+    `src="$1?v=${buildId}"`
+  );
+  return out;
+}
 
 function fromFirestoreValue(val) {
   if (!val || typeof val !== "object") return null;
@@ -403,13 +448,14 @@ async function main() {
     }
   );
 
+  const buildId = resolveBuildId();
+  html = stampHtmlBuildAssets(html, buildId);
   await fs.writeFile(INDEX_HTML_PATH, html, "utf8");
-  console.log(`[prerender-seo] Updated public/index.html from ${source} (${Buffer.byteLength(html)} bytes)`);
+  console.log(`[prerender-seo] Updated public/index.html from ${source} (${Buffer.byteLength(html)} bytes, build=${buildId})`);
 
-  // 4b. Sync public/card.html JSON-LD & embedded Firestore snapshot
-  const cardHtmlPath = path.join(REPO_ROOT, "public/card.html");
+  // 4b. Sync public/card.html JSON-LD, embedded Firestore snapshot & build stamp
   try {
-    let cardHtml = await fs.readFile(cardHtmlPath, "utf8");
+    let cardHtml = await fs.readFile(CARD_HTML_PATH, "utf8");
     const personObj = JSON.parse(buildJsonLd(data))["@graph"]?.[0];
     if (personObj && cardHtml.includes("<!-- SSR:CARD_JSONLD:START -->")) {
       const cardLd = JSON.stringify(
@@ -437,11 +483,51 @@ async function main() {
         `  <script id="prerendered-site-data" type="application/json">${embeddedData}</script>`
       );
     }
-    await fs.writeFile(cardHtmlPath, cardHtml, "utf8");
+    cardHtml = stampHtmlBuildAssets(cardHtml, buildId);
+    await fs.writeFile(CARD_HTML_PATH, cardHtml, "utf8");
     console.log(`[prerender-seo] Updated public/card.html from ${source} (${Buffer.byteLength(cardHtml)} bytes)`);
   } catch (err) {
     console.warn(`[prerender-seo] Skipped card.html update: ${err.message}`);
   }
+
+  // 4c. Stamp public/admin.html with the same buildId for forced CMS refresh
+  try {
+    let adminHtml = await fs.readFile(ADMIN_HTML_PATH, "utf8");
+    adminHtml = stampHtmlBuildAssets(adminHtml, buildId);
+    await fs.writeFile(ADMIN_HTML_PATH, adminHtml, "utf8");
+    console.log(`[prerender-seo] Stamped public/admin.html build=${buildId}`);
+  } catch (err) {
+    console.warn(`[prerender-seo] Skipped admin.html stamp: ${err.message}`);
+  }
+
+  // 4d. Stamp public/sw.js with BUILD_ID so browsers always detect new SW deployments
+  try {
+    let swText = await fs.readFile(SW_JS_PATH, "utf8");
+    if (/const APP_VERSION = "[^"]*";/.test(swText)) {
+      swText = swText.replace(/const APP_VERSION = "[^"]*";/, `const APP_VERSION = "${APP_VERSION}";`);
+    }
+    if (/const BUILD_ID = "[^"]*";/.test(swText)) {
+      swText = swText.replace(/const BUILD_ID = "[^"]*";/, `const BUILD_ID = "${buildId}";`);
+    } else {
+      swText = swText.replace(
+        /const APP_VERSION = "[^"]*";/,
+        `const APP_VERSION = "${APP_VERSION}";\nconst BUILD_ID = "${buildId}";`
+      );
+    }
+    await fs.writeFile(SW_JS_PATH, swText, "utf8");
+    console.log(`[prerender-seo] Stamped public/sw.js build=${buildId}`);
+  } catch (err) {
+    console.warn(`[prerender-seo] Skipped sw.js stamp: ${err.message}`);
+  }
+
+  // 4e. Write public/version.json for client-side force-update polling
+  const versionManifest = {
+    version: APP_VERSION,
+    buildId,
+    contentUpdatedAt: data.updatedAt || null
+  };
+  await fs.writeFile(VERSION_JSON_PATH, `${JSON.stringify(versionManifest, null, 2)}\n`, "utf8");
+  console.log(`[prerender-seo] Wrote public/version.json (${buildId})`);
 
   // 5. Update all sitemap.xml lastmod entries
   try {

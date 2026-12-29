@@ -118,6 +118,15 @@ function fromFirestoreValue(val) {
   return null;
 }
 
+const SYNC_CHANNEL_NAME = "weihao-site-sync";
+const SYNC_TS_KEY = "wang_cms_sync_ts";
+
+function parseIsoMs(val) {
+  if (!val) return 0;
+  const ms = Date.parse(String(val));
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 export function getCachedOrDefaultSiteContent() {
   try {
     const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -130,31 +139,173 @@ export function getCachedOrDefaultSiteContent() {
   return { source: "default", data: structuredClone(DEFAULT_SITE_CONTENT) };
 }
 
+/**
+ * 比較瀏覽器本機暫存與 HTML 預渲染快照的 updatedAt，永遠優先採用較新版本，
+ * 避免舊裝置的 localStorage 覆蓋剛部署的新版內容。
+ */
+export function pickFreshestBootContent(prerenderedData = null) {
+  const initial = getCachedOrDefaultSiteContent();
+  if (!prerenderedData || typeof prerenderedData !== "object") {
+    return initial.data;
+  }
+  const mergedPre = mergeWithDefaults(prerenderedData);
+  if (initial.source === "default") {
+    return mergedPre;
+  }
+  const localMs = parseIsoMs(initial.data?.updatedAt);
+  const preMs = parseIsoMs(mergedPre?.updatedAt);
+  return preMs >= localMs ? mergedPre : initial.data;
+}
+
 export async function fetchPublicSiteContent() {
   if (!isFirebaseConfigured()) return null;
-  const endpoint = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}`;
+  const endpoint = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}?_t=${Date.now()}`;
   try {
-    const res = await fetch(endpoint, { cache: "no-cache" });
+    const res = await fetch(endpoint, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" }
+    });
     if (!res.ok) return null;
     const json = await res.json();
     if (!json.fields) return null;
     const parsed = fromFirestoreValue({ mapValue: { fields: json.fields } });
     const merged = mergeWithDefaults(parsed);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    } catch {
+      // ignore quota errors
+    }
     return { source: "firestore", data: merged };
   } catch {
     return null;
   }
 }
 
+export function notifyContentPublished(updatedAt = new Date().toISOString()) {
+  try {
+    localStorage.setItem(SYNC_TS_KEY, String(Date.now()));
+  } catch {
+    // ignore
+  }
+  try {
+    if ("BroadcastChannel" in window) {
+      const ch = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      ch.postMessage({ type: "cms-published", updatedAt });
+      ch.close();
+    }
+  } catch {
+    // ignore unsupported BroadcastChannel
+  }
+}
+
+/**
+ * 前台即時同步監聽（CMS 發佈後強制刷新，避免裝置停留在舊內容）：
+ * - 同裝置其他分頁：BroadcastChannel / storage 事件毫秒級同步
+ * - 跨裝置／手機喚醒：visibilitychange / pageshow (bfcache) / focus / 每 60 秒強制略過快取重抓 Firestore
+ */
+export function subscribePublicContentUpdates(onUpdate, getCurrentData) {
+  let lastFetchAt = Date.now();
+  let lastSig = "";
+
+  const computeSig = (data) => {
+    try {
+      return JSON.stringify(data);
+    } catch {
+      return "";
+    }
+  };
+
+  if (typeof getCurrentData === "function") {
+    lastSig = computeSig(getCurrentData());
+  }
+
+  const applyIfChanged = (nextData) => {
+    if (!nextData) return;
+    const sig = computeSig(nextData);
+    if (sig && sig !== lastSig) {
+      lastSig = sig;
+      onUpdate(nextData);
+    }
+  };
+
+  const refreshFromServer = async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastFetchAt < 3000) return;
+    lastFetchAt = now;
+    const remote = await fetchPublicSiteContent();
+    if (remote && remote.data) {
+      applyIfChanged(remote.data);
+    }
+  };
+
+  let bc = null;
+  try {
+    if ("BroadcastChannel" in window) {
+      bc = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      bc.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.type === "cms-published") {
+          refreshFromServer(true);
+        }
+      });
+    }
+  } catch {
+    bc = null;
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === SYNC_TS_KEY || e.key === LOCAL_STORAGE_KEY) {
+      refreshFromServer(true);
+    }
+  });
+
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      refreshFromServer(true);
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      refreshFromServer(false);
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    refreshFromServer(false);
+  });
+
+  setInterval(() => {
+    if (document.visibilityState === "visible") {
+      refreshFromServer(false);
+    }
+  }, 60 * 1000);
+
+  return {
+    syncBaseline: (data) => {
+      lastSig = computeSig(data);
+    },
+    refreshNow: () => refreshFromServer(true),
+    dispose: () => {
+      if (bc) bc.close();
+    }
+  };
+}
+
 export async function loadSiteContent() {
   const ctx = await getFirebaseContext();
   if (ctx) {
     try {
-      const { doc, getDoc } = ctx.firestoreMod;
-      const snap = await getDoc(doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID));
+      const { doc, getDoc, getDocFromServer } = ctx.firestoreMod;
+      const ref = doc(ctx.db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
+      const snap = typeof getDocFromServer === "function" ? await getDocFromServer(ref) : await getDoc(ref);
       if (snap.exists()) {
-        return { source: "firestore", data: mergeWithDefaults(snap.data()) };
+        const merged = mergeWithDefaults(snap.data());
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // ignore
+        }
+        return { source: "firestore", data: merged };
       }
     } catch (err) {
       console.warn("Firestore 讀取失敗，改用預設資料：", err);
@@ -226,11 +377,13 @@ export async function saveSiteContent(content, note = "") {
       console.warn("發佈歷史快照寫入失敗（正式站已發佈）：", histErr);
     }
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
+    notifyContentPublished(isoNow);
     return { target: "firestore", updatedAt: isoNow };
   }
 
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
   saveLocalHistory(snapshot, safeNote);
+  notifyContentPublished(isoNow);
   return { target: "local", updatedAt: isoNow };
 }
 

@@ -33,9 +33,16 @@
 - **靜態資源**：`public/assets/avatar.jpg`、`public/assets/story-banner.jpg`、`public/assets/icon-192.png`、`public/assets/icon-512.png`
 - 需維持完整 Open Graph（OG Meta）預覽標籤，確保於 LINE 與社群分享時正確顯示 `https://wangweihao.web.app` 預覽卡片。
 
-## 版本號與 PWA 自動更新規範
-- 版本號統一採用 `v0.0.0` 格式（目前為 `v1.0.0`），需同步維護於 `public/js/config/version.js`（`APP_VERSION`）與 `public/sw.js`（`APP_VERSION`）。
-- Service Worker 啟用 `skipWaiting()` + `clients.claim()`，搭配 `public/js/services/pwa-service.js` 監聽 `controllerchange` 自動重新整理頁面，確保有新版本時訪客端直接更新。
+## 版本號與強制更新（零舊快取）規範
+- **版本號同步**：版本號統一採用 `v0.0.0` 格式，需同步維護於 `public/js/config/version.js`（`APP_VERSION`）、`public/sw.js`（`APP_VERSION`）以及 `index.html` / `card.html` / `admin.html` 的頁尾／頂欄顯示。
+- **程式碼部署強制更新（前台 & CMS）**：
+  - `.github/scripts/prerender-seo.mjs` 會在每次部署時自動產生新的 `buildId`（含 Git SHA 與 CI Run Number），同步寫入 `public/version.json`、三個 HTML 的 `<meta name="app-build">`、所有 CSS/JS 入口的 `?v=<buildId>` 與 `public/sw.js`（`BUILD_ID`）。
+  - `firebase.json` 對 `/`、`/card`、`*.html`、`/js/**`、`/css/**`、`/sw.js`、`/version.json` 強制回傳 `Cache-Control: no-cache, no-store, must-revalidate`；`/assets/**` 採 `no-cache, must-revalidate`（ETag 即時驗證）。
+  - `public/sw.js` 採零快取清空策略（`skipWaiting()` + `activate` 刪除全部 CacheStorage + `clients.claim()`，不再快取任何靜態檔），不主動顯示 PWA 安裝橫幅。
+  - `public/js/services/pwa-service.js` 於載入、切回分頁、`pageshow`（bfcache）、視窗聚焦與每 60 秒以 `no-store` 查詢 `/version.json?_t=...`；一旦偵測到新 `buildId` 即清快取並強制重整（CMS 若有未發佈草稿則先顯示頂部提示按鈕避免遺失編輯內容）。
+- **CMS 發佈強制更新前台**：
+  - `public/js/services/firebase-service.js` 讀取 Firestore 一律附加 `?_t=` 與 `cache: "no-store"`（後台優先 `getDocFromServer`），且開頁時比對 `updatedAt` 避免舊 `localStorage` 覆蓋新版內容。
+  - CMS 每次發佈即透過 `BroadcastChannel` 與 `storage` 通知同裝置分頁即時刷新；其他個人裝置在打開、切回分頁、`pageshow` 或停留期間也會自動重新拉取最新 Firestore 內容並即時重繪。
 
 ## 商業模式與後續演進備忘
 - **目前階段（接案交付版）**：將本專案作為可複製的模組化 CMS + PWA 標準底座，接案時直接複製專案、替換 `default-content.js`、`firebase-config.js`、`index.html` / `manifest.json` 與 `public/assets/`，部署至客戶專屬的 Firebase 專案與網址。

@@ -412,7 +412,22 @@ function startTopbarPresence() {
 }
 
 function initAdmin() {
-  initPwa();
+  initPwa({
+    canAutoReload: () => !hasUnsavedChanges,
+    onUpdatePending: (info) => {
+      if (!statusBanner) return;
+      statusBanner.classList.add("warning");
+      statusBanner.classList.remove("hidden");
+      statusBanner.innerHTML = `
+        <span>🆕 偵測到新版 CMS（${escapeHtml(info.version || "最新版")}），您目前有尚未發佈的草稿，建議先儲存或點擊立即更新：</span>
+        <button type="button" id="btn-force-cms-reload" class="btn btn-primary btn-sm" style="margin-left:8px;">立即重整為新版</button>
+      `;
+      statusBanner.querySelector("#btn-force-cms-reload")?.addEventListener("click", () => {
+        hasUnsavedChanges = false;
+        info.reload();
+      });
+    }
+  });
   bindGlobalToolbar();
 
   if (liveBadgeBtn) {
