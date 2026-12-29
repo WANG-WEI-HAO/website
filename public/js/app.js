@@ -78,7 +78,7 @@ function renderAllSections(data) {
   }
 
   const hiddenSub = data.hiddenSubBlocks || {};
-  renderHero(document.getElementById("hero-section"), data.hero, hiddenSub);
+  renderHero(document.getElementById("hero-section"), data.hero, hiddenSub, data.qrCard);
   renderAbout(document.getElementById("about"), data.about, hiddenSub);
   renderExpertise(document.getElementById("expertise"), data.expertise, hiddenSub);
   renderProjects(document.getElementById("projects"), data.projects, data.videos, hiddenSub, data.theme?.sectionTitles || {});
@@ -206,8 +206,17 @@ function initDigitalCardTrigger() {
   if (!hero) return;
   const open = () => {
     if (latestSiteData) {
-      openDigitalCardModal(latestSiteData);
-      trackAnalyticsEvent("qr_open", "digital_card", "數位名片 QR");
+      trackAnalyticsEvent("qr_open", "digital_card", "首頁開啟 3D 數位名片");
+      openDigitalCardModal(latestSiteData, {
+        onFlip: (isBack) => {
+          if (isBack) trackAnalyticsEvent("qr_open", "modal_flip_qr", "名片彈窗翻面看 QR");
+        },
+        onAction: (act) => {
+          if (act === "vcf") trackAnalyticsEvent("contact_click", "modal_vcf", "名片彈窗下載聯絡人 (.vcf)");
+          else if (act === "spotlight") trackAnalyticsEvent("qr_open", "modal_spotlight", "名片彈窗現場亮碼");
+          else if (act === "share") trackAnalyticsEvent("qr_open", "modal_share", "名片彈窗分享名片");
+        }
+      });
     }
   };
   hero.addEventListener("click", (e) => {

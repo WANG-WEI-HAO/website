@@ -169,7 +169,7 @@ function renderMainHtml(data) {
     : DEFAULT_SITE_CONTENT.sectionOrder;
 
   const builtInRenderers = {
-    "hero-section": (c) => renderHero(c, data.hero, hiddenSub),
+    "hero-section": (c) => renderHero(c, data.hero, hiddenSub, data.qrCard),
     about: (c) => renderAbout(c, data.about, hiddenSub),
     expertise: (c) => renderExpertise(c, data.expertise, hiddenSub),
     projects: (c) => renderProjects(c, data.projects, data.videos, hiddenSub, data.theme?.sectionTitles || {}),

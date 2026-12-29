@@ -2,6 +2,7 @@ import { THEME_PRESETS, showToast } from "./constants.js";
 import { setByPath } from "./editor-utils.js";
 import { buildGasCode } from "./gas-template.js";
 import { renderQrMonkeyCanvas, buildVCardString } from "../qr-monkey.js";
+import { openDigitalCardModal } from "../render-digital-card.js";
 import { openQrStudioModal } from "./qr-studio-modal.js";
 import { mountSiteLoader } from "../loader.js";
 import { bindColorPaletteFields } from "./color-palette.js";
@@ -263,11 +264,12 @@ export function bindInspectorEvents(ctx) {
   refreshQrPreview();
 
   container.querySelectorAll("[data-path]").forEach((el) => {
-    const eventName = el.tagName === "SELECT" ? "change" : "input";
+    const isCheckbox = el.type === "checkbox";
+    const eventName = el.tagName === "SELECT" || isCheckbox ? "change" : "input";
     el.addEventListener(eventName, () => {
-      pushSnapshot(true);
+      pushSnapshot(!isCheckbox);
       const path = el.getAttribute("data-path");
-      let val = el.value;
+      let val = isCheckbox ? Boolean(el.checked) : el.value;
       if (path === "theme.bannerHeight") val = Number(el.value);
       if (path === "qrCard.useGradient") val = el.value === "true";
       setByPath(state, path, val);
@@ -292,6 +294,9 @@ export function bindInspectorEvents(ctx) {
       }
 
       if (path.startsWith("qrCard.")) {
+        if (path === "qrCard.showHeroButton") {
+          renderPreview();
+        }
         refreshQrPreview();
         markDirty();
         return;
@@ -841,5 +846,24 @@ export function bindInspectorEvents(ctx) {
       }
     });
   }
+
+  container.querySelector("#btn-preview-3d-card")?.addEventListener("click", () => {
+    openDigitalCardModal(state);
+  });
+
+  container.querySelectorAll("[data-set-qr-url]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextUrl = btn.getAttribute("data-set-qr-url") || "";
+      if (!nextUrl) return;
+      pushSnapshot();
+      state.qrCard = state.qrCard || {};
+      state.qrCard.url = nextUrl;
+      const urlInput = container.querySelector('[data-path="qrCard.url"]');
+      if (urlInput) urlInput.value = nextUrl;
+      markDirty();
+      refreshQrPreview();
+      showToast("已將 QR 掃描目標設為 " + nextUrl);
+    });
+  });
 }
 

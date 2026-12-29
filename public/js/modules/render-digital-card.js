@@ -112,8 +112,11 @@ export async function mountInteractiveFlipCard(container, siteData = {}, options
   const role = String(hero.title || "AI 自動化開發 × 資訊科技教育者")
     .replace(/^王煒豪\s*[｜|·\-]\s*/, "")
     .trim();
-  const lead = hero.lead || "把興趣變成專業，用科技把想法落地。";
-  const badgeText = hero.portraitRole || "個人數位名片";
+  const lead = (qr.cardLead || "").trim() || hero.lead || "把興趣變成專業，用科技把想法落地。";
+  const badgeText = (qr.badgeText || "").trim() || hero.portraitRole || "個人數位名片";
+  const backHint = (qr.backHint || "").trim() || "掃描 QR Code 收藏名片";
+  const allowedStyles = new Set(["brand", "obsidian", "royal", "warm"]);
+  const cardStyle = allowedStyles.has(qr.cardStyle) ? qr.cardStyle : "brand";
   const cardUrl = (qr.url || "https://weihao-wang.web.app").trim();
   const shareUrl = options.shareUrl || cardUrl;
   const email = (contact.email || "1999wangweihao@gmail.com").trim();
@@ -126,15 +129,16 @@ export async function mountInteractiveFlipCard(container, siteData = {}, options
 
   const uniqueId = `flip-qr-${Math.random().toString(36).slice(2, 8)}`;
   const showCardPageLink = Boolean(options.showCardPageLink);
-  const showSpotlightBtn = options.showSpotlightBtn !== false;
+  const showSpotlightBtn =
+    options.showSpotlightBtn !== undefined ? Boolean(options.showSpotlightBtn) : qr.showSpotlightBtn !== false;
 
   container.innerHTML = `
     <div class="flip-card-wrap">
       <div class="flip-card-scene" id="${uniqueId}-scene">
         <div class="flip-card-tilt" id="${uniqueId}-tilt">
           <div class="flip-card-inner" id="${uniqueId}-inner" role="button" tabindex="0" aria-pressed="false" aria-label="點擊翻轉數位名片查看背面 QR Code">
-            <!-- 正面：深青綠品牌質感卡面 -->
-            <div class="flip-face flip-face-front">
+            <!-- 正面：品牌質感卡面 -->
+            <div class="flip-face flip-face-front flip-style-${cardStyle}">
               <div class="flip-glare" aria-hidden="true"></div>
               <div class="flip-front-top">
                 <span class="flip-brand-pill">${escapeHtml(badgeText)}</span>
@@ -169,7 +173,7 @@ export async function mountInteractiveFlipCard(container, siteData = {}, options
                   <img class="flip-back-avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(fullName)}" onerror="this.onerror=null;this.src='assets/avatar.jpg';" />
                   <div>
                     <strong>${escapeHtml(fullName)}</strong>
-                    <span>掃描 QR Code 收藏名片</span>
+                    <span>${escapeHtml(backHint)}</span>
                   </div>
                 </div>
                 <span class="flip-back-cue">↻ 回正面</span>
@@ -222,7 +226,8 @@ export async function mountInteractiveFlipCard(container, siteData = {}, options
   const toggleBtn = container.querySelector("[data-flip-toggle]");
   const statusEl = container.querySelector("[data-flip-status]");
 
-  let flipped = Boolean(options.startFlipped);
+  let flipped =
+    options.startFlipped !== undefined ? Boolean(options.startFlipped) : Boolean(qr.defaultFlipBack);
 
   const setFlipped = (next) => {
     flipped = Boolean(next);
@@ -333,7 +338,7 @@ export function closeDigitalCardModal() {
   if (spotlight) spotlight.classList.add("hidden");
 }
 
-export async function openDigitalCardModal(siteData = {}) {
+export async function openDigitalCardModal(siteData = {}, modalOptions = {}) {
   let modal = document.getElementById("digital-card-modal");
   if (!modal) {
     modal = document.createElement("div");
@@ -374,6 +379,7 @@ export async function openDigitalCardModal(siteData = {}) {
   await mountInteractiveFlipCard(mountEl, siteData, {
     shareUrl: /^https?:/i.test(window.location.origin) ? cardOriginUrl : "https://weihao-wang.web.app/card",
     showCardPageLink: true,
-    showSpotlightBtn: true
+    onFlip: modalOptions.onFlip,
+    onAction: modalOptions.onAction
   });
 }

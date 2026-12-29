@@ -2073,6 +2073,29 @@
   color: var(--text-primary);
 }
 
+.an-card-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.an-card-metrics-row span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.an-card-metrics-row strong {
+  color: var(--text-primary);
+}
+
 .an-seg-toggle {
   display: inline-flex;
   background: #f1f5f9;

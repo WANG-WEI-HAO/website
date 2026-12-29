@@ -101,6 +101,10 @@ function renderQuickContact(data) {
 function renderSocials(data) {
   const wrap = document.getElementById("card-socials-wrap");
   if (!wrap) return;
+  if (data.qrCard?.showSocialsOnCard === false) {
+    wrap.classList.add("hidden");
+    return;
+  }
   const links = (data.hero?.socialLinks || []).filter((item) => item && item.url);
   if (!links.length) {
     wrap.classList.add("hidden");
@@ -130,7 +134,7 @@ function renderFeaturedProjects(data) {
   const wrap = document.getElementById("card-featured-projects");
   if (!wrap) return;
   const hiddenMap = data.hiddenSections || {};
-  if (hiddenMap.projects) {
+  if (hiddenMap.projects || data.qrCard?.showProjectsOnCard === false) {
     wrap.classList.add("hidden");
     return;
   }
@@ -178,13 +182,17 @@ async function renderCardPage(data) {
     : "https://weihao-wang.web.app/card";
 
   const params = new URLSearchParams(window.location.search || "");
-  const startFlipped = params.get("flip") === "1" || window.location.hash === "#qr";
+  const startFlipped =
+    params.get("flip") === "1" || window.location.hash === "#qr"
+      ? true
+      : params.get("flip") === "0"
+        ? false
+        : undefined;
 
   await mountInteractiveFlipCard(mountEl, data, {
     shareUrl,
     startFlipped,
     showCardPageLink: false,
-    showSpotlightBtn: true,
     onFlip: (isBack) => {
       if (isBack) {
         trackAnalyticsEvent("qr_open", "card_flip_qr", "獨立名片翻面看 QR");
@@ -195,6 +203,8 @@ async function renderCardPage(data) {
         trackAnalyticsEvent("contact_click", "card_vcf", "名片頁下載聯絡人 (.vcf)");
       } else if (act === "spotlight") {
         trackAnalyticsEvent("qr_open", "card_spotlight", "名片頁現場亮碼");
+      } else if (act === "share") {
+        trackAnalyticsEvent("qr_open", "card_share", "名片頁分享名片");
       }
     }
   });
@@ -246,7 +256,6 @@ async function bootstrapCardPage() {
   }
 
   initPublicAnalytics().catch(() => {});
-  trackAnalyticsEvent("qr_open", "card_page", "開啟獨立數位名片頁 (/card)").catch(() => {});
 }
 
 if (document.readyState === "loading") {

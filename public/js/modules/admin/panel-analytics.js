@@ -15,7 +15,8 @@ const SECTION_LABELS = {
   credentials: "學經歷與認證",
   "philosophy-section": "教學理念",
   "cooperation-section": "合作流程",
-  contact: "聯絡合作"
+  contact: "聯絡合作",
+  "digital-card-page": "獨立名片頁 (/card)"
 };
 
 const EVENT_TYPE_LABELS = {
@@ -233,9 +234,33 @@ function renderSummaryHtml(data, trendMode = "uniques") {
     </div>
 
     <div class="an-mini-strip">
-      <span>💳 數位名片 QR：<strong>${data.qrOpenUniques} 人</strong>（${data.qrOpenCount} 次）</span>
+      <span>💳 名片互動總計：<strong>${data.qrOpenUniques} 人</strong>（${data.qrOpenCount} 次）</span>
       <span>🔗 社群點擊：<strong>${data.socialClickCount} 次</strong></span>
       <span>✉️ 聯絡互動：<strong>${data.contactClickCount} 次</strong></span>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-head">
+        <h3>🪪 官網首頁 vs 獨立數位名片成效</h3>
+      </div>
+      <div class="an-kpi-grid" style="margin-bottom:10px;">
+        <div class="an-kpi">
+          <span class="an-kpi-label">🌐 官網首頁 (/)</span>
+          <strong class="an-kpi-val">${data.pageBreakdown?.home?.uniques ?? 0}<small class="an-kpi-unit">人</small></strong>
+          <span class="an-kpi-foot">共 ${data.pageBreakdown?.home?.views ?? 0} 人次瀏覽</span>
+        </div>
+        <div class="an-kpi is-highlight">
+          <span class="an-kpi-label">🪪 數位名片 (/card)</span>
+          <strong class="an-kpi-val">${data.pageBreakdown?.card?.uniques ?? 0}<small class="an-kpi-unit">人</small></strong>
+          <span class="an-kpi-foot">共 ${data.pageBreakdown?.card?.views ?? 0} 人次瀏覽</span>
+        </div>
+      </div>
+      <div class="an-card-metrics-row">
+        <span>📥 存聯絡人：<strong>${data.cardStats?.vcfUniques ?? 0} 人</strong>（${data.cardStats?.vcfCount ?? 0} 次）</span>
+        <span>🔄 翻面看 QR：<strong>${data.cardStats?.flipCount ?? 0} 次</strong></span>
+        <span>🔦 現場亮碼：<strong>${data.cardStats?.spotlightCount ?? 0} 次</strong></span>
+        <span>📤 分享名片：<strong>${data.cardStats?.shareCount ?? 0} 次</strong></span>
+      </div>
     </div>
 
     <div class="an-card">

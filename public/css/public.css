@@ -1498,6 +1498,48 @@ img {
   transform: rotateY(0deg);
 }
 
+/* 卡面風格：曜石黑金 */
+.flip-face-front.flip-style-obsidian {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(251, 191, 36, 0.24), transparent 44%),
+    radial-gradient(circle at 14% 88%, rgba(148, 163, 184, 0.14), transparent 50%),
+    linear-gradient(140deg, #111827 0%, #1f2937 54%, #090d16 100%);
+  border-color: rgba(251, 191, 36, 0.26);
+  box-shadow: 0 18px 38px rgba(9, 13, 22, 0.45);
+}
+
+.flip-face-front.flip-style-obsidian .flip-lead {
+  border-left-color: #fbbf24;
+}
+
+/* 卡面風格：深海科技藍 */
+.flip-face-front.flip-style-royal {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.3), transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(255, 255, 255, 0.1), transparent 48%),
+    linear-gradient(140deg, #0f2447 0%, #1d4ed8 56%, #0c4a6e 100%);
+  border-color: rgba(125, 211, 252, 0.24);
+  box-shadow: 0 18px 38px rgba(15, 36, 71, 0.38);
+}
+
+.flip-face-front.flip-style-royal .flip-lead {
+  border-left-color: #7dd3fc;
+}
+
+/* 卡面風格：暖陶咖啡棕 */
+.flip-face-front.flip-style-warm {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(251, 191, 36, 0.28), transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(255, 255, 255, 0.1), transparent 48%),
+    linear-gradient(140deg, #6c3222 0%, #9a462c 56%, #522318 100%);
+  border-color: rgba(253, 230, 138, 0.24);
+  box-shadow: 0 18px 38px rgba(82, 35, 24, 0.36);
+}
+
+.flip-face-front.flip-style-warm .flip-lead {
+  border-left-color: #fde68a;
+}
+
 .flip-glare {
   position: absolute;
   inset: 0;

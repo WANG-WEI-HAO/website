@@ -167,7 +167,7 @@ export function mountAdminEditor(container, initialData, options) {
     }
 
     const hiddenSub = state.hiddenSubBlocks || {};
-    renderHero(container.querySelector("#preview-hero"), state.hero, hiddenSub);
+    renderHero(container.querySelector("#preview-hero"), state.hero, hiddenSub, state.qrCard);
     renderAbout(container.querySelector("#preview-about"), state.about, hiddenSub);
     renderExpertise(container.querySelector("#preview-expertise"), state.expertise, hiddenSub);
     renderProjects(container.querySelector("#preview-projects"), state.projects, state.videos, hiddenSub, state.theme?.sectionTitles || {});

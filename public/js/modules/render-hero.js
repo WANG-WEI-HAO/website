@@ -10,7 +10,7 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
-export function renderHero(container, hero, hiddenSub = {}) {
+export function renderHero(container, hero, hiddenSub = {}, qrCard = {}) {
   if (!container || !hero) return;
   const avatarSrc = resolveImageUrl(hero.avatarUrl, "assets/avatar.jpg");
   const coverSrc = resolveImageUrl(hero.coverUrl, "assets/cover-banner.jpg");
@@ -55,12 +55,13 @@ export function renderHero(container, hero, hiddenSub = {}) {
       </div>`
     : `<div class="fb-cover fb-cover-minimal" style="height:56px;"></div>`;
 
+  const showCardBtn = qrCard?.showHeroButton !== false;
   const actionsHtml = !hiddenSub["hero.actions"]
     ? `
       <div class="hero-actions">
         <a href="#projects" class="btn btn-primary">${escapeHtml(hero.primaryCtaText || "瀏覽線上作品網站")}</a>
         <a href="#contact" class="btn btn-secondary">${escapeHtml(hero.secondaryCtaText || "合作與專案諮詢")}</a>
-        <button type="button" class="btn btn-secondary" data-open-digital-card="true">🪪 數位名片</button>
+        ${showCardBtn ? `<button type="button" class="btn btn-secondary" data-open-digital-card="true">🪪 數位名片</button>` : ""}
       </div>`
     : "";
 

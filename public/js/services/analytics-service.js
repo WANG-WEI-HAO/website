@@ -145,7 +145,15 @@ async function ensureVisitorSession() {
   }
 }
 
+function isCardPagePath() {
+  const p = (window.location.pathname || "").toLowerCase();
+  return p === "/card" || p === "/card/" || p.endsWith("/card.html");
+}
+
 function detectCurrentSection() {
+  if (isCardPagePath()) {
+    return "digital-card-page";
+  }
   const sections = document.querySelectorAll("main#top > section[id]:not(.hidden)");
   let bestId = "hero-section";
   const mid = window.innerHeight * 0.35;
@@ -169,6 +177,7 @@ export async function initPublicAnalytics() {
   const { doc, setDoc, deleteDoc, collection, addDoc, serverTimestamp } = ctx.firestoreMod;
   const device = detectDeviceType();
   const { source, referrerHost } = detectTrafficSource();
+  const onCardPage = isCardPagePath();
   const presenceRef = doc(ctx.db, PRESENCE_COLLECTION, uid);
 
   const sendPresence = async () => {
@@ -190,22 +199,23 @@ export async function initPublicAnalytics() {
 
   await sendPresence();
 
-  // 記錄本次分頁瀏覽事件（同分頁不重複灌水）
-  if (!sessionStorage.getItem(SESSION_PV_KEY)) {
-    sessionStorage.setItem(SESSION_PV_KEY, "1");
+  // 記錄本次分頁瀏覽事件（首頁與 /card 分開去重，同分頁不重複灌水）
+  const pvSessionKey = `${SESSION_PV_KEY}_${onCardPage ? "card" : "home"}`;
+  if (!sessionStorage.getItem(pvSessionKey)) {
+    sessionStorage.setItem(pvSessionKey, "1");
     try {
       await addDoc(collection(ctx.db, EVENTS_COLLECTION), {
         uid,
         type: "pageview",
-        targetId: "",
-        targetLabel: "",
+        targetId: onCardPage ? "card" : "home",
+        targetLabel: onCardPage ? "獨立數位名片 (/card)" : "個人官網首頁 (/)",
         device,
         source,
         referrerHost,
         createdAt: serverTimestamp()
       });
     } catch {
-      sessionStorage.removeItem(SESSION_PV_KEY);
+      sessionStorage.removeItem(pvSessionKey);
     }
   }
 
@@ -390,6 +400,16 @@ export async function fetchAnalyticsSummary(days = 14) {
   const lastNDaysUids = new Set();
   const qrUids = new Set();
 
+  let homePageviews = 0;
+  let cardPageviews = 0;
+  const homeUids = new Set();
+  const cardUids = new Set();
+  let cardVcfCount = 0;
+  const cardVcfUids = new Set();
+  let cardFlipCount = 0;
+  let cardSpotlightCount = 0;
+  let cardShareCount = 0;
+
   const sourceStats = {};
   const deviceViewCounts = { mobile: 0, tablet: 0, desktop: 0 };
   const deviceUidSets = { mobile: new Set(), tablet: new Set(), desktop: new Set() };
@@ -399,6 +419,7 @@ export async function fetchAnalyticsSummary(days = 14) {
   snap.docs.forEach((docSnap) => {
     const ev = docSnap.data() || {};
     const type = ev.type || "pageview";
+    const targetId = ev.targetId || "";
     const uid = ev.uid || "";
     const device = DEVICE_LABELS[ev.device] ? ev.device : "desktop";
     const source = SOURCE_LABELS[ev.source] ? ev.source : "other";
@@ -408,6 +429,7 @@ export async function fetchAnalyticsSummary(days = 14) {
     if (recentEvents.length < 12) {
       recentEvents.push({
         type,
+        targetId,
         targetLabel: ev.targetLabel || "",
         device,
         source,
@@ -418,6 +440,14 @@ export async function fetchAnalyticsSummary(days = 14) {
     if (type === "pageview") {
       totalPageviews += 1;
       if (uid) allUids.add(uid);
+
+      if (targetId === "card") {
+        cardPageviews += 1;
+        if (uid) cardUids.add(uid);
+      } else {
+        homePageviews += 1;
+        if (uid) homeUids.add(uid);
+      }
 
       if (!sourceStats[source]) {
         sourceStats[source] = { views: 0, uidSet: new Set() };
@@ -446,7 +476,7 @@ export async function fetchAnalyticsSummary(days = 14) {
         lastNDaysPageviews += 1;
       }
     } else if (type === "project_click") {
-      const key = ev.targetId || ev.targetLabel || "unknown";
+      const key = targetId || ev.targetLabel || "unknown";
       const prev = projectClicks.get(key) || {
         id: key,
         label: ev.targetLabel || key,
@@ -460,10 +490,21 @@ export async function fetchAnalyticsSummary(days = 14) {
     } else if (type === "qr_open") {
       qrOpenCount += 1;
       if (uid) qrUids.add(uid);
+      if (targetId === "card_flip_qr" || targetId === "modal_flip_qr") {
+        cardFlipCount += 1;
+      } else if (targetId === "card_spotlight" || targetId === "modal_spotlight") {
+        cardSpotlightCount += 1;
+      } else if (targetId === "card_share" || targetId === "modal_share") {
+        cardShareCount += 1;
+      }
     } else if (type === "social_click") {
       socialClickCount += 1;
     } else if (type === "contact_click") {
       contactClickCount += 1;
+      if (targetId === "card_vcf" || targetId === "modal_vcf") {
+        cardVcfCount += 1;
+        if (uid) cardVcfUids.add(uid);
+      }
     }
   });
 
@@ -545,6 +586,17 @@ export async function fetchAnalyticsSummary(days = 14) {
     qrOpenUniques: qrUids.size,
     socialClickCount,
     contactClickCount,
+    pageBreakdown: {
+      home: { views: homePageviews, uniques: homeUids.size },
+      card: { views: cardPageviews, uniques: cardUids.size }
+    },
+    cardStats: {
+      vcfCount: cardVcfCount,
+      vcfUniques: cardVcfUids.size,
+      flipCount: cardFlipCount,
+      spotlightCount: cardSpotlightCount,
+      shareCount: cardShareCount
+    },
     recentEvents,
     fetchedAt: Date.now()
   };

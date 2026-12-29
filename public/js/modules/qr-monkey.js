@@ -32,7 +32,16 @@ export const DEFAULT_QR_CARD = {
   logoScale: 0.21,
   logoPadding: true,
   logoShape: "rounded",
-  ecLevel: "H"
+  ecLevel: "H",
+  cardStyle: "brand",
+  badgeText: "",
+  cardLead: "",
+  backHint: "",
+  showHeroButton: true,
+  showProjectsOnCard: true,
+  showSocialsOnCard: true,
+  showSpotlightBtn: true,
+  defaultFlipBack: false
 };
 
 export const QR_COLOR_PRESETS = [
