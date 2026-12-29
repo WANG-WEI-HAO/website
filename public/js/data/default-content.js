@@ -196,6 +196,19 @@ export const DEFAULT_SITE_CONTENT = {
   },
   projects: [
     {
+      id: "personal-brand-demo",
+      title: "個人品牌官網與視覺化 CMS 互動體驗版",
+      category: "community automation",
+      tag: "官網 × CMS 體驗",
+      host: "wang-wei-hao.github.io/personal-brand",
+      url: "https://wang-wei-hao.github.io/personal-brand/",
+      linkText: "線上試玩 ↗",
+      impact: "開放試玩｜免登入編輯、一鍵切換空白與模擬資料、含 3D 名片與分析",
+      archFlow: "視覺化 CMS 沙盒 → 3D 互動名片 → 本機即時預覽 / Firebase 上線",
+      description:
+        "專為客戶展示打造的個人品牌官網＋視覺化 CMS 沙盒體驗站，免登入即可直接編輯版面、一鍵切換空白範本與模擬示範資料，並完整體驗 3D 互動數位名片與網站分析儀表板。"
+    },
+    {
       id: "jigong-news",
       title: "濟公報每日推播網站與多通路自動發文系統",
       category: "community automation",
