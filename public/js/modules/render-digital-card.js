@@ -205,7 +205,7 @@ export async function mountInteractiveFlipCard(container, siteData = {}, options
         showCardPageLink
           ? `
         <div class="flip-sub-links">
-          <a href="card.html" class="flip-card-page-link">🪪 開啟獨立行動名片頁（適合 NFC / 簡報）↗</a>
+          <a href="card.html" class="flip-card-page-link">🪪 開啟獨立名片頁 ↗</a>
           <button type="button" class="flip-text-btn" data-flip-download="true">⬇ 下載高解析 QR PNG</button>
         </div>`
           : ""
