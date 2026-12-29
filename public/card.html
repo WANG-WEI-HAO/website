@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>王煒豪 Wei-Hao Wang｜互動數位名片</title>
+  <meta name="description" content="王煒豪老師（Wei-Hao Wang）互動 3D 數位名片：AI 自動化開發、官網 CMS 建置、Adobe Premiere 影像剪輯與資訊科技教學，一鍵加入聯絡人與瀏覽線上作品。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#1f6b63" />
+
+  <!-- Open Graph / LINE 社群分享預覽標籤 -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:url" content="https://weihao-wang.web.app/card" />
+  <meta property="og:title" content="王煒豪 Wei-Hao Wang｜數位名片" />
+  <meta property="og:description" content="AI 自動化開發 × 資訊科技教育者｜點擊翻轉 3D 名片、一鍵加入聯絡人與查看線上作品。" />
+  <meta property="og:image" content="https://weihao-wang.web.app/assets/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="王煒豪 Wei-Hao Wang｜數位名片" />
+  <meta name="twitter:description" content="AI 自動化開發 × 資訊科技教育者｜點擊翻轉 3D 名片、一鍵加入聯絡人與查看線上作品。" />
+  <meta name="twitter:image" content="https://weihao-wang.web.app/assets/icon-512.png" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="canonical" href="https://weihao-wang.web.app/card" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/public.css" />
+  <link rel="stylesheet" href="css/card.css" />
+</head>
+<body class="card-page-body">
+  <div class="card-page-shell">
+    <header class="card-topbar">
+      <a href="/" class="card-brand">
+        <img src="assets/icon-192.png" alt="王煒豪 Logo" width="28" height="28" />
+        <span>王煒豪 <strong>Wei-Hao Wang</strong></span>
+      </a>
+      <a href="/" class="card-home-pill">完整官網 ↗</a>
+    </header>
+
+    <main class="card-main">
+      <section class="card-stage-section" aria-label="互動 3D 雙面數位名片">
+        <div id="card-3d-mount"></div>
+      </section>
+
+      <section id="card-quick-contact" class="card-panel" aria-label="快速聯絡方式"></section>
+
+      <section id="card-socials-wrap" class="card-panel hidden" aria-label="社群與連結"></section>
+
+      <section id="card-featured-projects" class="card-panel hidden" aria-label="精選線上作品"></section>
+
+      <div class="card-bottom-cta">
+        <a href="/" class="btn btn-primary card-full-btn">🌐 瀏覽完整個人官網與詳細經歷 →</a>
+        <button type="button" id="card-download-qr-btn" class="btn btn-secondary card-full-btn">⬇ 下載高解析名片 QR Code (PNG)</button>
+      </div>
+    </main>
+
+    <footer class="card-footer">
+      <p>© 2026 王煒豪 Wei-Hao Wang · <span id="card-version">v1.9.12</span></p>
+    </footer>
+  </div>
+
+  <script type="module" src="js/card.js?v=1.9.12"></script>
+</body>
+</html>

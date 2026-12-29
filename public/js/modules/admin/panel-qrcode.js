@@ -23,8 +23,17 @@ export function renderQrCodePanel(state) {
     </div>
 
     <div class="field-group">
+      <label>獨立行動名片專屬網址（適合 NFC 感應卡／簡報 QR／LINE 簡介）</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <input id="cms-card-page-url" type="text" value="https://weihao-wang.web.app/card" readonly style="flex:1; min-width:160px; background:#f8fafc; color:#334155;" />
+        <button type="button" id="btn-copy-card-page-url" class="btn btn-secondary btn-sm">📋 複製</button>
+        <a href="card.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🪪 預覽 /card ↗</a>
+      </div>
+    </div>
+
+    <div class="field-group">
       <label>QR Code 掃描目標網址（URL）</label>
-      <input data-path="qrCard.url" value="${escapeAttr(q.url)}" placeholder="https://weihao-wang.web.app" />
+      <input data-path="qrCard.url" value="${escapeAttr(q.url)}" placeholder="https://weihao-wang.web.app/card" />
     </div>
 
     <div class="field-grid">

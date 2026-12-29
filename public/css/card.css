@@ -1,0 +1,258 @@
+/* =========================================================
+ * 獨立行動數位名片頁（/card）樣式
+ * ========================================================= */
+
+.card-page-body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(31, 107, 99, 0.13), transparent 42%),
+    radial-gradient(circle at 88% 16%, rgba(199, 91, 57, 0.11), transparent 38%),
+    var(--bg-page, #faf8f4);
+  color: var(--text-primary);
+}
+
+.card-page-shell {
+  width: 100%;
+  max-width: 464px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+}
+
+.card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.card-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.card-brand img {
+  border-radius: 8px;
+  border: 1px solid rgba(31, 107, 99, 0.22);
+}
+
+.card-brand strong {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.card-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--border-subtle);
+  color: var(--brand-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.card-home-pill:hover {
+  border-color: var(--brand-primary);
+  transform: translateY(-1px);
+}
+
+.card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-stage-section {
+  width: 100%;
+}
+
+.card-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.card-panel.hidden {
+  display: none;
+}
+
+.card-panel-title {
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-panel-title span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.card-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-page);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.card-contact-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-contact-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.card-contact-val {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-contact-val:hover {
+  color: var(--brand-primary);
+}
+
+.card-mini-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--brand-primary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.card-mini-btn:hover {
+  background: var(--bg-tint);
+  border-color: var(--brand-primary);
+}
+
+.card-socials-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-project-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg-page);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.card-project-item:hover {
+  border-color: var(--brand-primary);
+  background: var(--bg-tint);
+  transform: translateY(-1px);
+}
+
+.card-project-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-project-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  background: #ffffff;
+  border: 1px solid rgba(31, 107, 99, 0.18);
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.card-project-title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.card-project-arrow {
+  color: var(--brand-primary);
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.card-bottom-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.card-full-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.card-footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.card-footer p {
+  margin: 0;
+}

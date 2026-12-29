@@ -828,5 +828,18 @@ export function bindInspectorEvents(ctx) {
       showToast("已下載電子名片（digital-card.vcf）");
     });
   }
+
+  const copyCardUrlBtn = container.querySelector("#btn-copy-card-page-url");
+  if (copyCardUrlBtn) {
+    copyCardUrlBtn.addEventListener("click", async () => {
+      const cardUrl = container.querySelector("#cms-card-page-url")?.value || "https://weihao-wang.web.app/card";
+      try {
+        await navigator.clipboard.writeText(cardUrl);
+        showToast("已複製獨立名片網址：" + cardUrl);
+      } catch {
+        showToast(cardUrl);
+      }
+    });
+  }
 }
 

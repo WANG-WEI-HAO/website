@@ -1364,12 +1364,13 @@ img {
   position: fixed;
   inset: 0;
   z-index: 320;
-  background: rgba(15, 23, 42, 0.52);
-  backdrop-filter: blur(5px);
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(7px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
+  overflow-y: auto;
 }
 
 .dcard-overlay.hidden {
@@ -1379,19 +1380,19 @@ img {
 .dcard-box {
   position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 22px;
-  padding: 22px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
-  animation: dcardPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 18px 18px 16px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  animation: dcardPop 0.22s ease;
 }
 
 @keyframes dcardPop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(12px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -1399,19 +1400,33 @@ img {
   }
 }
 
+.dcard-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dcard-modal-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
 .dcard-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
   border: 0;
   background: var(--bg-page);
   color: var(--text-secondary);
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .dcard-close:hover {
@@ -1419,111 +1434,475 @@ img {
   color: var(--text-primary);
 }
 
-.dcard-head {
+/* 3D 雙面翻轉實體名片共用元件 */
+.flip-card-wrap {
+  width: 100%;
+}
+
+.flip-card-scene {
+  perspective: 1400px;
+  width: 100%;
+}
+
+.flip-card-tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 25%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.22s ease-out;
+  transform-style: preserve-3d;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 382px;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  outline: none;
+}
+
+.flip-card-inner:focus-visible {
+  box-shadow: 0 0 0 3px var(--brand-accent);
+  border-radius: 22px;
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 正面：深青綠品牌卡面 */
+.flip-face-front {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(199, 91, 57, 0.34), transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(255, 255, 255, 0.1), transparent 48%),
+    linear-gradient(140deg, #103c38 0%, var(--brand-primary, #1f6b63) 56%, #144d47 100%);
+  color: #ffffff;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 38px rgba(16, 60, 56, 0.32);
+  transform: rotateY(0deg);
+}
+
+.flip-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 36%,
+    transparent 65%
+  );
+  transition: opacity 0.2s ease;
+}
+
+.flip-front-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.flip-brand-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.flip-hint-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.flip-identity {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-right: 28px;
+  margin-top: 14px;
 }
 
-.dcard-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
+.flip-avatar {
+  width: 66px;
+  height: 66px;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.flip-identity-text {
+  min-width: 0;
+}
+
+.flip-name {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.flip-role {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.4;
+}
+
+.flip-lead {
+  position: relative;
+  margin: 14px 0 12px;
+  padding-left: 10px;
+  border-left: 3px solid #f09a7e;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.5;
+}
+
+.flip-services {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flip-service-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.flip-front-foot {
+  position: relative;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.flip-foot-email {
+  color: rgba(255, 255, 255, 0.82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flip-foot-cue {
+  font-weight: 700;
+  color: #fde1d6;
+  white-space: nowrap;
+}
+
+/* 背面：溫潤紙感 QR Code 卡面 */
+.flip-face-back {
+  background: #fffdf9;
+  color: var(--text-primary);
+  padding: 18px 18px 14px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+  transform: rotateY(180deg);
+}
+
+.flip-back-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--brand-primary, #1f6b63), var(--brand-accent, #c75b39));
+}
+
+.flip-back-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.flip-back-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.flip-back-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   object-fit: cover;
   object-position: center 20%;
   border: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
-.dcard-badge {
-  display: inline-block;
+.flip-back-id strong {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.flip-back-id span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.flip-back-cue {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--brand-primary);
   background: var(--bg-tint);
-  padding: 2px 8px;
+  padding: 4px 9px;
   border-radius: 999px;
-  margin-bottom: 4px;
+  white-space: nowrap;
 }
 
-.dcard-meta h3 {
-  margin: 0;
-  font-size: 1.08rem;
-  font-weight: 800;
-}
-
-.dcard-role {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
-.dcard-qr-stage {
-  margin: 16px 0 12px;
-  padding: 14px;
-  background: var(--bg-page);
+.flip-qr-box {
+  margin: 10px auto 4px;
+  padding: 10px;
+  background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  text-align: center;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.dcard-qr-stage canvas {
-  width: 216px;
-  height: 216px;
+.flip-qr-box canvas {
+  width: 184px;
+  height: 184px;
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: 10px;
   display: block;
-  margin: 0 auto;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
-.dcard-qr-url {
-  margin: 8px 0 0;
-  font-size: 0.78rem;
+.flip-qr-url {
+  margin: 2px 0 8px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--text-muted);
   word-break: break-all;
 }
 
-.dcard-info-list {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 14px;
-  font-size: 0.84rem;
-}
-
-.dcard-info-list > div {
+.flip-contact-strip {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
   background: var(--bg-page);
-  border-radius: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
 }
 
-.dcard-info-list span {
-  color: var(--text-muted);
-}
-
-.dcard-actions {
+.flip-actions-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+  margin-top: 12px;
 }
 
-@media (max-width: 440px) {
-  .dcard-actions {
-    grid-template-columns: 1fr;
-  }
+.flip-actions-bar .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.flip-sub-links {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.flip-card-page-link {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.flip-card-page-link:hover {
+  text-decoration: underline;
+}
+
+.flip-text-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.flip-text-btn:hover {
+  color: var(--brand-primary);
 }
 
 .dcard-status {
   margin: 8px 0 0;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--brand-primary);
   min-height: 1.2em;
+}
+
+/* 現場全螢幕亮碼模式 */
+.qr-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: dcardPop 0.18s ease;
+}
+
+.qr-spotlight-overlay.hidden {
+  display: none;
+}
+
+.qr-spotlight-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 20px 12px;
+}
+
+.qr-spotlight-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid #d0d7de;
+  background: #f8fafc;
+  color: #1f2328;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-spotlight-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  letter-spacing: 0.08em;
+}
+
+.qr-spotlight-name {
+  margin: 6px 0 4px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.qr-spotlight-role {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.qr-spotlight-canvas-wrap {
+  display: inline-flex;
+  padding: 16px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+}
+
+.qr-spotlight-canvas-wrap canvas {
+  width: min(74vw, 310px);
+  height: min(74vw, 310px);
+  display: block;
+}
+
+.qr-spotlight-url {
+  margin: 16px 0 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111827;
+  word-break: break-all;
+}
+
+.qr-spotlight-tip {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+@media (max-width: 400px) {
+  .flip-card-inner {
+    min-height: 392px;
+  }
+  .flip-face-front {
+    padding: 16px;
+  }
+  .flip-name {
+    font-size: 1.08rem;
+  }
+  .flip-qr-box canvas {
+    width: 168px;
+    height: 168px;
+  }
 }
 
 /* =========================================================

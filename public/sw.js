@@ -1,16 +1,19 @@
-const APP_VERSION = "v1.9.11";
+const APP_VERSION = "v1.9.12";
 const CACHE_NAME = `wang-weihao-site-${APP_VERSION}`;
 const CORE_ASSETS = [
   "/",
   "/index.html",
+  "/card.html",
   "/admin.html",
   "/favicon.ico",
   "/assets/favicon-48.png",
   "/manifest.json",
   "/css/base.css",
   "/css/public.css",
+  "/css/card.css",
   "/css/admin.css",
   "/js/app.js",
+  "/js/card.js",
   "/js/admin.js",
   "/js/config/version.js",
   "/js/config/firebase-config.js",
@@ -30,6 +33,7 @@ const CORE_ASSETS = [
   "/js/modules/render-custom-blocks.js",
   "/js/modules/render-credentials.js",
   "/js/modules/render-contact.js",
+  "/js/modules/render-digital-card.js",
   "/js/modules/admin-editor.js",
   "/js/modules/admin/panel-analytics.js",
   "/assets/avatar.jpg",
