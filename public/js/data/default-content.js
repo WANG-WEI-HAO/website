@@ -209,6 +209,19 @@ export const DEFAULT_SITE_CONTENT = {
         "專為客戶展示打造的個人品牌官網＋視覺化 CMS 沙盒體驗站，免登入即可直接編輯版面、一鍵切換空白範本與模擬示範資料，並完整體驗 3D 互動數位名片與網站分析儀表板。"
     },
     {
+      id: "enterprise-cms-demo",
+      title: "企業官網與視覺化 CMS 互動體驗版",
+      category: "community automation",
+      tag: "企業官網 × CMS",
+      host: "wang-wei-hao.github.io/enterprise-cms-demo",
+      url: "https://wang-wei-hao.github.io/enterprise-cms-demo/",
+      linkText: "線上試玩 ↗",
+      impact: "開放試玩｜6 套企業色系自由換色、畫布直接打字編輯與數據分析沙盒",
+      archFlow: "主題配色引擎 → 所見即所得畫布編輯 → 跨分頁即時同步預覽",
+      description:
+        "免登入即可體驗的企業級形象官網與視覺化 CMS 沙盒，支援 6 套企業色系與自由選色諧和配色、畫布直接點選打字編輯、滿版橫幅輪播與不重複裝置數據分析。"
+    },
+    {
       id: "jigong-news",
       title: "濟公報每日推播網站與多通路自動發文系統",
       category: "community automation",
