@@ -177,8 +177,12 @@ async function renderCardPage(data) {
     ? `${window.location.origin}/card`
     : "https://weihao-wang.web.app/card";
 
+  const params = new URLSearchParams(window.location.search || "");
+  const startFlipped = params.get("flip") === "1" || window.location.hash === "#qr";
+
   await mountInteractiveFlipCard(mountEl, data, {
     shareUrl,
+    startFlipped,
     showCardPageLink: false,
     showSpotlightBtn: true,
     onFlip: (isBack) => {
@@ -198,6 +202,17 @@ async function renderCardPage(data) {
   renderQuickContact(data);
   renderSocials(data);
   renderFeaturedProjects(data);
+}
+
+function getPrerenderedSiteData() {
+  try {
+    const el = document.getElementById("prerendered-site-data");
+    if (!el || !el.textContent) return null;
+    const parsed = JSON.parse(el.textContent);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 async function bootstrapCardPage() {
@@ -221,10 +236,12 @@ async function bootstrapCardPage() {
   });
 
   const initial = getCachedOrDefaultSiteContent();
-  await renderCardPage(initial.data);
+  const prerendered = getPrerenderedSiteData();
+  const bootData = initial.source === "default" && prerendered ? prerendered : initial.data;
+  await renderCardPage(bootData);
 
   const remote = await fetchPublicSiteContent();
-  if (remote && JSON.stringify(remote.data) !== JSON.stringify(initial.data)) {
+  if (remote && JSON.stringify(remote.data) !== JSON.stringify(bootData)) {
     await renderCardPage(remote.data);
   }
 

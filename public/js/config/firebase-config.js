@@ -17,8 +17,6 @@ export const FIREBASE_CONFIG = {
  * （需與 firestore.rules 保持一致）
  */
 export const ADMIN_EMAILS = [
-  "1999.wang.weihao@gmail.com",
-  "1999wangweihao@gmail.com",
   "wayne0909133601@gmail.com"
 ];
 

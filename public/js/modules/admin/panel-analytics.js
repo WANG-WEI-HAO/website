@@ -76,11 +76,12 @@ export function renderAnalyticsPanel() {
 
     <div class="an-card an-tools-card">
       <div class="an-card-head">
-        <h3>🔗 外部工具與快速測試</h3>
+        <h3>🔗 快速連結</h3>
       </div>
       <div class="an-tools-actions">
-        <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Google Search Console ↗</a>
-        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">前往前台測試 ↗</a>
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🌐 公開官網 ↗</a>
+        <a href="card.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🪪 數位名片 ↗</a>
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Search Console ↗</a>
       </div>
     </div>
   `;

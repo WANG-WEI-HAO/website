@@ -463,7 +463,7 @@ function initAdmin() {
       authCard.innerHTML = `
         <img src="assets/icon-192.png" alt="Logo" width="64" height="64" style="border-radius:14px; margin:0 auto;" />
         <h1>王煒豪官網 CMS 登入</h1>
-        <p>請使用授權的 Google 帳號（1999.wang.weihao@gmail.com）登入，即可查看即時網站分析並發佈網站。</p>
+        <p>請使用授權的管理員 Google 帳號登入，即可查看網站即時分析並管理官網內容。</p>
         <button id="google-signin-btn" type="button" class="btn btn-primary" style="width:100%;">使用 Google 帳號登入</button>
       `;
       document.getElementById("google-signin-btn").addEventListener("click", async () => {

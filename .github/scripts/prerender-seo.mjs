@@ -406,11 +406,48 @@ async function main() {
   await fs.writeFile(INDEX_HTML_PATH, html, "utf8");
   console.log(`[prerender-seo] Updated public/index.html from ${source} (${Buffer.byteLength(html)} bytes)`);
 
-  // 5. Update sitemap.xml lastmod
+  // 4b. Sync public/card.html JSON-LD & embedded Firestore snapshot
+  const cardHtmlPath = path.join(REPO_ROOT, "public/card.html");
+  try {
+    let cardHtml = await fs.readFile(cardHtmlPath, "utf8");
+    const personObj = JSON.parse(buildJsonLd(data))["@graph"]?.[0];
+    if (personObj && cardHtml.includes("<!-- SSR:CARD_JSONLD:START -->")) {
+      const cardLd = JSON.stringify(
+        {
+          "@context": "https://schema.org",
+          ...personObj,
+          url: `${SITE_ORIGIN}/card`
+        },
+        null,
+        2
+      )
+        .split("\n")
+        .map((line) => `  ${line}`)
+        .join("\n");
+      cardHtml = replaceMarkedBlock(
+        cardHtml,
+        "CARD_JSONLD",
+        `  <script type="application/ld+json">\n${cardLd}\n  </script>`
+      );
+    }
+    if (cardHtml.includes("<!-- SSR:CARD_DATA:START -->")) {
+      cardHtml = replaceMarkedBlock(
+        cardHtml,
+        "CARD_DATA",
+        `  <script id="prerendered-site-data" type="application/json">${embeddedData}</script>`
+      );
+    }
+    await fs.writeFile(cardHtmlPath, cardHtml, "utf8");
+    console.log(`[prerender-seo] Updated public/card.html from ${source} (${Buffer.byteLength(cardHtml)} bytes)`);
+  } catch (err) {
+    console.warn(`[prerender-seo] Skipped card.html update: ${err.message}`);
+  }
+
+  // 5. Update all sitemap.xml lastmod entries
   try {
     let sitemap = await fs.readFile(SITEMAP_XML_PATH, "utf8");
     const today = getTaiwanDateString();
-    sitemap = sitemap.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`);
+    sitemap = sitemap.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
     await fs.writeFile(SITEMAP_XML_PATH, sitemap, "utf8");
     console.log(`[prerender-seo] Updated public/sitemap.xml lastmod -> ${today}`);
   } catch (err) {
